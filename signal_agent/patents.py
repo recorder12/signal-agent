@@ -21,7 +21,7 @@ OWN_NAMES = {
     "A61M": "Devices that bring medicine into the body", "A61B": "Diagnosis and surgery", "C07K": "Peptides and proteins", "C12N": "Microorganisms, enzymes and genetics", "G01N": "Testing and analysis of materials",
     "G06F": "Computing", "G06N": "AI and other computing models", "G06Q": "Business and finance software", "G06T": "Image processing", "G06V": "Image and video recognition",
     "H01M": "Batteries and fuel cells", "H04B": "Radio and optical transmission", "H04L": "Digital communication", "H04N": "Cameras, video and television", "H04W": "Wireless networks", "H10K": "Organic electronics, such as OLED"}
-RULES = 2  # raised when the ranking rules change, so the class pages are made again
+RULES = 3  # raised when the ranking rules change, so the class pages are made again
 
 
 def joined(p: dict) -> dict:
@@ -96,10 +96,12 @@ def add_who(keywords: dict, latest: list[dict], shown: dict[str, str]) -> None:
             uses[phrase] += 1
             if p.get("who"):
                 who.setdefault(phrase, Counter())[who_filed(p)] += 1
+    # Applicants are kept for the last weeks only, so they cannot explain a change over a whole year.
+    yearly = {id(r) for side in keywords.get("year", {}).values() for r in side}
     for r in rows:
         first = who.get(r["phrase"], Counter()).most_common(3)
         r["who"] = [{"name": shown[n], "count": c} for n, c in first if c >= 2]
-        r["one"] = bool(first) and uses[r["phrase"]] >= 5 and first[0][1] >= uses[r["phrase"]] * 0.4
+        r["one"] = id(r) not in yearly and bool(first) and uses[r["phrase"]] >= 5 and first[0][1] >= uses[r["phrase"]] * 0.4
 
 
 def add_papers(keywords: dict, weeks, end: date) -> None:

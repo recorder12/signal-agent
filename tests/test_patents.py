@@ -94,6 +94,7 @@ class CountTests(unittest.TestCase):
         self.assertEqual((saved["H01L"]["name"], saved["H01L"]["through"]), (patents.OWN_NAMES["H01L"], "2026-12-24"))
         self.assertEqual(out["companies"]["quarter"][0]["now"], 13 * 1200)
         self.assertTrue(r["one"])  # all of them come from Acme
+        self.assertFalse(any(x["one"] for side in out["keywords"]["year"].values() for x in side))
         json.dumps(out)
         self.assertEqual([e["kind"] for e in activity.patent_events(None, out)], ["check"])
         self.assertEqual([e["title"] for e in activity.patent_events(out, go(out))], ["No new patent applications"])

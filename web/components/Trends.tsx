@@ -64,7 +64,7 @@ function Lists({ moves, year, field, words }: { moves: { rising: Keyword[]; fall
     <div className="stack">
       <Keywords title="Rising" rows={moves.rising.filter((r) => !named(r) && !r.one)} year={year} field={field} words={words} />
       <Keywords title="Falling" rows={moves.falling.filter((r) => !named(r) && !r.one)} year={year} field={field} words={words} />
-      {single.length > 0 && <details><summary>Mostly from one organisation ({single.length})</summary><Keywords title="One organisation files at least 40% of these" rows={single} year={year} field={field} words={words} /></details>}
+      {single.length > 0 && <details><summary>Mostly from one organisation ({single.length})</summary><Keywords title="One organisation filed at least 40% of these in the last four weeks" rows={single} year={year} field={field} words={words} /></details>}
       {names.length > 0 && <details><summary>Names of AI models, software and datasets ({names.length})</summary><Keywords title="Named products" rows={names} year={year} field={field} words={words} /></details>}
     </div>
   );
