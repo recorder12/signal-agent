@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T17:10:45+00:00",
+ "at": "2026-12-26T17:28:52+00:00",
  "pass": 23,
  "fail": 2,
  "unknown": 0,
@@ -8,21 +8,26 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, Census numbers and spending passed their checks. The published reason for Camera trajectory goes beyond its evidence, and this check has failed in all seven earlier supervisor checks listed today. Do not rely on that verdict until it is redone.",
+  "summary": "The paper counts, keyword counts, Census numbers and spending all passed their checks. The Cross-check verdicts are weaker: the published reason for Camera trajectory goes beyond its evidence, and this check has now failed eight times in a row today. Do not rely on that verdict until it is judged again.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The check \"Reasons fit the evidence\" fails for Camera trajectory, whose published reason goes beyond the evidence, and the same check failed in all seven earlier supervisor checks listed, with no restart recorded.",
+    "problem": "The check 'Reasons fit the evidence' fails for Camera trajectory: its published reason goes beyond the evidence, and the same check failed in all seven earlier supervisor checks today with no restart.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "Gaia is the only keyword rated \"Emerging\", but its company filings fell from 11 a year ago to 1, and the published reason does not mention the fall.",
+    "problem": "Brown dwarf is rejected because its rise comes from survey and data releases such as Gaia, yet Gaia and Epoch astrometry are accepted as real changes with reasons that also cite Gaia data.",
     "serious": false
    },
    {
-    "agent": "Activity log",
-    "problem": "The log reports 130 new filing highlights at 15:44 and 5 more later, but the Filings day table shows only 63 in total, and no entry explains the difference.",
+    "agent": "Cross-check",
+    "problem": "Gaia is the only verdict rated Emerging, but its company filings fell from 11 to 1 against last year, and its reason does not mention this.",
+    "serious": false
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "Four rounds of judging 8 rising keywords today gave 4, 2, 4 and 4 real changes and 1, 2, 3 and 0 disputes, so the verdicts are not stable between runs.",
     "serious": false
    }
   ],
@@ -57,13 +62,13 @@
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T16:40 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T17:25 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 15 hours ago."
+   "detail": "Last successful run ended 16 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -81,7 +86,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "29 entries compared with GitHub's record."
+   "detail": "30 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -99,13 +104,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-03-03, picked at random: 5,644 papers stored, 5,644 at arXiv."
+   "detail": "Week of 2025-12-29, picked at random: 3,709 papers stored, 3,708 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Hand object interaction 45 shown, 45 found; View consistency 44 shown, 44 found; Physical plausibility 37 shown, 37 found; Linear Gaussian 32 shown, 32 found; Graviton 96 shown, 96 found."
+   "detail": "Counted again a second way: View consistency 44 shown, 44 found; token compression 37 shown, 37 found; Linear Gaussian 32 shown, 32 found; Physical plausibility 37 shown, 37 found; Action model 404 shown, 404 found."
   },
   {
    "agent": "Layer 1",
@@ -117,7 +122,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CV, Action chunk: 15 shown, 15 found; cs.IT, minimax: 12 shown, 12 found; math, quadrature rule: 12 shown, 12 found; hep-th, quadrupole: 14 shown, 14 found; cs.AI, OCR: 17 shown, 17 found; cs, free adaptation: 17 shown, 17 found."
+   "detail": "42 fields. astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.CV, Action chunk: 15 shown, 15 found; cs.CR, Threat intelligence: 15 shown, 15 found; cs, GPT-6.2: 47 shown, 47 found; quant-ph, zero field: 12 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -159,7 +164,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -189,7 +194,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.65 recorded, $1.65 shown at the last run, cap $20."
+   "detail": "$1.74 recorded, $1.74 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -201,10 +206,23 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check \"Reasons fit the evidence\" fails for Camera trajectory, whose published reason goes beyond the evidence, and the same check failed in all seven earlier supervisor checks listed, with no restart recorded."
+   "detail": "The check 'Reasons fit the evidence' fails for Camera trajectory: its published reason goes beyond the evidence, and the same check failed in all seven earlier supervisor checks today with no restart."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T17:28:52+00:00",
+   "pass": 23,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 4,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T17:10:45+00:00",
    "pass": 23,
@@ -491,14 +509,14 @@
  ],
  "audited": "2026-12-26T16:06:40+00:00",
  "space": {
-  "used_mb": 151.1,
+  "used_mb": 151.2,
   "limit_mb": 512,
   "share": 0.295,
   "parts_mb": {
    "paper_field_weeks": 61.3,
    "papers": 55.9,
    "paper_weeks": 27.1,
-   "raise_weeks": 3.6,
+   "raise_weeks": 3.7,
    "paper_meta": 0.9,
    "filings": 0.9,
    "keyword_names": 0.6,
