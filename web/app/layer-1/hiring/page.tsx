@@ -1,6 +1,7 @@
 import { Occupations } from "@/components/HiringView";
 import { Sub } from "@/components/Sub";
-import { Line, num, pct, tone } from "@/components/Trends";
+import { Line } from "@/components/Trends";
+import { num, pct, tone } from "@/lib/format";
 import { Warning } from "@/components/Warning";
 import { hiring } from "@/lib/hiring";
 import { day } from "@/lib/layer3";

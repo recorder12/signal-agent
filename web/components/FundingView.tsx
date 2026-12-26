@@ -1,16 +1,17 @@
 "use client";
 import { useState } from "react";
-import { Line, num, pct, Periods, tone } from "@/components/Trends";
+import { Line, Periods } from "@/components/Trends";
+import { num, pct, tone } from "@/lib/format";
 import type { Industry, Raise } from "@/lib/funding";
 import type { Period } from "@/lib/layer1";
 
-const WHY = { large: "Large for its industry", young: "Young company", rare: "Rare in its industry" } as const;
+const WHY = { large: "Large for its industry", young: "Newly incorporated", rare: "Rare in its industry" } as const;
 const usd = (v: number) => (!v ? "$0" : v >= 1e9 ? `$${(v / 1e9).toFixed(2)} billion` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)} million` : `$${num(Math.round(v / 1000))} thousand`);
 
 function reason(r: Raise) {
   const out = [];
   if (r.why.includes("large")) out.push(`Larger than ${r.larger_than}% of ${num(r.compared_with)} raises in its industry over the past year. The usual raise is ${usd(r.usual)}.`);
-  if (r.why.includes("young")) out.push(`Founded in ${r.founded}.`);
+  if (r.why.includes("young")) out.push(`Incorporated in ${r.founded}. An older business can have a new legal company.`);
   if (r.why.includes("rare")) out.push(`Its industry had ${r.big_raises} raises of $10 million or more in the past year.`);
   return out.join(" ");
 }

@@ -166,7 +166,9 @@ def recount(phrase: str, papers: list[dict]) -> int:
         # Around a word like "on", only the hyphenated form is a name: "on-policy", not "based on policy".
         joined += ("" if i == 0 else "-" if {words[i - 1], words[i]} & STOP else r"[\s\-]+") + text
     pattern = re.compile(r"(?<![a-z0-9])" + joined + r"(?![a-z0-9])")
-    return sum(bool(pattern.search(f"{p['title']}. {p['text']}".lower())) for p in papers)
+    # Abstracts write names in italics: "\\textit{Gaia} DR4", "{\\it Gaia} DR4", "*Gaia* DR4", "Gaia~DR4".
+    plain = lambda p: re.sub(r"\\[a-z]+|[{}*~`'/]", " ", f"{p['title']}. {p['text']}".lower())
+    return sum(bool(pattern.search(plain(p))) for p in papers)
 
 
 def check_layer_1(notes: Notes, data: dict, box: dict | None, get=fetch, pick=random.sample) -> None:

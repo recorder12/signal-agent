@@ -1,4 +1,5 @@
 "use client";
+import { num, pct, tone } from "@/lib/format";
 import { useState } from "react";
 import Link from "next/link";
 import type { Category, Keyword, Moves, Period } from "@/lib/layer1";
@@ -9,9 +10,6 @@ const PERIODS: { id: Period; label: string; span: string; before: string }[] = [
   { id: "quarter", label: "Quarter", span: "last 13 weeks", before: "the 13 weeks before" },
   { id: "year", label: "Year", span: "last 52 weeks", before: "the 52 weeks before" },
 ];
-export const pct = (v?: number | null) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
-export const num = (v: number) => v.toLocaleString("en-US");
-export const tone = (v?: number | null) => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
 
 export function Line({ values }: { values: number[] }) {
   // Four-week averages: single weeks jump around holidays.

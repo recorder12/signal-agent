@@ -245,7 +245,7 @@ def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN, sleep=ti
     todo = [r for r in rows if r["id"] not in notes and tries(r) < TRIES]
     count = {"searched": 0, "failed": 0, "left": max(0, len(todo) - limit), "errors": []}
     for r in todo[:limit]:
-        facts = {"company": r["name"], "city": r["city"], "state": r["state"], "industry_on_form": r["industry"], "founded": r["founded"] or "more than five years ago",
+        facts = {"company": r["name"], "city": r["city"], "state": r["state"], "industry_on_form": r["industry"], "year_incorporated": r["founded"] or "more than five years ago",
                  "raised_dollars": r["sold"], "filed": r["date"]}
         try:
             question = json.dumps(facts, ensure_ascii=False)

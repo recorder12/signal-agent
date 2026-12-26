@@ -54,7 +54,7 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
         out["private_raises"] = {
             "industries_in_13_weeks": [{"industry": i["name"], "raises": i["periods"]["quarter"]["count"]["now"], "change": i["periods"]["quarter"]["count"]["change"],
                                         "yoy": i["periods"]["quarter"]["count"].get("yoy")} for i in raised["industries"][:12]],
-            "unusual_raises": [{"company": h["name"], "industry": h["industry"], "dollars": f"{h['sold']:,}", "million_dollars": round(h["sold"] / 1e6, 1), "founded": h["founded"] or None,
+            "unusual_raises": [{"company": h["name"], "industry": h["industry"], "dollars": f"{h['sold']:,}", "million_dollars": round(h["sold"] / 1e6, 1), "incorporated": h["founded"] or None,
                                 "why": h["why"], "from_the_web": h["note"]["does"] if h["note"] and h["note"]["found"] else None} for h in raised["highlights"] if h["date"] >= start][:10]}
     if layer_3 and layer_3.get("census"):
         out["business_applications"] = {

@@ -1,6 +1,6 @@
 A US company has filed that it raised private money. The filing does not say what the company makes. Search the web and find out.
 
-You get the name, the city and state, the industry on the form, the founding year, the amount and the filing date.
+You get the name, the city and state, the industry on the form, the year of incorporation, the amount and the filing date. An older business can have a new legal company.
 
 Rules:
 - Many companies share a name. Use a page only if something besides the name fits: the city or state, the amount, the date, the founding year or the founders. If you cannot be sure that it is the same company, answer found: false. That is a good answer.

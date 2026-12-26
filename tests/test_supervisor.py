@@ -187,6 +187,13 @@ class LayerThreeTests(unittest.TestCase):
         self.assertEqual((look(60), look(90)), (s.PASS, s.FAIL))
 
 
+class RecountTests(unittest.TestCase):
+    def test_names_in_italics_are_found(self):
+        for text in ("the Gaia DR4 epoch data", r"the {\it Gaia} DR4 epoch data", r"\textit{Gaia} DR4 epochs", "Gaia~DR4 epoch", "*Gaia* DR4 epoch"):
+            self.assertEqual(s.recount("gaia dr4 epoch", [{"title": "", "text": text}]), 1, text)
+        self.assertEqual(s.recount("gaia dr4 epoch", [{"title": "", "text": "Gaia and the DR4 epoch"}]), 0)
+
+
 class ReasonsKeyTests(unittest.TestCase):
     def test_a_changed_reason_is_read_again(self):
         row = lambda reason: {"a": {"final": {"reason": reason}, "evidence": [{"text": "x"}]}, "b": {"final": None, "evidence": []}}

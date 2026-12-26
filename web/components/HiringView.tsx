@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Line, pct, Periods, tone } from "@/components/Trends";
+import { Line, Periods } from "@/components/Trends";
+import { pct, tone } from "@/lib/format";
 import type { Occupation } from "@/lib/hiring";
 import type { Period } from "@/lib/layer1";
 
