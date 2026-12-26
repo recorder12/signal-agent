@@ -146,6 +146,15 @@ class ClaudeTests(unittest.TestCase):
 
 
 class LayerThreeTests(unittest.TestCase):
+    def test_connecticut_bulk_filing_is_not_a_trend(self):
+        data = {"connecticut": {"from": "2026-09-01", "to": "2026-12-01", "rising": [{"code": "513210", "name": "Software", "before": 5, "now": 60}]}}
+        def look(one_address):
+            now = [{"billingstreet": "1 Main St" if one_address else f"{i} Main St", "date_registration": f"2026-10-{i % 28 + 1:02d}"} for i in range(60)]
+            notes = s.Notes()
+            s.check_layer_3(notes, data, lambda u: base.json.dumps(now if "2026-09" in u else now[:5]).encode())
+            return notes.rows[0]["status"]
+        self.assertEqual((look(False), look(True)), (s.PASS, s.FAIL))
+
     def test_census(self):
         head = "sa,naics_sector,series,geo,year,jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec\n"
         rows = "U,NAICS51,BA_BA,US,2026,10,20,0,0,0,0,0,0,0,0,0,0\nU,NAICS51,BA_BA,US,2025,0,0,0,0,0,0,0,0,0,0,0,30\n"

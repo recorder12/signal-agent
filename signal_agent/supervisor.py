@@ -16,6 +16,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -270,6 +271,30 @@ def check_layer_3(notes: Notes, data: dict, get=layer_3.fetch, pick=random.sampl
         return not wrong, f"{len(sample)} sectors added up again from the Census file." if not wrong else "; ".join(wrong) + "."
     if data.get("census"):
         notes.attempt("Layer 3", "Numbers match the Census file", census)
+
+    def connecticut():
+        ct = data["connecticut"]
+        top = max(ct["rising"], key=lambda r: r["now"] - r["before"])
+        rows = {}
+        for label, back in (("now", 0), ("before", 1)):
+            a, b = (date.fromisoformat(ct[k]) for k in ("from", "to"))
+            a, b = a.replace(year=a.year - back), b.replace(year=b.year - back)
+            query = urllib.parse.urlencode({"$limit": "5000", "$where": f'naics_code like "%{top["code"]}%" AND date_registration>="{a}" AND date_registration<"{b}" '
+                                            'AND status!="Rejected" AND citizenship="Domestic"'})
+            rows[label] = json.loads(get(f"{layer_3.CT_URL}?{query}"))
+        same = all(abs(len(rows[k]) - top[k]) <= max(3, top[k] * 0.03) for k in rows)
+        # Many companies at one address, or on one day, is one person's bulk filing and not a trend.
+        def largest(field) -> tuple[str, int]:
+            seen = Counter(str(r[field]).strip().lower()[:60] for r in rows["now"] if r.get(field))
+            return seen.most_common(1)[0] if seen else ("", 0)
+        fields = {f for r in rows["now"] for f in r}
+        street = max((largest(f)[1] for f in fields if "street" in f), default=0)
+        day = largest("date_registration")[1]
+        share = max(street, day) / max(1, len(rows["now"]))
+        return same and share < 0.2, (f"{top['name']}: {len(rows['before'])} to {len(rows['now'])} when listed one by one, {top['before']} to {top['now']} shown. "
+                                      f"Most at one street address: {street}. Most on one day: {day}.")
+    if (data.get("connecticut") or {}).get("rising"):
+        notes.attempt("Layer 3", "The largest Connecticut rise is real companies", connecticut)
 
 
 def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None) -> None:
