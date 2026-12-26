@@ -1,0 +1,75 @@
+{
+ "at": "2026-12-26T05:08:37+00:00",
+ "pass": 6,
+ "fail": 0,
+ "unknown": 0,
+ "waiting": 3,
+ "restarted": [],
+ "checks": [
+  {
+   "agent": "Layer 1",
+   "check": "Ran on time",
+   "status": "waiting",
+   "detail": "It has not published anything yet."
+  },
+  {
+   "agent": "Layer 3",
+   "check": "Ran on time",
+   "status": "pass",
+   "detail": "Last successful run ended 3 hours ago."
+  },
+  {
+   "agent": "Layer 3",
+   "check": "The update time is real",
+   "status": "pass",
+   "detail": "It says it updated at 2026-12-26T01:43 UTC. GitHub shows a run at that time."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "Ran on time",
+   "status": "waiting",
+   "detail": "It has not published anything yet."
+  },
+  {
+   "agent": "Activity log",
+   "check": "Every entry belongs to a real run",
+   "status": "pass",
+   "detail": "10 entries compared with GitHub's record."
+  },
+  {
+   "agent": "Layer 3",
+   "check": "Numbers match the Census file",
+   "status": "pass",
+   "detail": "4 sectors added up again from the Census file."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "Numbers come from the data",
+   "status": "waiting",
+   "detail": "No report has been written yet."
+  },
+  {
+   "agent": "Budget",
+   "check": "Claude spending is true and under the cap",
+   "status": "pass",
+   "detail": "$0.09 recorded, $0.09 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Budget",
+   "check": "Gemini spending is true and under the cap",
+   "status": "pass",
+   "detail": "$0.02 recorded, $0.02 shown at the last run, cap $20."
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-26T05:08:37+00:00",
+   "pass": 6,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 3,
+   "problems": [],
+   "restarted": []
+  }
+ ]
+}
