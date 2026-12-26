@@ -1,47 +1,42 @@
 {
- "at": "2026-12-26T16:11:12+00:00",
+ "at": "2026-12-26T16:17:22+00:00",
  "pass": 23,
- "fail": 3,
+ "fail": 2,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, filings and spending hold up against outside records. Two published verdict reasons, for Gaia and Epoch astrometry, state wrong numbers and should not be relied on. The same Cross-check failure appears in all seven earlier supervisor checks today and is still not fixed.",
+  "summary": "The paper counts, sector numbers and filing highlights passed their checks. One published reason, for Camera trajectory, goes beyond its evidence, and this check has failed in all seven earlier reviews listed. Do not rely on that reason until it is corrected; repeated runs today have not cleared the failure, so the step that writes reasons needs a fix.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The Gaia reason says papers are up about 11% on last year, but its own counts show 110.6%, and the check 'Reasons fit the evidence' fails for it.",
+    "problem": "The check 'Reasons fit the evidence' fails because the published reason for Camera trajectory goes beyond the evidence.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "The Epoch astrometry reason says about three times the expected count, but 43 papers against 10.8 expected is about four times, and the check 'Reasons fit the evidence' fails for it.",
-    "serious": true
-   },
-   {
-    "agent": "Cross-check",
-    "problem": "'Reasons fit the evidence' has failed in all seven earlier supervisor checks listed for 2026-12-26 and fails again now.",
-    "serious": false
-   },
-   {
-    "agent": "Activity log",
-    "problem": "The log says 8 filings are 'still waiting to be judged' and 'next in line', but the Filings record shows 8 failed and 0 left, so failures are described as a queue.",
-    "serious": false
-   },
-   {
-    "agent": "Activity log",
-    "problem": "The Filings log entries report 130 and then 4 new highlights, but the Filings record shows only 62, and nothing in the log explains the drop.",
+    "problem": "'Reasons fit the evidence' also failed in all seven earlier supervisor checks listed today, although the keywords were judged again at 15:30 and 16:06.",
     "serious": false
    },
    {
     "agent": "Layer 1",
-    "problem": "The yearly rising list shows 'Agent harness' (377) and 'Agent harnesses' (338) as two keywords, though they are the singular and plural of one term.",
+    "problem": "The filings part failed to judge 8 of the 266 filings that matched a keyword, so its highlights may be incomplete.",
+    "serious": false
+   },
+   {
+    "agent": "Activity log",
+    "problem": "The log reports 130 new filing highlights at 15:44 and 4 more at 16:06, but the filings data shows only 62, and nothing explains the difference.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 1",
+    "why": "Judge the 8 filings that failed and are still waiting."
+   }
+  ]
  },
  "checks": [
   {
@@ -60,19 +55,19 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T15:30 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T16:06 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 14 hours ago."
+   "detail": "Last successful run ended 15 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -84,13 +79,13 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "waiting",
-   "detail": "It has not published anything yet."
+   "detail": "It has what it needs, but has not published yet."
   },
   {
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "24 entries compared with GitHub's record."
+   "detail": "26 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -108,13 +103,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-03-24, picked at random: 5,455 papers stored, 5,455 at arXiv."
+   "detail": "Week of 2026-10-12, picked at random: 9,809 papers stored, 9,809 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: reflection symmetry 37 shown, 37 found; Action model 404 shown, 404 found; Graviton 96 shown, 96 found; Gaia 342 shown, 345 found; 3D geometry 83 shown, 83 found."
+   "detail": "Counted again a second way: View consistency 44 shown, 44 found; Keyframe 107 shown, 107 found; token compression 37 shown, 37 found; GPT-6.2 53 shown, 53 found; MiniMax-H3 36 shown, 36 found."
   },
   {
    "agent": "Layer 1",
@@ -126,7 +121,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. math.AP, manifold: 69 shown, 69 found; cs.AI, OCR: 17 shown, 17 found; gr-qc, Numerical relativity simulation: 15 shown, 15 found; physics, quantum dot: 16 shown, 16 found; cs, generative model: 313 shown, 313 found; cs, spatial localization: 22 shown, 22 found."
+   "detail": "42 fields. cs.RO, Tool call: 13 shown, 13 found; eess, anatomical structure: 12 shown, 12 found; gr-qc, Numerical relativity simulation: 15 shown, 15 found; cs.AI, Error propagation: 12 shown, 12 found; astro-ph, Epoch astrometry: 42 shown, 42 found; math, positive borel measure: 15 shown, 15 found."
   },
   {
    "agent": "Cross-check",
@@ -144,13 +139,13 @@
    "agent": "Cross-check",
    "check": "Both models were really called",
    "status": "pass",
-   "detail": "Receipts from the model companies in the last 45 days: Gemini 8, Claude 12."
+   "detail": "Receipts from the model companies in the last 45 days: Gemini 10, Claude 14."
   },
   {
    "agent": "Cross-check",
    "check": "Reasons fit the evidence",
    "status": "fail",
-   "detail": "Reason goes beyond the evidence: Gaia, Epoch astrometry."
+   "detail": "Reason goes beyond the evidence: Camera trajectory."
   },
   {
    "agent": "Layer 3",
@@ -168,7 +163,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -192,28 +187,35 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.14 recorded, $1.14 shown at the last run, cap $20."
+   "detail": "$1.29 recorded, $1.23 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.61 recorded, $0.61 shown at the last run, cap $20."
+   "detail": "$0.63 recorded, $0.63 shown at the last run, cap $20."
   },
   {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The Gaia reason says papers are up about 11% on last year, but its own counts show 110.6%, and the check 'Reasons fit the evidence' fails for it."
-  },
-  {
-   "agent": "Cross-check",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The Epoch astrometry reason says about three times the expected count, but 43 papers against 10.8 expected is about four times, and the check 'Reasons fit the evidence' fails for it."
+   "detail": "The check 'Reasons fit the evidence' fails because the published reason for Camera trajectory goes beyond the evidence."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T16:17:22+00:00",
+   "pass": 23,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T16:11:12+00:00",
    "pass": 23,
@@ -433,7 +435,7 @@
    "restarted": []
   }
  ],
- "audited": "2026-12-26T15:30:57+00:00",
+ "audited": "2026-12-26T16:06:40+00:00",
  "space": {
   "used_mb": 147.4,
   "limit_mb": 512,
