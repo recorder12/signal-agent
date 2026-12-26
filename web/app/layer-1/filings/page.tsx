@@ -1,3 +1,4 @@
+import { When } from "@/components/Guide";
 import { FilingList } from "@/components/FilingList";
 import { Sub } from "@/components/Sub";
 import { Warning } from "@/components/Warning";
@@ -17,6 +18,7 @@ export default function Page() {
       <section className="lead">
         <h1>Company filings</h1>
         <p>Every new 8-K, 10-Q, 10-K and S-1 at the SEC is searched for the keywords below. A filing is listed only when Gemini and Claude, asked separately, both see a real event in it.</p>
+        <When id="filings" />
         {f ? <p className="note">{f.sources.filings.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(f.sources.filings.checked_at)}. {num(read)} filings read on {f.days.length} days. {f.highlights.length} listed.{f.judged.failed > 0 && ` ${num(f.judged.failed)} could not be judged and will be tried again.`}{f.judged.left > 0 && ` ${num(f.judged.left)} are still waiting to be judged.`}</p>
           : <p><b>Not running yet.</b> The first list appears after the first run.</p>}
       </section>

@@ -366,6 +366,26 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ModelError):
             report.write(self.facts, Say(self.draft), Say({"unsupported": [{"n": 0}]}), NOW)
 
+    def test_the_age_of_a_source_may_be_written(self):
+        draft = self.draft | {"summary": ["Patents show decisions from about 18 months ago."]}
+        self.assertEqual(report.write(self.facts, Say(draft), Say({"unsupported": []}), NOW)["summary"], draft["summary"])
+
+    def test_supervisor_reads_the_data_the_report_was_written_from(self):
+        from signal_agent import supervisor as s
+        path = Path(tempfile.mkdtemp()) / "r.pdf"
+        path.write_bytes(b"%PDF" + b"x" * 6000)
+        r = report.write(self.facts, Say(self.draft), Say({"unsupported": []}), NOW)
+        def look(now_facts, saved, runs, latest=r):
+            n = s.Notes()
+            s.check_report(n, latest, now_facts, path, saved, runs)
+            return [x["status"] for x in n.rows]
+        early, late = [(NOW - timedelta(hours=5)).isoformat()], [(NOW + timedelta(hours=5)).isoformat()]
+        self.assertEqual(look(self.facts, self.facts, early), [s.PASS] * 3)
+        self.assertEqual(look({"new": 1}, self.facts, early), [s.PASS, s.PASS, s.FAIL])  # nothing ran since, so it must be the same
+        self.assertEqual(look({"new": 1}, self.facts, late), [s.PASS, s.PASS])
+        self.assertEqual(look(self.facts, self.facts, early, r | {"headline": "Up 777%"})[1], s.FAIL)
+        self.assertEqual(look(self.facts, None, early), [s.PASS, s.UNKNOWN])
+
     def test_pdf(self):
         path = Path(tempfile.mkdtemp()) / "r.pdf"
         report.pdf(report.write(self.facts, Say(self.draft), Say({"unsupported": []}), NOW), path)

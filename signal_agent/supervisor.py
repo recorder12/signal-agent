@@ -510,16 +510,23 @@ def check_layer_3(notes: Notes, data: dict, get=layer_3.fetch, pick=random.sampl
         notes.attempt("Layer 3", "The largest Connecticut rise is real companies", connecticut)
 
 
-def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None) -> None:
+def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None, saved: dict | None = None, runs: list[str] = ()) -> None:
+    """`facts` is made from the data of this moment, `saved` is what the report was written from, `runs` is when each source last ran."""
     if latest is None:
         notes.add("Weekly report", "Numbers come from the data", WAITING, "No report has been written yet.")
         return
     ok = pdf is not None and pdf.exists() and pdf.read_bytes()[:4] == b"%PDF" and pdf.stat().st_size > 5000
     notes.test("Weekly report", "The PDF is a real file", ok, f"{pdf.stat().st_size // 1024} KB." if ok else "The PDF is missing or broken.")
-    if facts and facts["week_through"] == latest["through"]:
-        allowed = report._numbers(json.dumps(facts, ensure_ascii=False))
+    if saved:
+        allowed = report._numbers(json.dumps(saved, ensure_ascii=False))
         extra = {n for s in [latest["headline"], *report._all(latest)] for n in report._numbers(s)} - allowed
-        notes.test("Weekly report", "Numbers come from the data", not extra, "Every number was found in the data." if not extra else f"Not in the data: {', '.join(sorted(extra)[:6])}.")
+        notes.test("Weekly report", "Numbers come from the data", not extra, "Every number was found in the data it was written from." if not extra else f"Not in the data: {', '.join(sorted(extra)[:6])}.")
+        # Sources change every day, so this is only possible until the next one runs.
+        written = datetime.fromisoformat(latest["written_at"])
+        if facts and all(datetime.fromisoformat(r) < written - timedelta(minutes=90) for r in runs):
+            notes.test("Weekly report", "It was written from the published data", facts == saved, "The saved data and the site's data are the same." if facts == saved else "The saved data differs from the site's data.")
+    else:
+        notes.add("Weekly report", "Numbers come from the data", UNKNOWN, "The data it was written from was not saved.")
 
 
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"

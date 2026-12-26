@@ -1,3 +1,4 @@
+import { When } from "@/components/Guide";
 import { Warning } from "@/components/Warning";
 import Link from "next/link";
 import { Sub } from "@/components/Sub";
@@ -48,6 +49,7 @@ export default function Page() {
         <h1>Technology</h1>
         <p>Every new paper on arXiv is read, sorted by field and counted. No topic is chosen in advance.</p>
         <ul className="sources"><li><b>Papers</b> {LABEL[sources.papers.status]} · weeks through {papers.through} · checked {day(sources.papers.checked_at)}</li></ul>
+        <When id="papers" />
         {papers.note && <p className="note">{papers.note}</p>}
       </section>
       {fields.length > 0 && <section><h2>Look inside a field</h2><p className="chips">{fields.map((f) => <Link key={f.code} href={`/layer-1/${f.code}`}>{f.name}</Link>)}</p></section>}

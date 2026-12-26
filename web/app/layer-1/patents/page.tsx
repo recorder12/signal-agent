@@ -1,3 +1,4 @@
+import { When } from "@/components/Guide";
 import Link from "next/link";
 import { Companies } from "@/components/Companies";
 import { Sub } from "@/components/Sub";
@@ -16,7 +17,8 @@ export default function Page() {
       <Warning agents={["Patents"]} />
       <section className="lead">
         <h1>Patents</h1>
-        <p>Every US patent application, counted on the Thursday it is published. That is usually about 18 months after it was filed, so this shows what companies worked on then.</p>
+        <p>Every US patent application, counted on the Thursday it is published.</p>
+        <When id="patents" />
         {p ? <p className="note">{p.sources.patents.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(p.sources.patents.checked_at)}. Applications published through {p.through}. {p.note}</p>
           : <p><b>Not running yet.</b> Three years of applications are counted first.</p>}
       </section>

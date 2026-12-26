@@ -1,3 +1,4 @@
+import { When } from "@/components/Guide";
 import { Occupations } from "@/components/HiringView";
 import { Sub } from "@/components/Sub";
 import { Line } from "@/components/Trends";
@@ -19,6 +20,7 @@ export default function Page() {
       <section className="lead">
         <h1>Hiring</h1>
         <p>Where US employers are looking for more people, and where for fewer. Job postings on Indeed can be compared by week. The government counts all job openings once a month.</p>
+        <When id="hiring" />
         {p && h ? <p className="note">{bad ? "Source error, showing last good data" : "Up to date"}, checked {day(h.sources.postings.checked_at)}. Indeed has published postings through {p.through}{o && `, the government openings through ${o.month}`}.</p>
           : <p><b>Not running yet.</b> The first numbers appear after the first run.</p>}
       </section>

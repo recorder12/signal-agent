@@ -1,0 +1,8 @@
+[
+ {"id": "patents", "name": "Patents", "when": "About 18 months ago", "shows": "What companies decided to protect about a year and a half ago.", "limit": "An application is usually published 18 months after its first filing. It does not show what a company is doing now, and it is not yet a granted patent."},
+ {"id": "papers", "name": "Papers", "when": "The last weeks", "shows": "What researchers have just finished.", "limit": "A rise shows interest, not sales. The work often began a year or more earlier, and most of it never becomes a product."},
+ {"id": "funding", "name": "Funding", "when": "The last weeks", "shows": "Who has just raised money.", "limit": "A company must file within 15 days of the first sale, but some file late or never. The amount is what was sold by then, so an open raise counts only in part."},
+ {"id": "filings", "name": "Company filings", "when": "The last days", "shows": "What listed companies say has just happened.", "limit": "Most important events must be reported within four business days. The company chooses the words, and an agreement can still fail."},
+ {"id": "hiring", "name": "Hiring", "when": "The last weeks to two months", "shows": "Which skills employers want now, for work they plan to do next.", "limit": "A posting is a wish, not a hire. Indeed is often a few weeks behind, and the government openings more than a month."},
+ {"id": "applications", "name": "Business applications", "when": "The last month or two", "shows": "People who plan to start a business.", "limit": "Many of these applications never become a company with workers."}
+]

@@ -13,6 +13,7 @@ from .budget import BudgetExceeded
 from .crosscheck import load_prompt
 from .models import ModelError
 
+GUIDE = json.loads((Path(__file__).resolve().parent.parent / "web" / "lib" / "guide.json").read_text())  # the site shows the same
 ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
@@ -27,6 +28,7 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
                           "change": c["periods"]["month"]["change"], "yoy": c["periods"]["month"]["yoy"]}
     out = {
         "week_through": papers["through"],
+        "how_old_each_source_is": [{k: g[k] for k in ("name", "when", "shows", "limit")} for g in GUIDE],
         "all_papers": {p: total["periods"][p] for p in ("week", "month")},
         "keywords_rising_this_week": pick(papers["keywords"]["week"]["rising"], 8),
         "keywords_rising_in_4_weeks": pick(papers["keywords"]["month"]["rising"], 12),
@@ -46,9 +48,10 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
         out["company_filings"] = [{"company": h["company"], "date": h["date"], "importance": h["importance"], "what_the_company_reports": h["what"]}
                                   for h in filed["highlights"] if h["date"] >= start][:12]
     if patented and patented.get("keywords"):
-        out["patent_applications"] = {"published_through": patented["through"], "rising_over_13_weeks": [
+        out["patent_applications"] = {"published_through": patented["through"]} | {name: [
             {"keyword": r["name"], "what_it_is": r["plain"], "applications": r["now"], "change": r["change"], "yoy": r.get("yoy"), "most_from": [w["name"] for w in r.get("who", [])],
-             "also_rising_in_papers": bool(r.get("in_papers"))} for r in [r for r in patented["keywords"]["quarter"]["rising"] if not r.get("one")][:10]]}
+             "also_rising_in_papers": bool(r.get("in_papers"))} for r in [r for r in patented["keywords"][period]["rising"] if not r.get("one")][:10]]
+            for name, period in (("rising_over_13_weeks", "quarter"), ("rising_over_52_weeks", "year"))}
     if hired and hired.get("postings"):
         rows = hired["postings"]["rows"]
         brief = lambda r: {"occupation": r["name"], "four_week_change": r["periods"]["month"]["change"], "yoy": r["periods"]["month"]["yoy"], "largest_in_two_years": r["record"]}
@@ -193,10 +196,14 @@ def pdf(report: dict, path: Path) -> None:
     counted = [("Papers, 4 weeks", "now"), ("Change", "change"), ("Year on year", "yoy")]
     story += table("Keywords rising", report["tables"]["rising"], counted) + table("Keywords falling", report["tables"]["falling"], counted)
     story += table("Research fields", report["tables"]["categories"], [("Papers, 4 weeks", "papers_in_4_weeks"), ("Change", "change"), ("Year on year", "yoy")])
+    guide = Table([[P(h, style(f"g{i}", 8, 10.5, textColor=soft)) for i, h in enumerate(("Source", "When it is from", "What it shows", "What it does not show"))]]
+                  + [[P(g[k], cell) for k in ("name", "when", "shows", "limit")] for g in GUIDE], colWidths=[1.0 * inch, 1.15 * inch, 1.75 * inch, 2.7 * inch], repeatRows=1, hAlign="LEFT")
+    guide.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, line), ("LEFTPADDING", (0, 0), (0, -1), 0), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    story.append(KeepTogether([P("How to read the sources", h2), P("They do not speak about the same moment."), guide]))
     c = report["check"]
     second = "Gemini checked every sentence" if c["second_model"] else "The second model was unavailable, so sentences were not cross-checked"
     story += [Spacer(1, 14), P(f"Written by Claude from counts made by code. Code checked every number. {second}. Sentences removed by these checks: {c['removed']}. "
-                               "Research counts come from arXiv. This is not investment advice.", small)]
+                               "Sources: arXiv, USPTO, SEC, Indeed Hiring Lab (CC BY 4.0), US Bureau of Labor Statistics, US Census Bureau. This is not investment advice.", small)]
 
     def footer(canvas, doc):
         canvas.setFont(font, 8)

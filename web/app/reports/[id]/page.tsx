@@ -1,3 +1,4 @@
+import { GuideTable } from "@/components/Guide";
 import Link from "next/link";
 import { Warning } from "@/components/Warning";
 import { notFound } from "next/navigation";
@@ -38,6 +39,7 @@ export default async function Page({ params }: Props) {
         {r.doubts.length > 0 && <div><h2>What could make this wrong</h2><ul>{r.doubts.map((d) => <li key={d}>{d}</li>)}</ul></div>}
         {r.watch.length > 0 && <div><h2>What to check next</h2><ul>{r.watch.map((d) => <li key={d}>{d}</li>)}</ul></div>}
       </section>
+      <section><h2>How to read the sources</h2><p>They do not speak about the same moment.</p><GuideTable /></section>
       <Table title="Keywords rising" count="Papers, 4 weeks" rows={words(r.tables.rising)} />
       <Table title="Keywords falling" count="Papers, 4 weeks" rows={words(r.tables.falling)} />
       <Table title="Research fields" count="Papers, 4 weeks" rows={r.tables.categories.map((c) => ({ name: c.name, n: c.papers_in_4_weeks, change: c.change, yoy: c.yoy }))} />

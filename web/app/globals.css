@@ -64,3 +64,4 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .filing h3 { max-width:70ch; margin:4px 0 6px; } .filing blockquote { margin-top:10px; }
 .words td .both { color:#1f7a4d; font-weight:600; } @media (prefers-color-scheme:dark) { .words td .both { color:#6fd3a0; } }
 .sub { flex-wrap:wrap; row-gap:4px; }
+.when { border-left:3px solid var(--line); padding-left:12px; margin:14px 0; max-width:75ch; font-size:.95rem; } .guide td, .guide th { text-align:left !important; vertical-align:top; white-space:normal; min-width:9rem; }

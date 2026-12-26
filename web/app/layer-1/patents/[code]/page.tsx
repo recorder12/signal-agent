@@ -1,3 +1,4 @@
+import { When } from "@/components/Guide";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FieldTrends } from "@/components/Trends";
@@ -19,6 +20,7 @@ export default async function Page({ params }: Props) {
       <section className="lead">
         <p><Link href="/layer-1/patents">Patents</Link> · class {f.code} · published through {f.through}</p>
         <h1>{f.name}</h1>
+        <When id="patents" />
         <p>What is rising and falling inside this class, counted only in its own applications.</p>
         {f.note && <p className="note">{f.note}</p>}
       </section>

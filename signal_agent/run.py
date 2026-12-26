@@ -186,13 +186,15 @@ def run_report() -> int:
     if not models.ready:
         raise SystemExit("A model key is missing")
     try:
-        result = report.write(report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json")), models.sonnet if models.full else models.haiku, models.lite)
+        facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"))
+        result = report.write(facts, models.sonnet if models.full else models.haiku, models.lite)
     finally:
         models.save_usage()
     write(f"reports/{result['id']}.json", result)
+    write(f"report_facts/{result['id']}.json", facts, None)
     report.pdf(result, ROOT / "web" / "public" / "reports" / f"signal-agent-{result['id']}.pdf")
     activity.append(DATA / "activity.json", activity.report_events(result))
-    print(result["id"], result["headline"], result["check"])
+    print(f"::notice title=Weekly report::{result['id']} {result['headline']} {result['check']}")
     return 0
 
 
@@ -283,7 +285,8 @@ def run_supervisor() -> int:
     supervisor.check_patents(notes, patented, patent_store(db) if db is not None else None)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed, raised, hired, patented) if first and first.get("papers") else None
-    supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None)
+    supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None,
+                            read(f"report_facts/{latest['id']}.json") if latest else None, [at for name, at in claims.items() if at and name != "Weekly report"])
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
