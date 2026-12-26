@@ -1,68 +1,62 @@
 {
  "id": "2026-W51",
  "through": "2026-12-20",
- "written_at": "2026-12-26T20:35:29+00:00",
- "headline": "Humanoid robots and hollow-core fiber show up in patents and papers",
+ "written_at": "2026-12-26T20:37:04+00:00",
+ "headline": "Humanoid robots and hollow-core fiber rise in patents and papers",
  "summary": [
-  "Humanoid robots and hollow-core fiber (optical fiber with an air-filled center) are rising in patent applications and are also flagged as rising in papers.",
-  "Newer AI topics are climbing fast in research, led by recursive self improvement (systems that improve their own abilities), but papers alone do not show sales.",
-  "A new data release from the Gaia star-mapping mission is lifting astronomy papers, which matters more to science than to markets."
+  "Humanoid robots and hollow-core fiber (optical fiber with an air-filled center) rose in patent applications, which reflect decisions from about 18 months ago, and the same words also rose more modestly in research papers.",
+  "In recent research, \"recursive self improvement\" (systems that improve their own abilities) rose sharply over 13 weeks, which shows research interest and not working products.",
+  "A surge in astronomy papers is tied to new data from the Gaia star-mapping mission, and the facts show no clear commercial angle."
  ],
  "sections": [
   {
-   "title": "Leads seen in two sources",
+   "title": "Themes seen in both patents and papers",
    "paragraphs": [
-    "Patent applications on humanoid robots numbered 122, a change of 327.6% over 52 weeks, with Figure AI Inc. the main source named. The topic is also marked as rising in papers, though the facts give no paper count for it.",
-    "Hollow-core fiber had 138 applications, a change of 114.1%, and is also rising in papers. No main applicant is named.",
-    "Patents show decisions from about 18 months ago, not what companies do now. No year-on-year figure is available for either topic."
+    "Patent applications mentioning humanoid robots numbered 122 over 52 weeks, a rise of 327.6% on the period before. Papers using the same words over the same period numbered 580, up 31.5%. The patents show what companies decided to protect about 18 months ago, not what they are doing now.",
+    "Figure AI Inc. filed the most humanoid robot applications in the last 4 weeks of the patent data, with 3. That is a small count covering only four weeks, not the full year.",
+    "Hollow-core fiber appeared in 138 patent applications over 52 weeks, up 114.1%. Papers using the same words numbered 67, up 26.3%."
    ]
   },
   {
-   "title": "AI research: what is climbing",
+   "title": "AI research: fast risers, mostly from small bases",
    "paragraphs": [
-    "Over 13 weeks, recursive self improvement reached 341 papers, up 421.3% on the period before and 5019.9% on a year earlier. Weight space programming (changing a model by editing its internal settings directly) went from 0.0 expected to 89 papers. The two models did not judge either one.",
-    "Token compression cuts the number of text or image pieces a model must process. It had 37 papers in four weeks against 9.6 expected, and both models agree it is a real and spreading research area. Their level is still Unconfirmed, and no company filings used the phrase in the last 28 days.",
-    "Camera trajectory control, used in video generation and 3D work, had 62 papers, up 158.7% and 84.5% year on year. The models agreed after debate that the change is real, also at an Unconfirmed level."
+    "Papers on recursive self improvement numbered 341 over 13 weeks, against 65.4 expected from the period before. The rise was 421.3%, and 5019.9% against the same weeks a year earlier.",
+    "\"Weight space programming\" (changing an AI model by editing its internal numbers directly) reached 89 papers from a base of 0.0. \"Typed decision model\" (a model that uses categories called types to guide decisions) reached 69 from 1.4. Both are new enough that the labels may not last.",
+    "Token compression (cutting the amount of data an AI model processes) had 37 papers in four weeks, against 9.6 expected. Both reviewing models saw a real research area but rated it unconfirmed."
    ]
   },
   {
-   "title": "Gaia data lifts astronomy",
+   "title": "A star-data release is driving a science surge",
    "paragraphs": [
-    "Gaia had 342 papers in four weeks against 173.8 expected. Both models rate it Emerging and point to the new data release, called DR4.",
-    "Epoch astrometry (star positions measured at specific times) had 43 papers against 10.8 expected. Claude and Gemini tie it to the same release, but rate it Unconfirmed."
+    "Gaia, a European space mission that maps stars, appeared in 342 papers in four weeks, against 173.8 expected. Both reviewing models rated it emerging and linked it to new data releases.",
+    "Epoch astrometry (star positions measured at specific times) had 43 papers, against 10.8 expected. Company filings using the Gaia name fell to 1 from 11 a year earlier, and one model judged the filings mostly unrelated name matches."
    ]
   },
   {
    "title": "Money and hiring",
    "paragraphs": [
-    "In recent private raises, Exa Labs Inc. had sold 464.1 million dollars. A web search says it builds a search engine for AI agents. VDYNE, INC. had sold 105.1 million dollars, and the web search describes a heart valve replacement delivered by catheter. These descriptions are not checked twice.",
-    "Biotechnology had 206 raises in 13 weeks, a change of 24.1% and 28.8% year on year.",
-    "Indeed's job posting index, with data through 2026-12-04, shows Industrial Engineering up 44.4% year on year and Electrical Engineering up 37.2%. Production & Manufacturing rose 3.3% over four weeks, its largest such rise in two years."
-   ]
-  },
-  {
-   "title": "Older patent signals in business AI",
-   "paragraphs": [
-    "Retrieval-augmented generation (AI that looks up outside sources before answering) had 384 patent applications, a change of 213.3% over 52 weeks. The main applicants include The Toronto-Dominion Bank, Dell Products L.P. and Microsoft Technology Licensing, LLC. It is not marked as rising in papers, and these filings reflect decisions from about 18 months ago."
+    "Private raises in biotechnology numbered 206 over 13 weeks, up 24.1% on the period before and 28.8% on a year earlier. Manufacturing had 107 raises, up 18.9% and 57.4%.",
+    "The largest of the unusual raises listed was Exa Labs Inc., at $464.1 million sold. A web search, not checked twice, says it builds a search engine for AI agents (software that carries out tasks on its own).",
+    "Indeed's job posting index, with data through 2026-12-04, shows Industrial Engineering up 44.4% on a year earlier and Electrical Engineering up 37.2%. All postings were up 5.7%. Production & Manufacturing rose 3.3% over four weeks, its largest such rise in two years."
    ]
   }
  ],
  "doubts": [
-  "The two-source link for humanoid robots and hollow-core fiber rests on a rising flag for papers, with no paper counts to check its strength.",
-  "Several paper counts are small, such as 37 for token compression and 43 for epoch astrometry. Much of the Gaia rise may be a burst tied to one data release.",
-  "Treat that part of its reasoning with caution.",
-  "Some jumps are word noise. Both models saw no real change behind Neon, Linear Gaussian, Brown dwarf or postprocessing."
+  "The patent signals are old, and the matching rise in paper words does not show that the patents and papers concern the same technical work.",
+  "Several paper jumps rest on small counts, and the 13-week AI terms were not among the keywords the two models reviewed.",
+  "Some keyword surges are noise: both models saw no real change behind \"Neon\", \"Linear Gaussian\", \"Brown dwarf\" or \"postprocessing\".",
+  "A rise in papers or patent applications does not show sales, and many patent applications are not yet granted patents."
  ],
  "watch": [
-  "Whether token compression or camera trajectory control appears in company filings.",
-  "Whether recursive self improvement and weight space programming keep rising, and what the two models make of them.",
-  "Whether humanoid robot and hollow-core fiber show up in filings or private raises.",
-  "Whether Gaia and epoch astrometry papers hold up or fade after the DR4 burst."
+  "Check whether recursive self improvement keeps rising in papers and starts to appear in company filings.",
+  "Check whether humanoid robot and hollow-core fiber keep rising in both patents and papers.",
+  "Check whether Gaia-related paper counts stay high after the first wave of work on the new data.",
+  "Check whether the next job posting data still shows gains in engineering and manufacturing."
  ],
  "check": {
   "second_model": true,
-  "sentences": 42,
-  "removed": 1,
+  "sentences": 36,
+  "removed": 0,
   "drafts": 1
  },
  "tables": {
