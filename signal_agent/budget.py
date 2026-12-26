@@ -6,6 +6,7 @@ reservation is replaced with the real cost.
 """
 from __future__ import annotations
 
+import calendar
 import json
 import os
 import tempfile
@@ -104,3 +105,24 @@ class Budget:
 
     def spent(self) -> float:
         return self.ledger.spent(self.clock())
+
+
+FULL, ECONOMY, GEMINI_ONLY = "full", "economy", "gemini_only"
+ECONOMY_AT = 0.6
+
+
+def choose_mode(spent: float, cap: float, now: datetime | None = None) -> str:
+    """Move to cheaper models before the cap is reached, not after.
+
+    full:        Haiku checks, Sonnet gives the third opinion
+    economy:     Haiku does both
+    gemini_only: results are tagged "Not cross-checked"
+    """
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    if spent >= cap * 0.98:
+        return GEMINI_ONLY
+    days = calendar.monthrange(now.year, now.month)[1]
+    elapsed = now.day - 1 + now.hour / 24
+    # The first days are too few to project a month from.
+    on_pace_to_exceed = elapsed >= 5 and spent / elapsed * days > cap
+    return ECONOMY if spent >= cap * ECONOMY_AT or on_pace_to_exceed else FULL

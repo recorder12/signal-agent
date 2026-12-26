@@ -1,4 +1,4 @@
-import { pct, type Sector } from "@/lib/layerC";
+import { pct, type Sector } from "@/lib/layer3";
 
 /** All applications (filled) against likely employers (open), change from a year earlier. */
 export function GapChart({ rows }: { rows: Sector[] }) {

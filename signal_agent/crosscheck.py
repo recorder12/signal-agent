@@ -4,6 +4,7 @@ Code, not a model, decides whether they agree and whether a quote is real.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -103,20 +104,36 @@ def load_prompt(name: str) -> str:
 
 class CrossChecker:
     def __init__(self, primary, second=None, judge=None, analyst_prompt: str | None = None,
-                 debate_prompt: str | None = None):
+                 debate_prompt: str | None = None, cache: dict | None = None):
+        self.cache = {} if cache is None else cache
         self.primary, self.second, self.judge = primary, second, judge
         self.analyst_prompt = analyst_prompt or load_prompt("analyst")
         self.debate_prompt = debate_prompt or load_prompt("debate")
 
     def _judge_all(self, model, candidates: list[Candidate]) -> dict[str, Verdict]:
-        reply = model.ask(f"{self.analyst_prompt}\n\n<evidence>\n{_payload(candidates)}\n</evidence>")
+        """Ask only about evidence this model has not judged with this prompt."""
+        keys = {c.id: self._key(model, c) for c in candidates}
+        known = {c.id: Verdict(**self.cache[keys[c.id]]) for c in candidates if keys[c.id] in self.cache}
+        new = [c for c in candidates if c.id not in known]
+        if new:
+            fresh = self._ask_all(model, new)
+            self.cache.update({keys[i]: asdict(v) for i, v in fresh.items()})
+            known.update(fresh)
+        return known
+
+    def _key(self, model, c: Candidate) -> str:
+        text = json.dumps([getattr(model, "model", "?"), self.analyst_prompt, asdict(c)], sort_keys=True)
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    def _ask_all(self, model, candidates: list[Candidate]) -> dict[str, Verdict]:
+        reply = model.ask(self.analyst_prompt, f"<evidence>\n{_payload(candidates)}\n</evidence>")
         return parse(reply.text, candidates)
 
     def _debate(self, model, open_items: list[Candidate], mine: dict, theirs: dict) -> dict[str, Verdict]:
         opinions = [{"id": c.id, "your_answer": asdict(mine[c.id]),
                      "other_answer": asdict(theirs[c.id])} for c in open_items]
         reply = model.ask(
-            f"{self.debate_prompt}\n\n<evidence>\n{_payload(open_items)}\n</evidence>\n\n"
+            self.debate_prompt, f"<evidence>\n{_payload(open_items)}\n</evidence>\n\n"
             f"<opinions>\n{json.dumps(opinions, ensure_ascii=False)}\n</opinions>")
         return parse(reply.text, open_items)
 

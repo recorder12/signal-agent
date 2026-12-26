@@ -1,4 +1,4 @@
-import raw from "@/data/layer_c.json";
+import raw from "@/data/layer_3.json";
 
 export type Sector = {
   code: string; name: string; applications_3m: number; share_pct: number | null;
@@ -9,15 +9,15 @@ export type Sector = {
 };
 export type CtRow = { code: string; name: string; before: number; now: number; yoy: number };
 export type Source = { status: "ok" | "pending" | "source_error"; checked_at: string | null; message?: string };
-type LayerC = {
+type Layer3 = {
   run_at: string; sources: Record<string, Source>;
   census: { latest_month: string; sectors: Sector[] } | null;
   connecticut: { from: string; to: string; rising: CtRow[]; falling: CtRow[] } | null;
 };
 
-export const layerC = raw as unknown as LayerC;
-export const sectors = layerC.census?.sectors.filter((s) => s.code !== "TOTAL" && s.code !== "NONAICS") ?? [];
-export const total = layerC.census?.sectors.find((s) => s.code === "TOTAL");
+export const layer3 = raw as unknown as Layer3;
+export const sectors = layer3.census?.sectors.filter((s) => s.code !== "TOTAL" && s.code !== "NONAICS") ?? [];
+export const total = layer3.census?.sectors.find((s) => s.code === "TOTAL");
 
 export const pct = (v: number | null | undefined) =>
   v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;

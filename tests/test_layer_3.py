@@ -3,12 +3,12 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from signal_agent import layer_c as lc
+from signal_agent import layer_3 as lc
 
 TEXT = (Path(__file__).parent / "fixtures/bfs_sample.csv").read_text()
 
 
-class LayerC(unittest.TestCase):
+class Layer3(unittest.TestCase):
     def setUp(self):
         self.s = lc.summarize_bfs(lc.parse_bfs(TEXT))
         self.by = {x["code"]: x for x in self.s["sectors"]}

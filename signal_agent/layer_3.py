@@ -1,4 +1,4 @@
-"""Layer C: US business formation. Plain arithmetic, no model involved.
+"""Layer 3: US business formation. Plain arithmetic, no model involved.
 
 Sources
 - Census Business Formation Statistics (national, by sector, monthly)
@@ -149,7 +149,7 @@ def run(previous: dict | None = None, now: datetime | None = None) -> dict:
     """A failed source keeps its last good data and says so. It never becomes a trend."""
     now = now or datetime.now(timezone.utc)
     previous = previous or {}
-    out: dict = {"layer": "C", "run_at": now.isoformat(timespec="seconds"), "sources": {}}
+    out: dict = {"layer": 3, "run_at": now.isoformat(timespec="seconds"), "sources": {}}
     jobs = {"census": lambda: summarize_bfs(parse_bfs(fetch(BFS_URL).decode("utf-8-sig"))),
             "connecticut": lambda: summarize_ct(now.date())}
     for name, job in jobs.items():

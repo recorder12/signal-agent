@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GapChart } from "@/components/GapChart";
-import { day, layerC, num, pct, periodLabel, sectors, total, type CtRow } from "@/lib/layerC";
+import { day, layer3, num, pct, periodLabel, sectors, total, type CtRow } from "@/lib/layer3";
 
 export const metadata: Metadata = { title: "Business formation" };
 
@@ -17,8 +17,8 @@ function CtTable({ title, rows }: { title: string; rows: CtRow[] }) {
   );
 }
 
-export default function LayerCPage() {
-  const { census, connecticut, sources } = layerC;
+export default function Layer3Page() {
+  const { census, connecticut, sources } = layer3;
   const rows = [...sectors].sort((a, b) => b.applications_3m - a.applications_3m);
   const hasYear = rows.some((r) => r.yoy_12m != null);
   return (

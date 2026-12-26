@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Tabs } from "@/components/Tabs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,13 +14,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <header className="top">
           <Link href="/" className="brand">Signal Agent</Link>
-          <nav aria-label="Main">
-            <Link href="/">Overview</Link>
-            <Link href="/layer-c">Formation</Link>
-            <Link href="/trust">How it checks itself</Link>
-          </nav>
+          <Link href="/trust">How it checks itself</Link>
         </header>
-        <main>{children}</main>
+        <div className="board"><Tabs /><main>{children}</main></div>
         <footer>Built by Byeonggeon Kim. Research tool, not investment advice.</footer>
       </body>
     </html>

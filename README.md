@@ -4,10 +4,10 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 
 | Layer | Question | Status |
 | --- | --- | --- |
-| A | Which technologies are emerging? | Planned |
-| B | How is a topic spreading between communities? | Planned |
-| C | Where are people starting companies? | Built |
-| D | Where is supply running short? | Planned |
+| 1 | Which technologies are emerging? | Planned |
+| 2 | How is a topic spreading between communities? | Planned |
+| 3 | Where are people starting companies? | Built |
+| 4 | Where is supply running short? | Planned |
 
 ## How it fits together
 
@@ -19,6 +19,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 
 - **Cross-check.** Gemini and Claude judge the same evidence separately. Code compares the answers and checks that each quote exists in the source.
 - **Budget.** The highest possible price of a Claude call is reserved before the call. At $20 in a month, Claude is no longer called and results are tagged `Not cross-checked`.
+- **Saving.** At 60% of the budget, or when spending is on pace to pass it, a cheaper Claude model takes over. Evidence already judged with the same prompt and model is not sent again.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
 ## Run it
@@ -26,9 +27,9 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 ```bash
 python -m unittest discover -s tests
 pip install -r requirements.txt
-python -m signal_agent.run layer-c
+python -m signal_agent.run layer-3
 
 cd web && npm install && npm run dev
 ```
 
-`MONGODB_URI` is optional for Layer C. Without it, results are written only to `web/data/layer_c.json`.
+`MONGODB_URI` is optional for Layer 3. Without it, results are written only to `web/data/layer_3.json`.

@@ -1,8 +1,9 @@
 import json, tempfile, unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from signal_agent import crosscheck as cc
-from signal_agent.budget import Budget, BudgetExceeded, FileLedger
+from signal_agent.budget import Budget, BudgetExceeded, FileLedger, choose_mode
 from signal_agent.models import Claude, ModelError, Rejected, Reply
 from signal_agent.pricing import HAIKU, SONNET, cost_usd, worst_case_usd
 
@@ -21,11 +22,14 @@ def claude_post(tokens_in=1000, tokens_out=500, calls=None):
 
 
 class Fake:
+    model = "fake"
+
     def __init__(self, *replies):
+        self.model = f"fake-{id(self)}"
         self.replies, self.prompts = list(replies), []
 
-    def ask(self, prompt, max_output_tokens=4096):
-        self.prompts.append(prompt)
+    def ask(self, instructions, content, max_output_tokens=4096):
+        self.prompts.append(instructions + content)
         r = self.replies.pop(0)
         if isinstance(r, Exception):
             raise r
@@ -57,7 +61,7 @@ class BudgetTests(unittest.TestCase):
         stopped = False
         for _ in range(200):
             try:
-                c.ask("x" * 2000)
+                c.ask("", "x" * 2000)
             except BudgetExceeded:
                 stopped = True
                 break
@@ -66,12 +70,12 @@ class BudgetTests(unittest.TestCase):
         self.assertLessEqual(b.spent(), 0.5)
         n = len(calls)
         with self.assertRaises(BudgetExceeded):
-            c.ask("x" * 2000)
+            c.ask("", "x" * 2000)
         self.assertEqual(len(calls), n, "a blocked call must not reach the API")
 
     def test_settles_to_real_cost(self):
         b = budget()
-        Claude("k", SONNET, b, claude_post(1000, 500)).ask("hello")
+        Claude("k", SONNET, b, claude_post(1000, 500)).ask("", "hello")
         self.assertAlmostEqual(b.spent(), cost_usd(SONNET, 1000, 500))
 
     def test_rejection_refunds_but_timeout_does_not(self):
@@ -80,10 +84,10 @@ class BudgetTests(unittest.TestCase):
             return post
         b = budget()
         with self.assertRaises(Rejected):
-            Claude("k", SONNET, b, fail(Rejected("400"))).ask("hi")
+            Claude("k", SONNET, b, fail(Rejected("400"))).ask("", "hi")
         self.assertAlmostEqual(b.spent(), 0)
         with self.assertRaises(ModelError):
-            Claude("k", SONNET, b, fail(ModelError("timeout"))).ask("hi")
+            Claude("k", SONNET, b, fail(ModelError("timeout"))).ask("", "hi")
         self.assertAlmostEqual(b.spent(), worst_case_usd(SONNET, "hi", 4096))
 
     def test_new_month_resets(self):
@@ -95,6 +99,31 @@ class BudgetTests(unittest.TestCase):
         month[0] = "2027-01"
         b.reserve(0.5)
         self.assertAlmostEqual(b.spent(), 0.5)
+
+
+class SavingTests(unittest.TestCase):
+    def test_modes_step_down_before_the_cap(self):
+        d = lambda day: datetime(2026, 12, day, tzinfo=timezone.utc)
+        self.assertEqual(choose_mode(1, 20, d(20)), "full")
+        self.assertEqual(choose_mode(8, 20, d(9)), "economy")   # on pace for $31
+        self.assertEqual(choose_mode(1, 20, d(2)), "full")      # too early to project
+        self.assertEqual(choose_mode(12, 20, d(30)), "economy")
+        self.assertEqual(choose_mode(19.7, 20, d(30)), "gemini_only")
+
+    def test_cached_instructions_cost_less_and_are_priced(self):
+        self.assertAlmostEqual(cost_usd(SONNET, 0, 0, cache_read=1_000_000), 0.10)
+        self.assertAlmostEqual(cost_usd(HAIKU, 0, 0, cache_write=100_000), 0.0125)
+        calls = []
+        c = Claude("k", SONNET, budget(), claude_post(calls=calls))
+        c.ask("short", "x"); c.ask("long " * 600, "x")
+        self.assertNotIn("cache_control", calls[0]["system"][0])
+        self.assertIn("cache_control", calls[1]["system"][0])
+
+    def test_unchanged_evidence_is_not_sent_again(self):
+        a, b, cache = Fake(v()), Fake(v()), {}
+        cc.CrossChecker(a, b, cache=cache).run([CAND])
+        again = cc.CrossChecker(a, b, cache=cache).run([CAND])[0]
+        self.assertEqual((len(a.prompts), len(b.prompts), again.tag), (1, 1, cc.AGREED))
 
 
 class CrossCheckTests(unittest.TestCase):

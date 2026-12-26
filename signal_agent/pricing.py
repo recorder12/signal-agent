@@ -17,13 +17,19 @@ PRICES: dict[str, list[tuple[float, float, float]]] = {
 }
 
 
-def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+CACHE_WRITE = 1.25  # five-minute cache, relative to the input price
+CACHE_READ = {HAIKU: 0.10, SONNET: 0.05, OPUS: 0.05}
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int,
+             cache_write: int = 0, cache_read: int = 0) -> float:
     if model not in PRICES:
         # An unknown price must never be treated as free.
         raise ValueError(f"No price listed for {model}; add it to pricing.py first")
+    billed_in = input_tokens + cache_write * CACHE_WRITE + cache_read * CACHE_READ[model]
     for limit, price_in, price_out in PRICES[model]:
-        if input_tokens <= limit:
-            return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+        if input_tokens + cache_write + cache_read <= limit:
+            return (billed_in * price_in + output_tokens * price_out) / 1_000_000
     raise AssertionError("unreachable")
 
 
@@ -34,4 +40,5 @@ def worst_case_usd(model: str, prompt: str, max_output_tokens: int) -> float:
     prompt tokens. The margin covers the few tokens the API adds itself.
     """
     prompt_bound = len(prompt.encode("utf-8")) + 1_000
-    return cost_usd(model, prompt_bound, max_output_tokens)
+    # Assume every token is a cache write, the most expensive kind of input.
+    return cost_usd(model, 0, max_output_tokens, cache_write=prompt_bound)

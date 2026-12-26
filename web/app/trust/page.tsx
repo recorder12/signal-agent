@@ -14,7 +14,7 @@ export default function Trust() {
     <>
       <section className="lead">
         <h1>No model is trusted on its word.</h1>
-        <p>The checking engine is built and tested. It starts working on live data when Layer A begins running.</p>
+        <p>The checking engine is built and tested. It starts working on live data when Layer 1 begins running.</p>
       </section>
       <section><h2>What each tag means</h2>
         <dl className="tags">{TAGS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
