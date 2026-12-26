@@ -1,5 +1,19 @@
 [
  {
+  "at": "2026-12-26T02:53:00+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked 25 technology themes",
+  "detail": "9 moved enough to be judged. 0 judged to be a real change."
+ },
+ {
+  "at": "2026-12-26T02:53:00+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "New phrases are rising in papers",
+  "detail": "cost model, field theory, forward model, frozen features, frozen visual."
+ },
+ {
   "at": "2026-12-26T01:43:29+00:00",
   "layer": 3,
   "kind": "check",
