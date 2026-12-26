@@ -133,14 +133,19 @@ def pieces_of_one(a: str, b: str) -> bool:
 
 def distinct(rows: list[dict], limit: int) -> list[dict]:
     """"world", "world model" and "latent world model" are one row: the longest that keeps most of the count."""
-    kept: list[dict] = []
+    size = lambda r: max(r["now"], r["before"])
+    # A common word and a rare name that contains it are two facts, so only similar counts are joined.
+    alike = lambda a, b: min(size(a), size(b)) >= 0.4 * max(size(a), size(b))
+    groups: list[tuple[dict, list[dict]]] = []  # the row shown, and every row it stands for
     for r in rows:
-        size = lambda x: max(x["now"], x["before"])
-        same = next((k for k in kept if pieces_of_one(k["phrase"], r["phrase"])), None)
-        if same is None:
-            kept.append(r)
-            continue
-        longer, shorter = (r, same) if len(r["phrase"]) > len(same["phrase"]) else (same, r)
-        kept[kept.index(same)] = longer if size(longer) >= 0.6 * size(shorter) else shorter
-    unique = {r["phrase"]: r for r in kept}
-    return list(unique.values())[:limit]
+        same = [g for g in groups if any(alike(m, r) and pieces_of_one(m["phrase"], r["phrase"]) for m in g[1])]
+        best, members = r, [r]
+        for row, others in same:
+            longer, shorter = (best, row) if len(best["phrase"]) > len(row["phrase"]) else (row, best)
+            best, members = longer if size(longer) >= 0.6 * size(shorter) else shorter, members + others
+        if same:
+            groups[groups.index(same[0])] = (best, members)
+            groups = [g for g in groups if not any(g is s for s in same[1:])]
+        else:
+            groups.append((best, members))
+    return [row for row, _ in groups][:limit]
