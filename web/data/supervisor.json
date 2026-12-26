@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T18:54:53+00:00",
+ "at": "2026-12-26T19:02:13+00:00",
  "pass": 28,
  "fail": 1,
  "unknown": 0,
@@ -8,26 +8,21 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, filings, funding amounts and budget all passed their checks. The keyword verdicts need care: Camera trajectory is published as a real change with no reason given, and verdicts tied to the Gaia data release do not follow one standard. The weekly report has not been published yet, which is normal.",
+  "summary": "All automatic checks pass or are waiting, and the counts match arXiv, SEC and Census records. However, the site calls \"Camera trajectory\" a real, spreading change without giving a reason. Treat that verdict as unsupported until Cross-check runs again.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "Camera trajectory is published as a real, spreading change, but its reason is empty, and the reasons check covered only 7 of the 8 verdicts.",
+    "problem": "\"Camera trajectory\" is published as a real signal, \"Agreed after debate\" and \"spreading\", but its reason is empty, and the \"Reasons fit the evidence\" pass covered only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "Brown dwarf was rejected because data releases such as Euclid and Gaia explain its surge, yet Gaia and Epoch astrometry were accepted with reasons that also point to Gaia data releases.",
+    "problem": "Gaia is the only verdict rated \"Emerging\", yet its own counts show company filings using the phrase fell from 11 to 1 against last year, and its reason does not mention this.",
     "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "Gaia has the level Emerging, but its own counts show company filings using the phrase fell to 1 from 11 in the same days last year, and the reason does not mention this.",
-    "serious": false
-   },
-   {
-    "agent": "Cross-check",
-    "problem": "All seven earlier supervisor checks listed for today reported a Cross-check problem, and none of them restarted an agent.",
+    "problem": "New data releases are treated inconsistently: they are a reason to reject \"Brown dwarf\" as a signal, but are cited in support of \"Gaia\" and \"Epoch astrometry\".",
     "serious": false
    }
   ],
@@ -50,13 +45,13 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Filings",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T16:56 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T19:01 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 1",
@@ -92,7 +87,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "41 entries compared with GitHub's record."
+   "detail": "42 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -110,13 +105,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-04-06, picked at random: 6,529 papers stored, 6,529 at arXiv."
+   "detail": "Week of 2025-01-06, picked at random: 4,256 papers stored, 4,256 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: token compression 37 shown, 37 found; Graviton 96 shown, 96 found; Gaia 342 shown, 345 found; Action model 404 shown, 404 found; Dexterous hand 57 shown, 57 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Epoch astrometry 43 shown, 43 found; Graviton 96 shown, 96 found; 3D geometry 83 shown, 83 found; MiniMax-H3 36 shown, 36 found."
   },
   {
    "agent": "Layer 1",
@@ -128,7 +123,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, Gaia: 334 shown, 337 found; cs.LG, Training trajectory: 15 shown, 15 found; cs, Neon: 36 shown, 36 found; astro-ph, Gaia DR4 astrometry: 13 shown, 14 found; cs.AI, visual question answering: 12 shown, 12 found; math.NA, manufactured solution: 14 shown, 14 found."
+   "detail": "42 fields. astro-ph, Nancy Grace Roman: 21 shown, 21 found; astro-ph, dormant black hole: 16 shown, 16 found; cs, Neon: 36 shown, 36 found; astro-ph.HE, maximum mass: 14 shown, 13 found; quant-ph, tensor product: 27 shown, 27 found; math.AP, manifold: 69 shown, 69 found."
   },
   {
    "agent": "Cross-check",
@@ -170,7 +165,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -182,7 +177,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-09: 182 stored, 182 at SEC."
+   "detail": "2026-12-10: 169 stored, 172 at SEC."
   },
   {
    "agent": "Funding",
@@ -206,7 +201,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$3.79 recorded, $3.79 shown at the last run, cap $20."
+   "detail": "$3.90 recorded, $3.90 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -218,10 +213,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Camera trajectory is published as a real, spreading change, but its reason is empty, and the reasons check covered only 7 of the 8 verdicts."
+   "detail": "\"Camera trajectory\" is published as a real signal, \"Agreed after debate\" and \"spreading\", but its reason is empty, and the \"Reasons fit the evidence\" pass covered only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T19:02:13+00:00",
+   "pass": 28,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T18:54:53+00:00",
    "pass": 28,
