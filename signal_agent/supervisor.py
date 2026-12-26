@@ -29,7 +29,7 @@ from .web import SourceError, fetch
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Layer 1": ("layer-1.yml", timedelta(hours=30)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
@@ -89,25 +89,38 @@ class Notes:
 
 # ---- did it really run? --------------------------------------------------
 
-def check_runs(notes: Notes, now: datetime, runs: dict[str, list[dict]], claims: dict[str, str | None]) -> list[str]:
-    """Returns the agents that should be started again."""
+def overdue(now: datetime, runs: dict[str, list[dict]], claims: dict[str, str | None], ready: set[str] = frozenset()) -> list[str]:
+    """Agents that should be started now. GitHub can delay or drop a scheduled run without any trace.
+
+    `ready` names agents that have what they need but have never published.
+    """
     late = []
+    for agent, (_, patience) in AGENTS.items():
+        record = runs[agent]
+        # One try in six hours, so a broken agent cannot loop.
+        if any(r["state"] != "completed" or r["start"] > now - timedelta(hours=6) for r in record):
+            continue
+        done = [r["end"] for r in record if r["result"] == "success"]
+        if (agent in ready) if claims.get(agent) is None else (not done or now - max(done) > patience):
+            late.append(agent)
+    return late
+
+
+def check_runs(notes: Notes, now: datetime, runs: dict[str, list[dict]], claims: dict[str, str | None], ready: set[str] = frozenset()) -> list[str]:
+    """Returns the agents that should be started again."""
     for agent, (_, patience) in AGENTS.items():
         claim, record = claims.get(agent), runs[agent]
         if claim is None:
-            notes.add(agent, "Ran on time", WAITING, "It has not published anything yet.")
+            notes.add(agent, "Ran on time", WAITING, "It has what it needs, but has not published yet." if agent in ready else "It has not published anything yet.")
             continue
-        busy = any(r["state"] != "completed" for r in record)
         good = [r for r in record if r["result"] == "success"]
         age = now - max((r["end"] for r in good), default=datetime.min.replace(tzinfo=timezone.utc))
         on_time = age <= patience
         notes.test(agent, "Ran on time", on_time, f"Last successful run ended {age.total_seconds() / 3600:.0f} hours ago." if good else "GitHub has no successful run.")
-        if not on_time and not busy:
-            late.append(agent)
         run = inside(when(claim), record)
         notes.test(agent, "The update time is real", run is not None,
                    f"It says it updated at {claim[:16]} UTC. " + ("GitHub shows a run at that time." if run else "GitHub shows no run at that time."))
-    return late
+    return overdue(now, runs, claims, ready)
 
 
 def check_log(notes: Notes, activity: list[dict], runs: dict[str, list[dict]], now: datetime) -> None:

@@ -127,13 +127,38 @@ def run_load_history() -> int:
     return 0 if done else 1
 
 
+def published() -> tuple[dict, dict | None, dict | None, dict | None]:
+    first, third = read("layer_1.json"), read("layer_3.json")
+    files = sorted((DATA / "reports").glob("*.json"))
+    latest = json.loads(files[-1].read_text()) if files else None
+    return {"Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+
+
+def ready_agents(db, first: dict | None) -> set[str]:
+    out = {"Weekly report"} if first and first.get("papers") else set()
+    if db is not None:
+        meta = store.MongoDict(db.paper_meta)
+        if "state" in meta and "fields" in meta:
+            out.add("Layer 1")
+    return out
+
+
+def run_watch() -> int:
+    """Starts agents that GitHub's schedule forgot. No model, and nothing is written."""
+    now, github = datetime.now(timezone.utc), supervisor.from_environment()
+    claims, first, _, _ = published()
+    runs = {agent: github.runs(workflow) for agent, (workflow, _) in supervisor.AGENTS.items()}
+    late = supervisor.overdue(now, runs, claims, ready_agents(store.connect(), first))
+    for agent in late:
+        github.start(supervisor.AGENTS[agent][0])
+    print(f"::notice title=Watch::Started: {', '.join(late) or 'nothing, every agent is on time'}")
+    return 0
+
+
 def run_supervisor() -> int:
     now, github, db = datetime.now(timezone.utc), supervisor.from_environment(), store.connect()
     models, notes, previous = Models(db), supervisor.Notes(), read("supervisor.json")
-    first, third, log = read("layer_1.json"), read("layer_3.json"), read("activity.json") or []
-    files = sorted((DATA / "reports").glob("*.json"))
-    latest = json.loads(files[-1].read_text()) if files else None
-    claims = {"Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}
+    (claims, first, third, latest), log = published(), read("activity.json") or []
 
     late: list[str] = []
     try:
@@ -141,7 +166,7 @@ def run_supervisor() -> int:
     except supervisor.SourceError as e:
         notes.add("GitHub", "Record of runs", supervisor.UNKNOWN, str(e)[:160])
     else:
-        late = supervisor.check_runs(notes, now, runs, claims)
+        late = supervisor.check_runs(notes, now, runs, claims, ready_agents(db, first))
         supervisor.check_log(notes, log, runs, now)
 
     if first and first.get("papers"):
@@ -182,7 +207,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "load-history": run_load_history, "supervise": run_supervisor}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

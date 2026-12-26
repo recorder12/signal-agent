@@ -39,11 +39,18 @@ class RunTests(unittest.TestCase):
         started = []
         class Hub:
             def start(self, w): started.append(w)
-        late, r = self.check("2026-12-20T11:02:00+00:00", [run(datetime(2026, 12, 20, 11, tzinfo=timezone.utc)), run(NOW - timedelta(hours=2), result="failure")])
+        late, r = self.check("2026-12-20T11:02:00+00:00", [run(datetime(2026, 12, 20, 11, tzinfo=timezone.utc)), run(NOW - timedelta(hours=8), result="failure")])
         self.assertEqual((late, r["Ran on time"]), (["Layer 1"], s.FAIL))
         first = s.restart(late, Hub(), None, NOW)
         done = s.summary(s.Notes(), NOW, None, first)
         self.assertEqual((first, s.restart(late, Hub(), done, NOW + timedelta(hours=3)), started), (["Layer 1"], [], ["layer-1.yml"]))
+
+    def test_forgotten_first_run_is_started(self):
+        old = {a: [run(NOW - timedelta(hours=9))] for a in s.AGENTS}
+        self.assertEqual(s.overdue(NOW, old, {}, {"Layer 1"}), ["Layer 1"])
+        self.assertEqual(s.overdue(NOW, old, {}), [])
+        tried = old | {"Layer 1": [run(NOW - timedelta(hours=2), result="failure")]}
+        self.assertEqual(s.overdue(NOW, tried, {}, {"Layer 1"}), [])
 
     def test_running_agent_is_not_started_twice(self):
         late, _ = self.check("2026-12-20T11:02:00+00:00", [run(NOW, state="in_progress", result=None)])

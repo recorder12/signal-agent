@@ -1,0 +1,25 @@
+name: Watch
+# GitHub can drop a scheduled run without a trace. This looks eight times a day and starts what was forgotten.
+on:
+  schedule:
+    - cron: "11 1-22/3 * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/watch.yml"]
+  workflow_dispatch:
+concurrency: { group: watch }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, actions: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run watch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
