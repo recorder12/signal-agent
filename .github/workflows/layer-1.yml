@@ -8,7 +8,7 @@ on:
   # New rules are applied at once.
   push:
     branches: [main]
-    paths: ["signal_agent/layer_1.py", ".github/workflows/layer-1.yml"]
+    paths: ["signal_agent/layer_1.py", "prompts/supervisor.md", ".github/workflows/layer-1.yml"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: layer-1 }
