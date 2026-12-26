@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, store, supervisor, uspto
+from . import activity, arxiv, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, store, supervisor, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini, ModelError
@@ -187,14 +187,16 @@ def run_report() -> int:
         raise SystemExit("A model key is missing")
     try:
         facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"))
+        charts = figures.build(first, read("funding.json"), read("hiring.json"), read("patents.json"))
         result = report.write(facts, models.sonnet if models.full else models.haiku, models.lite)
     except ModelError as e:
         print(f"::error title=Weekly report::{e}")
         return 1
     finally:
         models.save_usage()
+    result = report.place(result, charts)
     write(f"reports/{result['id']}.json", result)
-    write(f"report_facts/{result['id']}.json", facts, None)
+    write(f"report_facts/{result['id']}.json", facts | {"figures": charts}, None)
     report.pdf(result, ROOT / "web" / "public" / "reports" / f"signal-agent-{result['id']}.pdf")
     activity.append(DATA / "activity.json", activity.report_events(result))
     print(f"::notice title=Weekly report::{result['id']} {result['headline']} {result['check']}")
@@ -289,7 +291,8 @@ def run_supervisor() -> int:
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed, raised, hired, patented) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None,
-                            read(f"report_facts/{latest['id']}.json") if latest else None, [at for name, at in claims.items() if at and name != "Weekly report"])
+                            read(f"report_facts/{latest['id']}.json") if latest else None, [at for name, at in claims.items() if at and name != "Weekly report"],
+                            figures.build(first, raised, hired, patented) if first and first.get("papers") else None)
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 

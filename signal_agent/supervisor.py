@@ -512,7 +512,7 @@ def check_layer_3(notes: Notes, data: dict, get=layer_3.fetch, pick=random.sampl
         notes.attempt("Layer 3", "The largest Connecticut rise is real companies", connecticut)
 
 
-def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None, saved: dict | None = None, runs: list[str] = ()) -> None:
+def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None, saved: dict | None = None, runs: list[str] = (), figures: list[dict] | None = None) -> None:
     """`facts` is made from the data of this moment, `saved` is what the report was written from, `runs` is when each source last ran."""
     if latest is None:
         notes.add("Weekly report", "Numbers come from the data", WAITING, "No report has been written yet.")
@@ -520,13 +520,16 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
     ok = pdf is not None and pdf.exists() and pdf.read_bytes()[:4] == b"%PDF" and pdf.stat().st_size > 5000
     notes.test("Weekly report", "The PDF is a real file", ok, f"{pdf.stat().st_size // 1024} KB." if ok else "The PDF is missing or broken.")
     if saved:
+        charts = saved.get("figures", [])
+        saved = {k: v for k, v in saved.items() if k != "figures"}
         allowed = report._numbers(json.dumps(saved, ensure_ascii=False))
         extra = {n for s in [latest["headline"], *report._all(latest)] for n in report._numbers(s)} - allowed
         notes.test("Weekly report", "Numbers come from the data", not extra, "Every number was found in the data it was written from." if not extra else f"Not in the data: {', '.join(sorted(extra)[:6])}.")
         # Sources change every day, so this is only possible until the next one runs.
         written = datetime.fromisoformat(latest["written_at"])
         if facts and all(datetime.fromisoformat(r) < written - timedelta(minutes=90) for r in runs):
-            notes.test("Weekly report", "It was written from the published data", facts == saved, "The saved data and the site's data are the same." if facts == saved else "The saved data differs from the site's data.")
+            same = facts == saved and (figures is None or figures == charts == latest.get("figures", []))
+            notes.test("Weekly report", "It was written from the published data", same, f"The saved data, {len(charts)} charts and the site's data are the same." if same else "The saved data differs from the site's data.")
     else:
         notes.add("Weekly report", "Numbers come from the data", UNKNOWN, "The data it was written from was not saved.")
 
@@ -553,7 +556,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if patented and patented.get("keywords"):
         out["Patents"] = {"run_at": patented["run_at"], "sources": patented["sources"], "through": patented["through"],
-                          "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "one", "in_papers")} for r in patented["keywords"]["month"]["rising"][:12]]}
+                          "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "one")} | {"in_papers": r.get("in_papers") and r["in_papers"]["change"]} for r in patented["keywords"]["month"]["rising"][:12]]}
     if hired and hired.get("postings"):
         out["Hiring"] = {"run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
                          "occupations": [{"name": r["name"], "month": r["periods"]["month"], "record": r["record"]} for r in hired["postings"]["rows"] if r["record"] or r["name"] == "All postings"],

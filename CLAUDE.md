@@ -14,6 +14,7 @@
 - Hiring (`hiring.py`): no model. Indeed values are an index (100 = February 2020), so never call them a number of jobs. Indeed must be named as the source. FRED is only for the supervisor.
 - Patents (`patents.py`, `uspto.py`): published applications, not grants. Counted with the paper code. `patent_words.py` holds stock words of claims; changing it recounts all patent history. New semiconductor classes are joined to H01L, because a split class looks like a boom. The USPTO key may only go to api.uspto.gov. Names of people are not stored.
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
+- Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.
 - The supervisor checks every agent against records the agent cannot write. A new agent needs a check there. If the supervisor cannot look, it says "could not check", never "passed".
 - A failed source is an error, never a trend. Never invent data, activity entries or past runs.

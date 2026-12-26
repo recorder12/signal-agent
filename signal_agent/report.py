@@ -9,6 +9,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from . import figures
 from .budget import BudgetExceeded
 from .crosscheck import load_prompt
 from .models import ModelError
@@ -63,6 +64,7 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
                                         "yoy": i["periods"]["quarter"]["count"].get("yoy")} for i in raised["industries"][:12]],
             "unusual_raises": [{"company": h["name"], "industry": h["industry"], "dollars": f"{h['sold']:,}", "million_dollars": round(h["sold"] / 1e6, 1), "incorporated": h["founded"] or None,
                                 "why": h["why"], "from_the_web": h["note"]["does"] if h["note"] and h["note"]["found"] else None} for h in raised["highlights"] if h["date"] >= start][:10]}
+    out["figures_you_can_place"] = [{"id": f["id"], "title": f["title"]} for f in figures.build(layer_1, raised, hired, patented)]
     if layer_3 and layer_3.get("census"):
         out["business_applications"] = {
             "latest_month": layer_3["census"]["latest_month"],
@@ -97,7 +99,7 @@ def _draft(raw: dict) -> dict:
     try:
         texts = lambda v: [str(x).strip() for x in v if str(x).strip()]
         out = {"headline": str(raw["headline"]).strip(), "summary": texts(raw["summary"]),
-               "sections": [{"title": str(s["title"]).strip(), "paragraphs": texts(s["paragraphs"])} for s in raw["sections"]],
+               "sections": [{"title": str(s["title"]).strip(), "paragraphs": texts(s["paragraphs"]), "figure": str(s.get("figure") or "")} for s in raw["sections"]],
                "doubts": texts(raw["doubts"]), "watch": texts(raw["watch"])}
     except (KeyError, TypeError) as e:
         raise ModelError("The report had missing parts") from e
@@ -122,7 +124,7 @@ def _keep(text: str, keep) -> str:
 def _map(report: dict, keep) -> dict:
     """Rebuilds the report with only the sentences for which keep(sentence) is true."""
     clean = lambda texts: [t for t in (_keep(p, keep) for p in texts) if t]
-    sections = [{"title": s["title"], "paragraphs": clean(s["paragraphs"])} for s in report["sections"]]
+    sections = [s | {"paragraphs": clean(s["paragraphs"])} for s in report["sections"]]
     return report | {"summary": clean(report["summary"]), "sections": [s for s in sections if s["paragraphs"]],
                      "doubts": clean(report["doubts"]), "watch": clean(report["watch"])}
 
@@ -130,6 +132,13 @@ def _map(report: dict, keep) -> dict:
 def _all(report: dict) -> list[str]:
     texts = report["summary"] + [p for s in report["sections"] for p in s["paragraphs"]] + report["doubts"] + report["watch"]
     return [s for t in texts for s in sentences(t)]
+
+
+def place(report: dict, charts: list[dict]) -> dict:
+    """Each chart appears once: in the section the writer chose, or after the text."""
+    left = {f["id"]: f for f in charts}
+    sections = [s | {"figure": s.get("figure", "") if left.pop(s.get("figure", ""), None) else ""} for s in report["sections"]]
+    return report | {"sections": sections, "figures": charts, "more_figures": list(left)}
 
 
 def write(data: dict, writer, checker, now: datetime | None = None, tries: int = 2) -> dict:
@@ -215,8 +224,16 @@ def pdf(report: dict, path: Path) -> None:
     bullets = lambda items: ListFlowable([ListItem(P(i), leftIndent=14) for i in items], bulletType="bullet", bulletFontSize=6, leftIndent=14)
     story = [P(f"Signal Agent weekly report, {report['id']}. Data through {report['through']}.", small), Spacer(1, 6), P(report["headline"], h1)]
     story += [P(" ".join(report["summary"]))]
+    charts, wide = {f["id"]: f for f in report.get("figures", [])}, letter[0] - 1.8 * inch
+    h3 = style("h3", 9.5, 13, fontName=bold, spaceBefore=6, spaceAfter=4)
+    chart = lambda f: KeepTogether([P(f["title"], h3), figures.draw(f, wide, font, bold), P(f["note"], small), Spacer(1, 10)])
     for s in report["sections"]:
         story += [KeepTogether([P(s["title"], h2), P(s["paragraphs"][0])])] + [P(p) for p in s["paragraphs"][1:]]
+        if s.get("figure") in charts:
+            story.append(chart(charts[s["figure"]]))
+    more = [charts[i] for i in report.get("more_figures", [])]
+    if more:
+        story += [KeepTogether([P("More charts", h2), chart(more[0])])] + [chart(f) for f in more[1:]]
     for title, key in (("What could make this wrong", "doubts"), ("What to check next", "watch")):
         if report[key]:
             story.append(KeepTogether([P(title, h2), bullets(report[key])]))

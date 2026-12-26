@@ -1,3 +1,4 @@
+import { Figure } from "@/components/Figure";
 import { GuideTable } from "@/components/Guide";
 import Link from "next/link";
 import { Warning } from "@/components/Warning";
@@ -24,6 +25,7 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   const r = reports.find((x) => x.id === id);
   if (!r) notFound();
+  const figure = (id?: string) => { const f = r.figures?.find((x) => x.id === id); return f && <Figure key={f.id} f={f} />; };
   const words = (rows: typeof r.tables.rising) => rows.map((x) => ({ name: x.name, n: x.now, change: x.change, yoy: x.yoy }));
   return (
     <>
@@ -35,7 +37,8 @@ export default async function Page({ params }: Props) {
         <a className="download" href={`/reports/signal-agent-${r.id}.pdf`} download>Download PDF</a>
       </section>
       <section className="report">
-        {r.sections.map((s) => <div key={s.title}><h2>{s.title}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>)}
+        {r.sections.map((s) => <div key={s.title}><h2>{s.title}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}{figure(s.figure)}</div>)}
+        {(r.more_figures?.length ?? 0) > 0 && <div><h2>More charts</h2>{r.more_figures!.map((id) => figure(id))}</div>}
         {r.doubts.length > 0 && <div><h2>What could make this wrong</h2><ul>{r.doubts.map((d) => <li key={d}>{d}</li>)}</ul></div>}
         {r.watch.length > 0 && <div><h2>What to check next</h2><ul>{r.watch.map((d) => <li key={d}>{d}</li>)}</ul></div>}
       </section>
