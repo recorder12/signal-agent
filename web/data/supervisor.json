@@ -1,38 +1,38 @@
 {
- "at": "2026-12-26T15:25:06+00:00",
+ "at": "2026-12-26T15:26:59+00:00",
  "pass": 18,
- "fail": 4,
+ "fail": 2,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, keyword counts and Census numbers passed their checks. Some of the published judgements cannot be relied on: two reasons go beyond their evidence, and Neon is called fading while its count is rising. The weekly rising list also shows one telescope as three separate keywords.",
+  "summary": "The paper counts, the Census figures and the spending totals passed their checks. Two published keyword verdicts, Linear Gaussian and Brown dwarf, give reasons that go beyond their evidence, so do not rely on them. The same check has failed in every supervisor check since 14:54 UTC, even after a new Layer 1 run at 15:18, so the way reasons are written needs to be corrected, not just run again.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The check \"Reasons fit the evidence\" fails for Linear Gaussian and Brown dwarf, and the same check also failed in the three earlier supervisor checks from 14:54 to 14:58 today.",
+    "problem": "The check 'Reasons fit the evidence' failed: the published reasons for Linear Gaussian and Brown dwarf go beyond the evidence.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "Neon is published with the stage \"fading\", but its own counts show 52 papers against 15.6 expected (up 233.7%) and up 114.3% on last year.",
-    "serious": true
-   },
-   {
-    "agent": "Layer 1",
-    "problem": "The weekly rising list shows \"Nancy Grace Roman\", \"Grace Roman Space\" and \"Roman Space Telescope\" as three keywords, but they are pieces of one telescope's name and take three of the five places.",
-    "serious": true
-   },
-   {
-    "agent": "Layer 1",
-    "problem": "The yearly list shows \"On-Policy Distillation (OPD)\" and \"On-Policy Self-Distillation (OPSD)\", but only the short forms \"opd\" and \"opsd\" were counted, so the names say more than the counts prove.",
+    "problem": "'Reasons fit the evidence' also failed in the supervisor checks at 14:54, 14:57, 14:58 and 15:25, so this is a repeated failure.",
     "serious": false
    },
    {
-    "agent": "Activity log",
-    "problem": "The 14:43 entry names Optimal error bound and Quasinormal mode as rising for the week through 2026-12-20, but neither is in the current weekly list for that same week, and no log entry explains the change.",
+    "agent": "Layer 1",
+    "problem": "The weekly rising list shows Nancy Grace Roman, Grace Roman Space and Roman Space Telescope as three keywords, although they are overlapping pieces of one telescope's name.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "Brown dwarf is labelled a 'material', but its own verdict describes the mentions as being about astronomical bodies.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The names On-Policy Distillation (OPD) and On-Policy Self-Distillation (OPSD) say more than what was counted, which was only the short forms 'opd' and 'opsd'.",
     "serious": false
    }
   ],
@@ -91,13 +91,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-03-30, picked at random: 6,532 papers stored, 6,531 at arXiv."
+   "detail": "Week of 2025-11-17, picked at random: 5,795 papers stored, 5,795 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Camera trajectory 62 shown, 62 found; Keyframe 107 shown, 107 found; Vision-language model 1014 shown, 1013 found; segmentation model 91 shown, 91 found; Gaia 342 shown, 345 found."
+   "detail": "Counted again a second way: GPT-6.2 53 shown, 53 found; Visual token 210 shown, 210 found; Graviton 96 shown, 96 found; token compression 37 shown, 37 found; postprocessing 31 shown, 31 found."
   },
   {
    "agent": "Layer 1",
@@ -109,7 +109,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs, token compression: 37 shown, 37 found; cs.LG, multi view: 18 shown, 18 found; quant-ph, quality factor: 14 shown, 14 found; hep-th, quadrupole: 14 shown, 14 found; quant-ph, postprocessing: 12 shown, 12 found; math, positive borel measure: 15 shown, 15 found."
+   "detail": "42 fields. cs.RO, verifier: 27 shown, 27 found; astro-ph, Grace Roman Space: 21 shown, 21 found; hep-th, massless scalar: 19 shown, 19 found; cs.CL, full duplex: 14 shown, 14 found; astro-ph, Gaia: 334 shown, 337 found; quant-ph, postprocessing: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -157,7 +157,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.55 recorded, $0.50 shown at the last run, cap $20."
+   "detail": "$0.62 recorded, $0.50 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -169,22 +169,23 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check \"Reasons fit the evidence\" fails for Linear Gaussian and Brown dwarf, and the same check also failed in the three earlier supervisor checks from 14:54 to 14:58 today."
-  },
-  {
-   "agent": "Cross-check",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "Neon is published with the stage \"fading\", but its own counts show 52 papers against 15.6 expected (up 233.7%) and up 114.3% on last year."
-  },
-  {
-   "agent": "Layer 1",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The weekly rising list shows \"Nancy Grace Roman\", \"Grace Roman Space\" and \"Roman Space Telescope\" as three keywords, but they are pieces of one telescope's name and take three of the five places."
+   "detail": "The check 'Reasons fit the evidence' failed: the published reasons for Linear Gaussian and Brown dwarf go beyond the evidence."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T15:26:59+00:00",
+   "pass": 18,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T15:25:06+00:00",
    "pass": 18,
