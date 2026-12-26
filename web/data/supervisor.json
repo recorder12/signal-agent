@@ -1,28 +1,28 @@
 {
- "at": "2026-12-26T19:02:13+00:00",
+ "at": "2026-12-26T19:09:35+00:00",
  "pass": 28,
  "fail": 1,
  "unknown": 0,
- "waiting": 2,
+ "waiting": 4,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "All automatic checks pass or are waiting, and the counts match arXiv, SEC and Census records. However, the site calls \"Camera trajectory\" a real, spreading change without giving a reason. Treat that verdict as unsupported until Cross-check runs again.",
+  "summary": "No check failed, and the paper, filing, funding and spending numbers held up when recounted. One published verdict, Camera trajectory, says the change is real but gives no reason, so do not rely on it yet. Hiring and the Weekly report have not published anything, so there is nothing to judge there.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "\"Camera trajectory\" is published as a real signal, \"Agreed after debate\" and \"spreading\", but its reason is empty, and the \"Reasons fit the evidence\" pass covered only 7 reasons for 8 verdicts.",
+    "problem": "The Camera trajectory verdict is published as a real, spreading change, \"Agreed after debate\", but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "Gaia is the only verdict rated \"Emerging\", yet its own counts show company filings using the phrase fell from 11 to 1 against last year, and its reason does not mention this.",
+    "problem": "All 7 earlier supervisor checks listed today, from 18:07 to 19:02 UTC, reported a Cross-check problem, and none of them restarted it.",
     "serious": false
    },
    {
-    "agent": "Cross-check",
-    "problem": "New data releases are treated inconsistently: they are a reason to reject \"Brown dwarf\" as a signal, but are cited in support of \"Gaia\" and \"Epoch astrometry\".",
+    "agent": "Layer 1",
+    "problem": "The Funding highlight for Tractian Inc. is flagged only as \"young\", with a founding year of 2025, yet its own note describes a Series D at a $1.4B valuation, so the founding year and the flag are doubtful.",
     "serious": false
    }
   ],
@@ -30,10 +30,16 @@
  },
  "checks": [
   {
+   "agent": "Hiring",
+   "check": "Ran on time",
+   "status": "waiting",
+   "detail": "It has what it needs, but has not published yet."
+  },
+  {
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Funding",
@@ -105,13 +111,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-01-06, picked at random: 4,256 papers stored, 4,256 at arXiv."
+   "detail": "Week of 2025-05-05, picked at random: 4,836 papers stored, 4,836 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Epoch astrometry 43 shown, 43 found; Graviton 96 shown, 96 found; 3D geometry 83 shown, 83 found; MiniMax-H3 36 shown, 36 found."
+   "detail": "Counted again a second way: Camera trajectory 62 shown, 62 found; Brown dwarf 54 shown, 54 found; Graviton 96 shown, 96 found; segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found."
   },
   {
    "agent": "Layer 1",
@@ -123,7 +129,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, Nancy Grace Roman: 21 shown, 21 found; astro-ph, dormant black hole: 16 shown, 16 found; cs, Neon: 36 shown, 36 found; astro-ph.HE, maximum mass: 14 shown, 13 found; quant-ph, tensor product: 27 shown, 27 found; math.AP, manifold: 69 shown, 69 found."
+   "detail": "42 fields. quant-ph, tensor product: 27 shown, 27 found; astro-ph.SR, Black hole: 39 shown, 39 found; astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found; cs.AI, OCR: 17 shown, 17 found; cs, ACL2: 16 shown, 16 found; cs.CR, forward pass: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -177,13 +183,19 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-10: 169 stored, 172 at SEC."
+   "detail": "2026-12-02: 196 stored, 196 at SEC."
   },
   {
    "agent": "Funding",
    "check": "Amounts match the forms",
    "status": "pass",
    "detail": "5 forms opened again at SEC."
+  },
+  {
+   "agent": "Hiring",
+   "check": "Job postings match a second source",
+   "status": "waiting",
+   "detail": "No hiring data has been published yet."
   },
   {
    "agent": "Database",
@@ -201,7 +213,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$3.90 recorded, $3.90 shown at the last run, cap $20."
+   "detail": "$4.01 recorded, $3.90 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -213,10 +225,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "\"Camera trajectory\" is published as a real signal, \"Agreed after debate\" and \"spreading\", but its reason is empty, and the \"Reasons fit the evidence\" pass covered only 7 reasons for 8 verdicts."
+   "detail": "The Camera trajectory verdict is published as a real, spreading change, \"Agreed after debate\", but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T19:09:35+00:00",
+   "pass": 28,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 4,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T19:02:13+00:00",
    "pass": 28,
@@ -632,7 +656,7 @@
  ],
  "audited": "e157ff03b52cad50",
  "space": {
-  "used_mb": 151.4,
+  "used_mb": 151.5,
   "limit_mb": 512,
   "share": 0.296,
   "parts_mb": {
@@ -646,6 +670,7 @@
    "phrase_weeks": 0.3,
    "layer_runs": 0.1,
    "calls": 0.1,
+   "hiring": 0.1,
    "verdicts": 0.1,
    "raise_notes": 0.0,
    "filing_days": 0.0,
