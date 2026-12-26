@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .budget import BudgetExceeded
@@ -17,7 +17,7 @@ ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def facts(layer_1: dict, layer_3: dict | None) -> dict:
+def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None) -> dict:
     papers = layer_1["papers"]
     pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
     total = next(c for c in papers["categories"] if c["code"] == "ALL")
@@ -41,6 +41,10 @@ def facts(layer_1: dict, layer_3: dict | None) -> dict:
             "counts": [e["text"] for e in r["evidence"] if e["kind"] == "count"]} for r in layer_1["checked"].values()],
         "failed_sources": [n for l in (layer_1, layer_3 or {"sources": {}}) for n, s in l["sources"].items() if s["status"] != "ok"],
     }
+    if filed and filed["highlights"]:
+        start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
+        out["company_filings"] = [{"company": h["company"], "date": h["date"], "importance": h["importance"], "what_the_company_reports": h["what"]}
+                                  for h in filed["highlights"] if h["date"] >= start][:12]
     if layer_3 and layer_3.get("census"):
         out["business_applications"] = {
             "latest_month": layer_3["census"]["latest_month"],

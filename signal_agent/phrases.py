@@ -43,6 +43,8 @@ def rules() -> str:
 def singular(word: str) -> str:
     if len(word) < 4 or word[-1] != "s" or word in KEEP_S or word.endswith(("ss", "us", "is", "ics", "as")):
         return word
+    if word.endswith(("sses", "shes", "ches", "xes")) and word != "caches":
+        return word[:-2]
     return word[:-3] + "y" if word.endswith("ies") and len(word) > 5 else word[:-1]
 
 

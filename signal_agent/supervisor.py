@@ -20,16 +20,16 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import layer_3, report, trends
+from . import filings, layer_3, report, trends
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
 from .phrases import STOP, fields_of
-from .web import SourceError, fetch
+from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
@@ -125,7 +125,8 @@ def check_runs(notes: Notes, now: datetime, runs: dict[str, list[dict]], claims:
 
 def check_log(notes: Notes, activity: list[dict], runs: dict[str, list[dict]], now: datetime) -> None:
     recent = [e for e in activity if when(e["at"]) > now - timedelta(days=14) and "by hand" not in e["detail"]]
-    false = [e for e in recent if e["layer"] in BY_LAYER and not inside(when(e["at"]), runs[BY_LAYER[e["layer"]]])]
+    owner = lambda e: e.get("agent") or BY_LAYER.get(e["layer"])
+    false = [e for e in recent if owner(e) in runs and not inside(when(e["at"]), runs[owner(e)])]
     notes.test("Activity log", "Every entry belongs to a real run", not false,
                f"{len(recent)} entries compared with GitHub's record." if not false else
                f"{len(false)} of {len(recent)} have no run behind them, first: {false[0]['title'][:80]}")
@@ -232,6 +233,52 @@ def check_fields(notes: Notes, data: dict, fields: list[dict], recent, pick=rand
         wrong = [r for r in rows if abs(r[2] - r[3]) > max(3, r[3] * 0.1)]
         return not wrong, f"{len(fields)} fields. " + "; ".join(f"{c}, {n}: {a} shown, {b} found" for c, n, a, b in (wrong or rows)) + "."
     notes.attempt("Layer 1", "Keyword counts by field are right", job)
+
+
+# ---- filings and storage -------------------------------------------------
+
+def check_filings(notes: Notes, data: dict | None, get=fetch, read=fetch_start, pick=random.sample) -> None:
+    name = "Filings"
+    if not data or not data["days"]:
+        notes.add(name, "Every filing was read", WAITING, "No filing has been published yet.")
+        return
+
+    def complete():
+        # SEC keeps a second list, ordered by form. The agent does not use it.
+        day = pick(data["days"][:7], 1)[0]
+        d = date.fromisoformat(day["date"])
+        lines = get(f"{filings.quarter(d)}/form.{d:%Y%m%d}.idx").decode("latin-1").splitlines()
+        real = {l.split()[-1] for l in lines if l.strip().endswith(".txt") and re.split(r"\s{2,}", l.strip())[0] in filings.FORMS}
+        real = {r.rsplit("/", 1)[-1] for r in real}
+        if not real:
+            raise SourceError("SEC form list was empty")
+        return len(real) == day["filings"] and day["unread"] <= day["filings"] * 0.1, f"{day['date']}: {day['filings']} in our list, {len(real)} at SEC, {day['unread']} could not be read."
+    notes.attempt(name, "Every filing was read", complete)
+
+    def quotes():
+        rows = data["highlights"]
+        if not rows:
+            return True, "No filing is highlighted."
+        wrong, sample = [], pick(rows, min(4, len(rows)))
+        for h in sample:
+            folder = f"{h['url'].rsplit('/', 1)[0]}/{h['id']}.txt"
+            text = " ".join(d["text"] for d in filings.documents(read(folder, filings.READ_LIMIT).decode("utf-8", "replace")))
+            if not quote_exists(h["quote"], Candidate("", "", [{"kind": "filing", "text": text}])):
+                wrong.append(h["company"])
+        return not wrong, f"{len(sample)} highlights opened again at SEC." if not wrong else f"Quote not in the filing: {', '.join(wrong)}."
+    notes.attempt(name, "Highlights are in the filings", quotes)
+
+
+SPACE_MB = 512  # MongoDB's free cluster
+
+
+def check_space(notes: Notes, stats: dict) -> dict:
+    """Free clusters count data and indexes. Above 70% it is time to clean up or pay."""
+    used = (stats["storageSize"] + stats["indexSize"]) / 1e6
+    data = (stats["dataSize"] + stats["indexSize"]) / 1e6
+    share = max(used, data) / SPACE_MB
+    notes.test("Database", "There is room left", share < 0.7, f"{max(used, data):.0f} MB of {SPACE_MB} MB used ({share:.0%}).")
+    return {"used_mb": round(max(used, data), 1), "limit_mb": SPACE_MB, "share": round(share, 3)}
 
 
 # ---- did the models really judge, and honestly? --------------------------
@@ -356,7 +403,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -370,6 +417,9 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
             "verdicts": [{"name": r["name"], "tag": r["tag"], "level": r["level"], "note": r["note"],
                           "final": r["final"] and {k: v for k, v in r["final"].items() if k in ("is_signal", "reason") or k == "stage" and r["final"]["is_signal"]},
                           "counts": [e["text"] for e in r["evidence"] if e["kind"] == "count"]} for r in first["checked"].values()]}
+    if filed:
+        out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
+                          "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
     if latest:
@@ -386,7 +436,7 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         reply = claude.ask(load_prompt("supervisor_verdict"), f"<checks>\n{json.dumps(notes.rows, ensure_ascii=False)}\n</checks>\n"
                            f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 3000)
         raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.text.strip()))
-        names = {*AGENTS, "Cross-check", "Activity log", "Budget"}
+        names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database"}
         findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
                     for f in raw["findings"] if f.get("agent") in names and f.get("problem")]
         orders = [{"agent": o["agent"], "why": str(o.get("why", ""))[:160]} for o in raw["orders"] if o.get("agent") in AGENTS]

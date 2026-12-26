@@ -1,4 +1,4 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | report | load-history | supervise"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | filings | report | load-history | supervise | watch"""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, layer_1, layer_3, papers, phrases, report, store, supervisor
+from . import activity, arxiv, filings, layer_1, layer_3, papers, phrases, report, store, supervisor
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini
@@ -102,6 +102,28 @@ def run_layer_3() -> int:
     return 0 if any(s["status"] == "ok" for s in result["sources"].values()) else 1
 
 
+def run_filings() -> int:
+    db = need_database()
+    models, previous = Models(db), read("filings.json")
+    result = filings.run(previous, filings.MongoFilings(db), models.lite if models.ready else None, models.haiku if models.ready else None)
+    write("filings.json", result)
+    activity.append(DATA / "activity.json", activity.filing_events(previous, result))
+    models.save_usage()
+    state = result["sources"]["filings"]
+    print(state["status"], state.get("message", ""), result["collected"], result["judged"])
+    return 0 if state["status"] == "ok" else 1
+
+
+def run_filing_keywords() -> int:
+    try:
+        done = filings.change_topic(os.environ.get("ACTION", "add"), os.environ.get("GROUP", ""), os.environ.get("KEYWORDS", ""))
+    except ValueError as e:
+        print(f"::error title=Filing keywords::{e}")
+        return 1
+    print(f"::notice title=Filing keywords::{done}")
+    return 0
+
+
 def run_report() -> int:
     models, first = Models(need_database()), read("layer_1.json")
     if not first or not first.get("papers"):
@@ -109,7 +131,7 @@ def run_report() -> int:
     if not models.ready:
         raise SystemExit("A model key is missing")
     try:
-        result = report.write(report.facts(first, read("layer_3.json")), models.sonnet if models.full else models.haiku, models.lite)
+        result = report.write(report.facts(first, read("layer_3.json"), read("filings.json")), models.sonnet if models.full else models.haiku, models.lite)
     finally:
         models.save_usage()
     write(f"reports/{result['id']}.json", result)
@@ -131,18 +153,21 @@ def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     first, third = read("layer_1.json"), read("layer_3.json")
     files = sorted((DATA / "reports").glob("*.json"))
     latest = json.loads(files[-1].read_text()) if files else None
-    return {"Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+    filed = read("filings.json")
+    return {"Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
     if db is None:
         return set()
+    # Filings need nothing but the database.
+    always = {"Filings"}
     meta = store.MongoDict(db.paper_meta)
     state = meta["state"] if "state" in meta else {}
     if state.get("rules") != phrases.rules() or "fields" not in meta:
-        return set()
+        return always
     # The report waits until the site shows counts from the present history.
-    return {"Layer 1"} | ({"Weekly report"} if first and first.get("history") == state["loaded"] else set())
+    return always | {"Layer 1"} | ({"Weekly report"} if first and first.get("history") == state["loaded"] else set())
 
 
 def run_watch() -> int:
@@ -187,12 +212,15 @@ def run_supervisor() -> int:
             notes.rows += [r for r in previous["checks"] if r["check"] == "Reasons fit the evidence"]
     if third:
         supervisor.check_layer_3(notes, third)
-    facts = report.facts(first, third) if first and first.get("papers") else None
+    filed = read("filings.json")
+    supervisor.check_filings(notes, filed)
+    space = supervisor.check_space(notes, db.command("dbStats")) if db is not None else None
+    facts = report.facts(first, third, filed) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None)
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
-    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous),
+    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed),
                                   (models.opus if models.full else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
     ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"])]
@@ -200,6 +228,7 @@ def run_supervisor() -> int:
     result = supervisor.summary(notes, now, previous, restarted, decision)
     if any(r["check"] == "Reasons fit the evidence" and r["status"] in (supervisor.PASS, supervisor.FAIL) for r in notes.rows):
         result["audited"] = first["checked_at"]
+    result["space"] = space
     write("supervisor.json", result)
     for r in notes.rows:
         line = f"{r['agent']} | {r['check']} | {r['detail']}"
@@ -209,7 +238,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "filings": run_filings, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

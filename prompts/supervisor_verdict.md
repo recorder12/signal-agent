@@ -11,7 +11,8 @@ Your job:
 
 Rules:
 - Base every finding on something in <checks> or <claims>, and name it. Do not guess at causes.
-- In keyword rows, `phrase` is what was counted and `name` is what the site shows. A name that says more than the phrase, or something else, is a problem.
+- In keyword rows, `phrase` is what was counted and `name` is what the site shows. A name that says more than the phrase, or something else, is a problem. Writing out an abbreviation, such as "On-policy distillation (OPD)" for "opd", is allowed.
+- Two ways of counting never match exactly. A recount within 10% is a pass, not a finding.
 - Never excuse a `fail`. Never call an `unknown` a success.
 - Log entries marked `retired` came from an earlier version of an agent. Its results were removed. Ignore them.
 - Mark a finding `serious` only if something published now is wrong or cannot be relied on.

@@ -73,3 +73,22 @@ def layer_1_events(before: dict | None, after: dict) -> list[dict]:
 def report_events(report: dict) -> list[dict]:
     return [{"at": report["written_at"], "layer": 0, "kind": "change", "title": f"Weekly report: {report['headline']}",
              "detail": f"Week through {report['through']}."}]
+
+
+def filing_events(before: dict | None, after: dict) -> list[dict]:
+    at, events = after["run_at"], []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 1, "agent": "Filings", "kind": kind, "title": title, "detail": detail})
+
+    if after["sources"]["filings"]["status"] != "ok":
+        add("error", "SEC filings could not be read", "Last good data is still shown.")
+    seen = {h["id"] for h in (before or {}).get("highlights", [])}
+    new = [h for h in after["highlights"] if h["id"] not in seen]
+    for h in [h for h in new if h["importance"] == "high"][:5]:
+        add("change", f"{h['company']}: {h['what']}", f"{h['form']} filed {h['date']}.")
+    c, j = after["collected"], after["judged"]
+    add("check", f"Read {c['new']:,} new company filings", f"{j['read']:,} had a keyword and were judged. {len(new)} new highlights.")
+    if j["failed"] or j["left"]:
+        add("error" if j["failed"] else "check", f"{j['failed'] + j['left']:,} filings are still waiting to be judged", "They are next in line.")
+    return events

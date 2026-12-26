@@ -1,7 +1,7 @@
 name: Supervisor
 on:
   workflow_run:
-    workflows: ["Layer 1", "Layer 3", "Weekly report"]
+    workflows: ["Layer 1", "Layer 3", "Weekly report", "Filings"]
     types: [completed]
   schedule:
     - cron: "37 16 * * *" # Every day 16:37 UTC, to notice an agent that never started

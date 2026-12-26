@@ -58,3 +58,5 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .top a:nth-last-child(3) { color:var(--soft); }
 .decision { border-top:1px solid var(--line); margin-top:18px; padding-top:18px; } .lead .decision p { color:var(--ink); } .lead .decision .note { color:var(--soft); } .decision li { max-width:66ch; margin-bottom:6px; }
 .chips { display:flex; flex-wrap:wrap; gap:6px 18px; max-width:none; }
+.sub { display:flex; gap:22px; padding:16px 0 0; } .sub a { color:var(--soft); text-decoration:none; padding-bottom:5px; } .sub a[aria-current] { color:var(--ink); font-weight:700; border-bottom:2px solid var(--ink); }
+.only { display:block; margin:14px 0 4px; color:var(--soft); } .day { margin-top:26px; } .filing { padding:16px 0; border-top:1px solid var(--line); } .filing p { margin-bottom:8px; max-width:70ch; } .filing h3 { font-size:1.05rem; } .filing em { font-style:normal; font-size:.85rem; font-weight:600; color:#b3261e; margin-left:8px; } .filing .meta { color:var(--soft); font-size:.92rem; margin:0; } @media (prefers-color-scheme:dark) { .filing em { color:#ff9a92; } }

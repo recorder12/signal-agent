@@ -1,0 +1,35 @@
+name: Filing keywords
+run-name: ${{ inputs.action }} ${{ inputs.group }}
+# A form for the owner. Only people who can write to this repository see the button.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [add, remove]
+        default: add
+      group:
+        description: Name of the group, for example "Memory" (an existing name adds to it)
+        required: true
+      keywords:
+        description: Keywords in English, separated by commas (not needed to remove a group)
+        required: false
+concurrency: { group: filing-keywords }
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      # The inputs go through the environment, so their text is never run as a command.
+      - run: python -m signal_agent.run filing-keywords
+        env:
+          ACTION: ${{ inputs.action }}
+          GROUP: ${{ inputs.group }}
+          KEYWORDS: ${{ inputs.keywords }}
+      - run: scripts/publish.sh "Filing keywords changed" signal_agent/filing_topics.json

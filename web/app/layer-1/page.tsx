@@ -1,5 +1,6 @@
 import { Warning } from "@/components/Warning";
 import Link from "next/link";
+import { Sub } from "@/components/Sub";
 import { Planned } from "@/components/Planned";
 import { Trends } from "@/components/Trends";
 import { fields, layer1, type Checked } from "@/lib/layer1";
@@ -41,6 +42,7 @@ export default function Page() {
   const judged = Object.values(checked).sort((a, b) => rank(a) - rank(b));
   return (
     <>
+      <Sub here="papers" />
       <Warning agents={["Layer 1", "Cross-check"]} />
       <section className="lead">
         <h1>Technology</h1>
