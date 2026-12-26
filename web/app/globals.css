@@ -63,3 +63,4 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .sum-raised { font-weight:600; margin-left:8px; } .filing small { color:var(--soft); overflow-wrap:anywhere; } .filing .soft { color:var(--soft); }
 .filing h3 { max-width:70ch; margin:4px 0 6px; } .filing blockquote { margin-top:10px; }
 .words td .both { color:#1f7a4d; font-weight:600; } @media (prefers-color-scheme:dark) { .words td .both { color:#6fd3a0; } }
+.sub { flex-wrap:wrap; row-gap:4px; }
