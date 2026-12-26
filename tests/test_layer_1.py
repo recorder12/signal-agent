@@ -133,6 +133,11 @@ class PaperStoreTests(unittest.TestCase):
         with self.assertRaises(SourceError):
             papers.update(TODAY, Recent(), {}, {}, None, lambda s: [])
 
+    def test_history_from_an_older_version_is_named_not_a_crash(self):
+        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16"}, "vocabulary": []}
+        with self.assertRaisesRegex(SourceError, "Load history"):
+            papers.update(TODAY, Recent(), {}, meta, {}, lambda s: [])
+
     def test_history_load_dedupes_and_resumes(self):
         folder, calls = Path(tempfile.mkdtemp()), []
         first = trends.monday(TODAY) - timedelta(weeks=papers.YEARS_BACK)

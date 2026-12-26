@@ -53,6 +53,8 @@ def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed) ->
     """Adds what arXiv listed since the last update and recounts the weeks that changed."""
     if "state" not in meta:
         raise SourceError("The paper history is not loaded yet: run the Load history workflow once")
+    if fields is not None and "fields" not in meta:
+        raise SourceError("The history was loaded by an older version without fields: run the Load history workflow again")
     state, vocabulary = meta["state"], set(meta["vocabulary"])
     known = {f: set(meta[f"vocabulary:{f}"]) for f in meta["fields"]} if fields is not None else {}
     first = max(monday(today) - timedelta(weeks=RECENT_WEEKS - 1), date.fromisoformat(state["recent_from"])).isoformat()
