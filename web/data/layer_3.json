@@ -1,15 +1,14 @@
 {
  "layer": 3,
- "run_at": "2026-12-23T22:17:00+00:00",
+ "run_at": "2026-12-26T01:43:29+00:00",
  "sources": {
   "census": {
    "status": "ok",
-   "checked_at": "2026-12-23T22:17:00+00:00"
+   "checked_at": "2026-12-26T01:43:29+00:00"
   },
   "connecticut": {
-   "status": "pending",
-   "message": "Waiting for the first automatic run",
-   "checked_at": null
+   "status": "ok",
+   "checked_at": "2026-12-26T01:43:29+00:00"
   }
  },
  "census": {
@@ -22,12 +21,64 @@
     "share_pct": 100.0,
     "yoy_3m": -0.4,
     "yoy_1m": -6.0,
-    "yoy_12m": null,
+    "yoy_12m": 11.0,
     "employer_yoy_3m": 2.9,
     "previous_yoy_3m": 16.6,
     "diverging": false,
     "direction_changed": true,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 317046
+     },
+     {
+      "month": "2024-01",
+      "applications": 579326
+     },
+     {
+      "month": "2024-02",
+      "applications": 459645
+     },
+     {
+      "month": "2024-03",
+      "applications": 471788
+     },
+     {
+      "month": "2024-04",
+      "applications": 444610
+     },
+     {
+      "month": "2024-05",
+      "applications": 506062
+     },
+     {
+      "month": "2024-06",
+      "applications": 403955
+     },
+     {
+      "month": "2024-07",
+      "applications": 459503
+     },
+     {
+      "month": "2024-08",
+      "applications": 391633
+     },
+     {
+      "month": "2024-09",
+      "applications": 372782
+     },
+     {
+      "month": "2024-10",
+      "applications": 462086
+     },
+     {
+      "month": "2024-11",
+      "applications": 352868
+     },
+     {
+      "month": "2024-12",
+      "applications": 323805
+     },
      {
       "month": "2025-01",
       "applications": 499985
@@ -71,6 +122,10 @@
      {
       "month": "2025-11",
       "applications": 428679
+     },
+     {
+      "month": "2025-12",
+      "applications": 435091
      },
      {
       "month": "2026-01",
@@ -125,12 +180,64 @@
     "share_pct": 0.7,
     "yoy_3m": -6.8,
     "yoy_1m": -11.9,
-    "yoy_12m": null,
+    "yoy_12m": -0.4,
     "employer_yoy_3m": -20.0,
     "previous_yoy_3m": -3.2,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 4363
+     },
+     {
+      "month": "2024-01",
+      "applications": 12359
+     },
+     {
+      "month": "2024-02",
+      "applications": 11554
+     },
+     {
+      "month": "2024-03",
+      "applications": 7720
+     },
+     {
+      "month": "2024-04",
+      "applications": 4804
+     },
+     {
+      "month": "2024-05",
+      "applications": 4514
+     },
+     {
+      "month": "2024-06",
+      "applications": 3297
+     },
+     {
+      "month": "2024-07",
+      "applications": 3959
+     },
+     {
+      "month": "2024-08",
+      "applications": 3679
+     },
+     {
+      "month": "2024-09",
+      "applications": 3336
+     },
+     {
+      "month": "2024-10",
+      "applications": 3899
+     },
+     {
+      "month": "2024-11",
+      "applications": 3416
+     },
+     {
+      "month": "2024-12",
+      "applications": 3726
+     },
      {
       "month": "2025-01",
       "applications": 5797
@@ -174,6 +281,10 @@
      {
       "month": "2025-11",
       "applications": 3119
+     },
+     {
+      "month": "2025-12",
+      "applications": 3915
      },
      {
       "month": "2026-01",
@@ -228,12 +339,64 @@
     "share_pct": 0.1,
     "yoy_3m": 7.8,
     "yoy_1m": 3.2,
-    "yoy_12m": null,
+    "yoy_12m": 10.5,
     "employer_yoy_3m": -3.2,
     "previous_yoy_3m": 14.0,
     "diverging": true,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 1066
+     },
+     {
+      "month": "2024-01",
+      "applications": 676
+     },
+     {
+      "month": "2024-02",
+      "applications": 481
+     },
+     {
+      "month": "2024-03",
+      "applications": 546
+     },
+     {
+      "month": "2024-04",
+      "applications": 444
+     },
+     {
+      "month": "2024-05",
+      "applications": 563
+     },
+     {
+      "month": "2024-06",
+      "applications": 406
+     },
+     {
+      "month": "2024-07",
+      "applications": 423
+     },
+     {
+      "month": "2024-08",
+      "applications": 467
+     },
+     {
+      "month": "2024-09",
+      "applications": 374
+     },
+     {
+      "month": "2024-10",
+      "applications": 501
+     },
+     {
+      "month": "2024-11",
+      "applications": 377
+     },
+     {
+      "month": "2024-12",
+      "applications": 397
+     },
      {
       "month": "2025-01",
       "applications": 553
@@ -277,6 +440,10 @@
      {
       "month": "2025-11",
       "applications": 434
+     },
+     {
+      "month": "2025-12",
+      "applications": 416
      },
      {
       "month": "2026-01",
@@ -331,12 +498,64 @@
     "share_pct": 0.1,
     "yoy_3m": 0.4,
     "yoy_1m": -7.6,
-    "yoy_12m": null,
+    "yoy_12m": -4.7,
     "employer_yoy_3m": -6.3,
     "previous_yoy_3m": -4.3,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 585
+     },
+     {
+      "month": "2024-01",
+      "applications": 809
+     },
+     {
+      "month": "2024-02",
+      "applications": 661
+     },
+     {
+      "month": "2024-03",
+      "applications": 710
+     },
+     {
+      "month": "2024-04",
+      "applications": 651
+     },
+     {
+      "month": "2024-05",
+      "applications": 745
+     },
+     {
+      "month": "2024-06",
+      "applications": 637
+     },
+     {
+      "month": "2024-07",
+      "applications": 725
+     },
+     {
+      "month": "2024-08",
+      "applications": 649
+     },
+     {
+      "month": "2024-09",
+      "applications": 653
+     },
+     {
+      "month": "2024-10",
+      "applications": 872
+     },
+     {
+      "month": "2024-11",
+      "applications": 628
+     },
+     {
+      "month": "2024-12",
+      "applications": 625
+     },
      {
       "month": "2025-01",
       "applications": 630
@@ -380,6 +599,10 @@
      {
       "month": "2025-11",
       "applications": 514
+     },
+     {
+      "month": "2025-12",
+      "applications": 568
      },
      {
       "month": "2026-01",
@@ -434,12 +657,64 @@
     "share_pct": 9.0,
     "yoy_3m": 7.2,
     "yoy_1m": 4.7,
-    "yoy_12m": null,
+    "yoy_12m": 8.3,
     "employer_yoy_3m": 8.0,
     "previous_yoy_3m": 12.2,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 31294
+     },
+     {
+      "month": "2024-01",
+      "applications": 56477
+     },
+     {
+      "month": "2024-02",
+      "applications": 47726
+     },
+     {
+      "month": "2024-03",
+      "applications": 48436
+     },
+     {
+      "month": "2024-04",
+      "applications": 44879
+     },
+     {
+      "month": "2024-05",
+      "applications": 51562
+     },
+     {
+      "month": "2024-06",
+      "applications": 41239
+     },
+     {
+      "month": "2024-07",
+      "applications": 46347
+     },
+     {
+      "month": "2024-08",
+      "applications": 40016
+     },
+     {
+      "month": "2024-09",
+      "applications": 37605
+     },
+     {
+      "month": "2024-10",
+      "applications": 46069
+     },
+     {
+      "month": "2024-11",
+      "applications": 33759
+     },
+     {
+      "month": "2024-12",
+      "applications": 31537
+     },
      {
       "month": "2025-01",
       "applications": 50515
@@ -483,6 +758,10 @@
      {
       "month": "2025-11",
       "applications": 34499
+     },
+     {
+      "month": "2025-12",
+      "applications": 35434
      },
      {
       "month": "2026-01",
@@ -537,12 +816,64 @@
     "share_pct": 1.5,
     "yoy_3m": -6.1,
     "yoy_1m": -8.2,
-    "yoy_12m": null,
+    "yoy_12m": -6.5,
     "employer_yoy_3m": -8.9,
     "previous_yoy_3m": -8.4,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 7840
+     },
+     {
+      "month": "2024-01",
+      "applications": 11773
+     },
+     {
+      "month": "2024-02",
+      "applications": 9202
+     },
+     {
+      "month": "2024-03",
+      "applications": 8324
+     },
+     {
+      "month": "2024-04",
+      "applications": 7606
+     },
+     {
+      "month": "2024-05",
+      "applications": 8960
+     },
+     {
+      "month": "2024-06",
+      "applications": 6952
+     },
+     {
+      "month": "2024-07",
+      "applications": 7900
+     },
+     {
+      "month": "2024-08",
+      "applications": 7466
+     },
+     {
+      "month": "2024-09",
+      "applications": 6582
+     },
+     {
+      "month": "2024-10",
+      "applications": 8150
+     },
+     {
+      "month": "2024-11",
+      "applications": 6338
+     },
+     {
+      "month": "2024-12",
+      "applications": 5870
+     },
      {
       "month": "2025-01",
       "applications": 9545
@@ -586,6 +917,10 @@
      {
       "month": "2025-11",
       "applications": 6910
+     },
+     {
+      "month": "2025-12",
+      "applications": 7552
      },
      {
       "month": "2026-01",
@@ -640,12 +975,64 @@
     "share_pct": 2.0,
     "yoy_3m": -0.5,
     "yoy_1m": -3.4,
-    "yoy_12m": null,
+    "yoy_12m": -2.0,
     "employer_yoy_3m": -8.1,
     "previous_yoy_3m": -3.9,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 7652
+     },
+     {
+      "month": "2024-01",
+      "applications": 13433
+     },
+     {
+      "month": "2024-02",
+      "applications": 10853
+     },
+     {
+      "month": "2024-03",
+      "applications": 10840
+     },
+     {
+      "month": "2024-04",
+      "applications": 10126
+     },
+     {
+      "month": "2024-05",
+      "applications": 12164
+     },
+     {
+      "month": "2024-06",
+      "applications": 9662
+     },
+     {
+      "month": "2024-07",
+      "applications": 11294
+     },
+     {
+      "month": "2024-08",
+      "applications": 10050
+     },
+     {
+      "month": "2024-09",
+      "applications": 9458
+     },
+     {
+      "month": "2024-10",
+      "applications": 10896
+     },
+     {
+      "month": "2024-11",
+      "applications": 8737
+     },
+     {
+      "month": "2024-12",
+      "applications": 7945
+     },
      {
       "month": "2025-01",
       "applications": 11052
@@ -689,6 +1076,10 @@
      {
       "month": "2025-11",
       "applications": 8178
+     },
+     {
+      "month": "2025-12",
+      "applications": 10482
      },
      {
       "month": "2026-01",
@@ -743,12 +1134,64 @@
     "share_pct": 19.3,
     "yoy_3m": -22.7,
     "yoy_1m": -31.4,
-    "yoy_12m": null,
+    "yoy_12m": 1.9,
     "employer_yoy_3m": 14.9,
     "previous_yoy_3m": 21.8,
     "diverging": false,
     "direction_changed": true,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 55894
+     },
+     {
+      "month": "2024-01",
+      "applications": 104910
+     },
+     {
+      "month": "2024-02",
+      "applications": 72534
+     },
+     {
+      "month": "2024-03",
+      "applications": 87652
+     },
+     {
+      "month": "2024-04",
+      "applications": 92181
+     },
+     {
+      "month": "2024-05",
+      "applications": 96325
+     },
+     {
+      "month": "2024-06",
+      "applications": 76528
+     },
+     {
+      "month": "2024-07",
+      "applications": 81731
+     },
+     {
+      "month": "2024-08",
+      "applications": 62389
+     },
+     {
+      "month": "2024-09",
+      "applications": 59116
+     },
+     {
+      "month": "2024-10",
+      "applications": 82482
+     },
+     {
+      "month": "2024-11",
+      "applications": 70312
+     },
+     {
+      "month": "2024-12",
+      "applications": 52033
+     },
      {
       "month": "2025-01",
       "applications": 81630
@@ -792,6 +1235,10 @@
      {
       "month": "2025-11",
       "applications": 111653
+     },
+     {
+      "month": "2025-12",
+      "applications": 79603
      },
      {
       "month": "2026-01",
@@ -846,12 +1293,64 @@
     "share_pct": 6.8,
     "yoy_3m": 14.5,
     "yoy_1m": 11.8,
-    "yoy_12m": null,
+    "yoy_12m": 14.3,
     "employer_yoy_3m": -6.8,
     "previous_yoy_3m": 18.1,
     "diverging": true,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 20540
+     },
+     {
+      "month": "2024-01",
+      "applications": 37141
+     },
+     {
+      "month": "2024-02",
+      "applications": 31826
+     },
+     {
+      "month": "2024-03",
+      "applications": 31716
+     },
+     {
+      "month": "2024-04",
+      "applications": 29270
+     },
+     {
+      "month": "2024-05",
+      "applications": 33302
+     },
+     {
+      "month": "2024-06",
+      "applications": 26618
+     },
+     {
+      "month": "2024-07",
+      "applications": 32666
+     },
+     {
+      "month": "2024-08",
+      "applications": 27598
+     },
+     {
+      "month": "2024-09",
+      "applications": 25719
+     },
+     {
+      "month": "2024-10",
+      "applications": 30920
+     },
+     {
+      "month": "2024-11",
+      "applications": 23236
+     },
+     {
+      "month": "2024-12",
+      "applications": 21604
+     },
      {
       "month": "2025-01",
       "applications": 34120
@@ -895,6 +1394,10 @@
      {
       "month": "2025-11",
       "applications": 24605
+     },
+     {
+      "month": "2025-12",
+      "applications": 26541
      },
      {
       "month": "2026-01",
@@ -949,12 +1452,64 @@
     "share_pct": 3.0,
     "yoy_3m": 52.4,
     "yoy_1m": 56.8,
-    "yoy_12m": null,
+    "yoy_12m": 38.9,
     "employer_yoy_3m": -3.6,
     "previous_yoy_3m": 37.8,
     "diverging": true,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 5745
+     },
+     {
+      "month": "2024-01",
+      "applications": 11014
+     },
+     {
+      "month": "2024-02",
+      "applications": 8614
+     },
+     {
+      "month": "2024-03",
+      "applications": 8945
+     },
+     {
+      "month": "2024-04",
+      "applications": 7928
+     },
+     {
+      "month": "2024-05",
+      "applications": 9421
+     },
+     {
+      "month": "2024-06",
+      "applications": 7619
+     },
+     {
+      "month": "2024-07",
+      "applications": 8872
+     },
+     {
+      "month": "2024-08",
+      "applications": 8047
+     },
+     {
+      "month": "2024-09",
+      "applications": 7573
+     },
+     {
+      "month": "2024-10",
+      "applications": 9022
+     },
+     {
+      "month": "2024-11",
+      "applications": 6608
+     },
+     {
+      "month": "2024-12",
+      "applications": 6475
+     },
      {
       "month": "2025-01",
       "applications": 10083
@@ -998,6 +1553,10 @@
      {
       "month": "2025-11",
       "applications": 8274
+     },
+     {
+      "month": "2025-12",
+      "applications": 9483
      },
      {
       "month": "2026-01",
@@ -1052,12 +1611,64 @@
     "share_pct": 3.9,
     "yoy_3m": -7.3,
     "yoy_1m": -12.9,
-    "yoy_12m": null,
+    "yoy_12m": -1.4,
     "employer_yoy_3m": 23.5,
     "previous_yoy_3m": -1.5,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 15167
+     },
+     {
+      "month": "2024-01",
+      "applications": 22471
+     },
+     {
+      "month": "2024-02",
+      "applications": 17654
+     },
+     {
+      "month": "2024-03",
+      "applications": 18859
+     },
+     {
+      "month": "2024-04",
+      "applications": 17395
+     },
+     {
+      "month": "2024-05",
+      "applications": 21459
+     },
+     {
+      "month": "2024-06",
+      "applications": 17391
+     },
+     {
+      "month": "2024-07",
+      "applications": 19584
+     },
+     {
+      "month": "2024-08",
+      "applications": 17248
+     },
+     {
+      "month": "2024-09",
+      "applications": 16651
+     },
+     {
+      "month": "2024-10",
+      "applications": 21141
+     },
+     {
+      "month": "2024-11",
+      "applications": 16751
+     },
+     {
+      "month": "2024-12",
+      "applications": 17103
+     },
      {
       "month": "2025-01",
       "applications": 21772
@@ -1101,6 +1712,10 @@
      {
       "month": "2025-11",
       "applications": 18466
+     },
+     {
+      "month": "2025-12",
+      "applications": 21397
      },
      {
       "month": "2026-01",
@@ -1155,12 +1770,64 @@
     "share_pct": 4.5,
     "yoy_3m": -0.6,
     "yoy_1m": -5.0,
-    "yoy_12m": null,
+    "yoy_12m": 13.4,
     "employer_yoy_3m": -13.6,
     "previous_yoy_3m": 15.9,
     "diverging": false,
     "direction_changed": true,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 17098
+     },
+     {
+      "month": "2024-01",
+      "applications": 27910
+     },
+     {
+      "month": "2024-02",
+      "applications": 21962
+     },
+     {
+      "month": "2024-03",
+      "applications": 22340
+     },
+     {
+      "month": "2024-04",
+      "applications": 21695
+     },
+     {
+      "month": "2024-05",
+      "applications": 25258
+     },
+     {
+      "month": "2024-06",
+      "applications": 20681
+     },
+     {
+      "month": "2024-07",
+      "applications": 23355
+     },
+     {
+      "month": "2024-08",
+      "applications": 19952
+     },
+     {
+      "month": "2024-09",
+      "applications": 19061
+     },
+     {
+      "month": "2024-10",
+      "applications": 23225
+     },
+     {
+      "month": "2024-11",
+      "applications": 18129
+     },
+     {
+      "month": "2024-12",
+      "applications": 18327
+     },
      {
       "month": "2025-01",
       "applications": 24452
@@ -1204,6 +1871,10 @@
      {
       "month": "2025-11",
       "applications": 19698
+     },
+     {
+      "month": "2025-12",
+      "applications": 21574
      },
      {
       "month": "2026-01",
@@ -1258,12 +1929,64 @@
     "share_pct": 15.4,
     "yoy_3m": 19.0,
     "yoy_1m": 11.6,
-    "yoy_12m": null,
+    "yoy_12m": 28.4,
     "employer_yoy_3m": 4.1,
     "previous_yoy_3m": 32.2,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 43319
+     },
+     {
+      "month": "2024-01",
+      "applications": 77654
+     },
+     {
+      "month": "2024-02",
+      "applications": 58009
+     },
+     {
+      "month": "2024-03",
+      "applications": 57315
+     },
+     {
+      "month": "2024-04",
+      "applications": 52714
+     },
+     {
+      "month": "2024-05",
+      "applications": 62443
+     },
+     {
+      "month": "2024-06",
+      "applications": 50516
+     },
+     {
+      "month": "2024-07",
+      "applications": 58342
+     },
+     {
+      "month": "2024-08",
+      "applications": 51436
+     },
+     {
+      "month": "2024-09",
+      "applications": 51113
+     },
+     {
+      "month": "2024-10",
+      "applications": 61575
+     },
+     {
+      "month": "2024-11",
+      "applications": 45396
+     },
+     {
+      "month": "2024-12",
+      "applications": 45610
+     },
      {
       "month": "2025-01",
       "applications": 69505
@@ -1307,6 +2030,10 @@
      {
       "month": "2025-11",
       "applications": 56023
+     },
+     {
+      "month": "2025-12",
+      "applications": 72097
      },
      {
       "month": "2026-01",
@@ -1361,12 +2088,64 @@
     "share_pct": 1.4,
     "yoy_3m": 9.9,
     "yoy_1m": -0.6,
-    "yoy_12m": null,
+    "yoy_12m": 18.2,
     "employer_yoy_3m": 12.3,
     "previous_yoy_3m": 15.9,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 3786
+     },
+     {
+      "month": "2024-01",
+      "applications": 4895
+     },
+     {
+      "month": "2024-02",
+      "applications": 3803
+     },
+     {
+      "month": "2024-03",
+      "applications": 4818
+     },
+     {
+      "month": "2024-04",
+      "applications": 3900
+     },
+     {
+      "month": "2024-05",
+      "applications": 4759
+     },
+     {
+      "month": "2024-06",
+      "applications": 4081
+     },
+     {
+      "month": "2024-07",
+      "applications": 4713
+     },
+     {
+      "month": "2024-08",
+      "applications": 3854
+     },
+     {
+      "month": "2024-09",
+      "applications": 4129
+     },
+     {
+      "month": "2024-10",
+      "applications": 5295
+     },
+     {
+      "month": "2024-11",
+      "applications": 4508
+     },
+     {
+      "month": "2024-12",
+      "applications": 5229
+     },
      {
       "month": "2025-01",
       "applications": 5403
@@ -1410,6 +2189,10 @@
      {
       "month": "2025-11",
       "applications": 5669
+     },
+     {
+      "month": "2025-12",
+      "applications": 6944
      },
      {
       "month": "2026-01",
@@ -1464,12 +2247,64 @@
     "share_pct": 6.8,
     "yoy_3m": 14.8,
     "yoy_1m": 9.9,
-    "yoy_12m": null,
+    "yoy_12m": 18.5,
     "employer_yoy_3m": 2.3,
     "previous_yoy_3m": 21.4,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 20399
+     },
+     {
+      "month": "2024-01",
+      "applications": 41711
+     },
+     {
+      "month": "2024-02",
+      "applications": 36402
+     },
+     {
+      "month": "2024-03",
+      "applications": 36564
+     },
+     {
+      "month": "2024-04",
+      "applications": 33208
+     },
+     {
+      "month": "2024-05",
+      "applications": 36758
+     },
+     {
+      "month": "2024-06",
+      "applications": 29494
+     },
+     {
+      "month": "2024-07",
+      "applications": 32918
+     },
+     {
+      "month": "2024-08",
+      "applications": 28198
+     },
+     {
+      "month": "2024-09",
+      "applications": 25535
+     },
+     {
+      "month": "2024-10",
+      "applications": 30268
+     },
+     {
+      "month": "2024-11",
+      "applications": 21541
+     },
+     {
+      "month": "2024-12",
+      "applications": 20606
+     },
      {
       "month": "2025-01",
       "applications": 34026
@@ -1513,6 +2348,10 @@
      {
       "month": "2025-11",
       "applications": 24195
+     },
+     {
+      "month": "2025-12",
+      "applications": 25357
      },
      {
       "month": "2026-01",
@@ -1567,12 +2406,64 @@
     "share_pct": 1.6,
     "yoy_3m": 5.9,
     "yoy_1m": 0.2,
-    "yoy_12m": null,
+    "yoy_12m": 11.7,
     "employer_yoy_3m": -10.2,
     "previous_yoy_3m": 10.2,
     "diverging": true,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 4636
+     },
+     {
+      "month": "2024-01",
+      "applications": 8958
+     },
+     {
+      "month": "2024-02",
+      "applications": 7456
+     },
+     {
+      "month": "2024-03",
+      "applications": 7547
+     },
+     {
+      "month": "2024-04",
+      "applications": 6922
+     },
+     {
+      "month": "2024-05",
+      "applications": 8235
+     },
+     {
+      "month": "2024-06",
+      "applications": 6507
+     },
+     {
+      "month": "2024-07",
+      "applications": 8008
+     },
+     {
+      "month": "2024-08",
+      "applications": 6617
+     },
+     {
+      "month": "2024-09",
+      "applications": 5801
+     },
+     {
+      "month": "2024-10",
+      "applications": 6929
+     },
+     {
+      "month": "2024-11",
+      "applications": 5263
+     },
+     {
+      "month": "2024-12",
+      "applications": 5096
+     },
      {
       "month": "2025-01",
       "applications": 8232
@@ -1616,6 +2507,10 @@
      {
       "month": "2025-11",
       "applications": 6114
+     },
+     {
+      "month": "2025-12",
+      "applications": 6514
      },
      {
       "month": "2026-01",
@@ -1670,12 +2565,64 @@
     "share_pct": 6.1,
     "yoy_3m": 2.1,
     "yoy_1m": -1.4,
-    "yoy_12m": null,
+    "yoy_12m": 13.0,
     "employer_yoy_3m": 1.3,
     "previous_yoy_3m": 13.2,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 19004
+     },
+     {
+      "month": "2024-01",
+      "applications": 35281
+     },
+     {
+      "month": "2024-02",
+      "applications": 28989
+     },
+     {
+      "month": "2024-03",
+      "applications": 28184
+     },
+     {
+      "month": "2024-04",
+      "applications": 26204
+     },
+     {
+      "month": "2024-05",
+      "applications": 30665
+     },
+     {
+      "month": "2024-06",
+      "applications": 25063
+     },
+     {
+      "month": "2024-07",
+      "applications": 29636
+     },
+     {
+      "month": "2024-08",
+      "applications": 25094
+     },
+     {
+      "month": "2024-09",
+      "applications": 24128
+     },
+     {
+      "month": "2024-10",
+      "applications": 29533
+     },
+     {
+      "month": "2024-11",
+      "applications": 22354
+     },
+     {
+      "month": "2024-12",
+      "applications": 20984
+     },
      {
       "month": "2025-01",
       "applications": 33024
@@ -1719,6 +2666,10 @@
      {
       "month": "2025-11",
       "applications": 25232
+     },
+     {
+      "month": "2025-12",
+      "applications": 26701
      },
      {
       "month": "2026-01",
@@ -1773,12 +2724,64 @@
     "share_pct": 2.9,
     "yoy_3m": 13.5,
     "yoy_1m": 10.5,
-    "yoy_12m": null,
+    "yoy_12m": 16.5,
     "employer_yoy_3m": -8.9,
     "previous_yoy_3m": 16.2,
     "diverging": true,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 8505
+     },
+     {
+      "month": "2024-01",
+      "applications": 16275
+     },
+     {
+      "month": "2024-02",
+      "applications": 12819
+     },
+     {
+      "month": "2024-03",
+      "applications": 12888
+     },
+     {
+      "month": "2024-04",
+      "applications": 11721
+     },
+     {
+      "month": "2024-05",
+      "applications": 13585
+     },
+     {
+      "month": "2024-06",
+      "applications": 10846
+     },
+     {
+      "month": "2024-07",
+      "applications": 12778
+     },
+     {
+      "month": "2024-08",
+      "applications": 11337
+     },
+     {
+      "month": "2024-09",
+      "applications": 10290
+     },
+     {
+      "month": "2024-10",
+      "applications": 12398
+     },
+     {
+      "month": "2024-11",
+      "applications": 9420
+     },
+     {
+      "month": "2024-12",
+      "applications": 9151
+     },
      {
       "month": "2025-01",
       "applications": 15221
@@ -1822,6 +2825,10 @@
      {
       "month": "2025-11",
       "applications": 10741
+     },
+     {
+      "month": "2025-12",
+      "applications": 11642
      },
      {
       "month": "2026-01",
@@ -1876,12 +2883,64 @@
     "share_pct": 4.9,
     "yoy_3m": -2.4,
     "yoy_1m": -5.7,
-    "yoy_12m": null,
+    "yoy_12m": 11.0,
     "employer_yoy_3m": -2.4,
     "previous_yoy_3m": 17.6,
     "diverging": false,
     "direction_changed": true,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 16849
+     },
+     {
+      "month": "2024-01",
+      "applications": 31791
+     },
+     {
+      "month": "2024-02",
+      "applications": 25068
+     },
+     {
+      "month": "2024-03",
+      "applications": 25063
+     },
+     {
+      "month": "2024-04",
+      "applications": 23557
+     },
+     {
+      "month": "2024-05",
+      "applications": 27853
+     },
+     {
+      "month": "2024-06",
+      "applications": 21832
+     },
+     {
+      "month": "2024-07",
+      "applications": 25014
+     },
+     {
+      "month": "2024-08",
+      "applications": 21087
+     },
+     {
+      "month": "2024-09",
+      "applications": 20280
+     },
+     {
+      "month": "2024-10",
+      "applications": 24602
+     },
+     {
+      "month": "2024-11",
+      "applications": 18385
+     },
+     {
+      "month": "2024-12",
+      "applications": 15939
+     },
      {
       "month": "2025-01",
       "applications": 25868
@@ -1925,6 +2984,10 @@
      {
       "month": "2025-11",
       "applications": 20209
+     },
+     {
+      "month": "2025-12",
+      "applications": 19517
      },
      {
       "month": "2026-01",
@@ -1979,12 +3042,64 @@
     "share_pct": 7.7,
     "yoy_3m": -11.0,
     "yoy_1m": -14.7,
-    "yoy_12m": null,
+    "yoy_12m": -0.2,
     "employer_yoy_3m": -19.0,
     "previous_yoy_3m": -0.4,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 27893
+     },
+     {
+      "month": "2024-01",
+      "applications": 55147
+     },
+     {
+      "month": "2024-02",
+      "applications": 46388
+     },
+     {
+      "month": "2024-03",
+      "applications": 45208
+     },
+     {
+      "month": "2024-04",
+      "applications": 41208
+     },
+     {
+      "month": "2024-05",
+      "applications": 47155
+     },
+     {
+      "month": "2024-06",
+      "applications": 35985
+     },
+     {
+      "month": "2024-07",
+      "applications": 41864
+     },
+     {
+      "month": "2024-08",
+      "applications": 35938
+     },
+     {
+      "month": "2024-09",
+      "applications": 35610
+     },
+     {
+      "month": "2024-10",
+      "applications": 42922
+     },
+     {
+      "month": "2024-11",
+      "applications": 30632
+     },
+     {
+      "month": "2024-12",
+      "applications": 28953
+     },
      {
       "month": "2025-01",
       "applications": 48688
@@ -2028,6 +3143,10 @@
      {
       "month": "2025-11",
       "applications": 35591
+     },
+     {
+      "month": "2025-12",
+      "applications": 38855
      },
      {
       "month": "2026-01",
@@ -2082,12 +3201,64 @@
     "share_pct": 2.3,
     "yoy_3m": 13.9,
     "yoy_1m": 14.7,
-    "yoy_12m": null,
+    "yoy_12m": 28.0,
     "employer_yoy_3m": 48.8,
     "previous_yoy_3m": 26.0,
     "diverging": false,
     "direction_changed": false,
     "monthly": [
+     {
+      "month": "2023-12",
+      "applications": 5411
+     },
+     {
+      "month": "2024-01",
+      "applications": 8641
+     },
+     {
+      "month": "2024-02",
+      "applications": 7644
+     },
+     {
+      "month": "2024-03",
+      "applications": 8113
+     },
+     {
+      "month": "2024-04",
+      "applications": 8197
+     },
+     {
+      "month": "2024-05",
+      "applications": 10336
+     },
+     {
+      "month": "2024-06",
+      "applications": 8601
+     },
+     {
+      "month": "2024-07",
+      "applications": 9374
+     },
+     {
+      "month": "2024-08",
+      "applications": 10511
+     },
+     {
+      "month": "2024-09",
+      "applications": 9768
+     },
+     {
+      "month": "2024-10",
+      "applications": 11387
+     },
+     {
+      "month": "2024-11",
+      "applications": 7078
+     },
+     {
+      "month": "2024-12",
+      "applications": 6595
+     },
      {
       "month": "2025-01",
       "applications": 9869
@@ -2131,6 +3302,10 @@
      {
       "month": "2025-11",
       "applications": 8555
+     },
+     {
+      "month": "2025-12",
+      "applications": 10499
      },
      {
       "month": "2026-01",
@@ -2180,5 +3355,124 @@
    }
   ]
  },
- "connecticut": null
+ "connecticut": {
+  "from": "2026-09-01",
+  "to": "2026-12-01",
+  "rising": [
+   {
+    "code": "513210",
+    "name": "Software Publishers",
+    "before": 50,
+    "now": 304,
+    "yoy": 508.0
+   },
+   {
+    "code": "541512",
+    "name": "Computer Systems Design Services",
+    "before": 63,
+    "now": 128,
+    "yoy": 103.2
+   },
+   {
+    "code": "455219",
+    "name": "All Other General Merchandise Retailers",
+    "before": 262,
+    "now": 319,
+    "yoy": 21.8
+   },
+   {
+    "code": "458110",
+    "name": "Clothing and Clothing Accessories Retailers",
+    "before": 156,
+    "now": 200,
+    "yoy": 28.2
+   },
+   {
+    "code": "484121",
+    "name": "Transporte general de mercanc�as por carretera, larga distancia, carga completa",
+    "before": 100,
+    "now": 141,
+    "yoy": 41.0
+   },
+   {
+    "code": "484110",
+    "name": "General Freight Trucking, Local",
+    "before": 68,
+    "now": 104,
+    "yoy": 52.9
+   },
+   {
+    "code": "541511",
+    "name": "Custom Computer Programming Services",
+    "before": 72,
+    "now": 104,
+    "yoy": 44.4
+   },
+   {
+    "code": "459420",
+    "name": "Gift, Novelty, and Souvenir Retailers",
+    "before": 18,
+    "now": 45,
+    "yoy": 150.0
+   }
+  ],
+  "falling": [
+   {
+    "code": "531390",
+    "name": "Other Activities Related to Real Estate",
+    "before": 641,
+    "now": 520,
+    "yoy": -18.9
+   },
+   {
+    "code": "531311",
+    "name": "Residential Property Managers",
+    "before": 220,
+    "now": 177,
+    "yoy": -19.5
+   },
+   {
+    "code": "812199",
+    "name": "Other Personal Care Services",
+    "before": 104,
+    "now": 62,
+    "yoy": -40.4
+   },
+   {
+    "code": "611710",
+    "name": "Educational Support Services",
+    "before": 100,
+    "now": 61,
+    "yoy": -39.0
+   },
+   {
+    "code": "541613",
+    "name": "Marketing Consulting Services",
+    "before": 210,
+    "now": 172,
+    "yoy": -18.1
+   },
+   {
+    "code": "531110",
+    "name": "Lessors of Residential Buildings and Dwellings",
+    "before": 860,
+    "now": 823,
+    "yoy": -4.3
+   },
+   {
+    "code": "812990",
+    "name": "Otros servicios personales",
+    "before": 229,
+    "now": 198,
+    "yoy": -13.5
+   },
+   {
+    "code": "813410",
+    "name": "Civic and Social Organizations",
+    "before": 82,
+    "now": 52,
+    "yoy": -36.6
+   }
+  ]
+ }
 }

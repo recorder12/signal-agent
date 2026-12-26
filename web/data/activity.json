@@ -1,3 +1,23 @@
 [
- {"at": "2026-12-23T22:17:00+00:00", "layer": 3, "kind": "change", "title": "Loaded Census data for 2026-11", "detail": "Collected by hand, before automatic runs began."}
+ {
+  "at": "2026-12-26T01:43:29+00:00",
+  "layer": 3,
+  "kind": "check",
+  "title": "Checked Census, no new month",
+  "detail": "Latest data is still 2026-11."
+ },
+ {
+  "at": "2026-12-26T01:43:29+00:00",
+  "layer": 3,
+  "kind": "change",
+  "title": "New Connecticut comparison",
+  "detail": "Largest rise: Software Publishers, 50 to 304 new companies."
+ },
+ {
+  "at": "2026-12-23T22:17:00+00:00",
+  "layer": 3,
+  "kind": "change",
+  "title": "Loaded Census data for 2026-11",
+  "detail": "Collected by hand, before automatic runs began."
+ }
 ]
