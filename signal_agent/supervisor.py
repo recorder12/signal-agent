@@ -14,6 +14,7 @@ import json
 import os
 import random
 import re
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -21,7 +22,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import filings, layer_3, report, trends, uspto
+from . import communities, filings, layer_3, report, trends, uspto
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
@@ -30,9 +31,9 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
-BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
+BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
 
 
@@ -385,6 +386,75 @@ def check_patents(notes: Notes, data: dict | None, box: dict | None, on_day=uspt
     notes.attempt(name, "Keyword counts are right", words)
 
 
+def check_spread(notes: Notes, data: dict | None, get=fetch, sleep=time.sleep, pick=random.sample) -> None:
+    name = "Layer 2"
+    if not data:
+        notes.add(name, "Every community was read", WAITING, "No community data has been published yet.")
+        return
+    names = {c["id"]: c["name"] for c in data["communities"]}
+    bad = [names[k] for k, s in data["sources"].items() if s["status"] != "ok"]
+    silent = [e["name"] for e in data["experts"] if e["status"] != "ok"]
+    notes.test(name, "Every community was read", not bad and len(silent) <= len(data["experts"]) * 0.2,
+               f"{len(names) - len(bad)} of {len(names)} communities and {len(data['experts']) - len(silent)} of {len(data['experts'])} experts were read." + (f" Not read: {', '.join(bad + silent)}." if bad or silent else ""))
+    if not data.get("topics"):
+        notes.add(name, "People are counted right", WAITING, "The past year is still being read.")
+        return
+    weeks = [date.fromisoformat(w) for w in data["weeks"][-4:]]
+    start = lambda d: int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp())
+
+    def people():
+        rows = data["rising"].get("hacker-news") or []
+        if not rows:
+            return True, "No keyword was reported for Hacker News."
+        out = []
+        for r in pick(rows, min(3, len(rows))):
+            # The agent reads everything and counts. This asks the search for the words only, and counts another way.
+            # Only the longest word is searched. The search also finds words that begin with it, such as "agents".
+            word = max(r["phrase"].split(), key=len)
+            hits, real = communities.hn_search([(start(w), start(w + timedelta(days=7))) for w in weeks], get, sleep, word), 0
+            for w in weeks:
+                by: dict[str, list[dict]] = {}
+                for h in hits:
+                    if start(w) <= h["at"] < start(w + timedelta(days=7)):
+                        by.setdefault(h["who"], []).append(h)
+                found = sum(recount(r["phrase"], posts) > 0 for posts in by.values())
+                real += found if found >= 3 else 0  # weeks with fewer people are not stored
+            out.append((r["name"], r["now"], real))
+        wrong = [o for o in out if abs(o[1] - o[2]) > max(4, o[2] * 0.2)]
+        return not wrong, "Different people in each of four weeks, counted a second way: " + "; ".join(f"{n} {a} shown, {b} found" for n, a, b in (wrong or out)) + "."
+    notes.attempt(name, "People are counted right", people)
+
+    def views():
+        rows = [t for t in data["topics"] if t["wikipedia"] and t["views"]]
+        if not rows:
+            return True, "No topic has a Wikipedia page."
+        t = pick(rows, 1)[0]
+        # Wikipedia itself answers here. The agent uses the separate statistics service.
+        d = json.loads(get("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + urllib.parse.quote(t["wikipedia"])))
+        days = next(iter(d["query"]["pages"].values()))["pageviews"]
+        real = sum(v or 0 for k, v in days.items() if weeks[0].isoformat() <= k <= (weeks[-1] + timedelta(days=6)).isoformat())
+        shown = sum(t["views"][-4:])
+        return abs(real - shown) <= max(30, real * 0.05), f"{t['wikipedia']}: {shown:,} readers in four weeks shown, {real:,} at Wikipedia."
+    notes.attempt(name, "Wikipedia readers are right", views)
+
+    broken = [t["name"] for t in data["topics"] if t["score"] != sum(t["parts"].values()) or not 0 <= t["score"] <= 100
+              or t["signal"] and not all(v is True for v in t["gates"].values())
+              or t["jackpot"] and not (t["stage"] == "early" and len(t["joined"]) >= 2 and t["expert_count"] and t["parts"]["public"])]
+    notes.test(name, "Scores follow the rules", not broken, f"{len(data['topics'])} scores added up again, and every label compared with its conditions." if not broken else f"Wrong: {', '.join(broken[:5])}.")
+
+    def said():
+        rows = [(t, m) for t in data["topics"] for m in t["experts"]]
+        if not rows:
+            return True, "No expert is quoted."
+        feeds = {e["name"]: e["feed"] for e in communities.sources()["experts"]}
+        t, m = pick(rows, 1)[0]
+        post = next((p for p in communities.feed(get(feeds[m["expert"]])) if p["url"] == m["url"]), None)
+        if post is None:
+            return True, f"{m['expert']}'s post is too old to be in the feed now, so there is nothing to compare."
+        return recount(t["phrase"], [post]) > 0, f"{m['expert']}'s post was opened again and searched for “{t['name']}”."
+    notes.attempt(name, "Experts really wrote about it", said)
+
+
 SPACE_MB = 512  # MongoDB's free cluster
 
 
@@ -537,7 +607,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -554,6 +624,9 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if filed:
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
+    if spread and spread.get("topics"):
+        out["Layer 2"] = {"run_at": spread["run_at"], "through": spread["through"], "sources": spread["sources"], "failed_experts": [e["name"] for e in spread["experts"] if e["status"] != "ok"],
+                          "topics": [{k: t[k] for k in ("name", "kind", "plain", "score", "parts", "stage", "streak", "joined", "people", "expert_count", "wikipedia", "builders", "gates", "signal", "jackpot")} for t in spread["topics"][:20]]}
     if patented and patented.get("keywords"):
         out["Patents"] = {"run_at": patented["run_at"], "sources": patented["sources"], "through": patented["through"],
                           "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "one")} | {"in_papers": r.get("in_papers") and r["in_papers"]["change"]} for r in patented["keywords"]["month"]["rising"][:12]]}

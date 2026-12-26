@@ -1,0 +1,30 @@
+name: Layer 2
+on:
+  schedule:
+    - cron: "46 10 * * *" # Every day 10:46 UTC. A new week is counted on Monday.
+  # New rules are applied at once.
+  push:
+    branches: [main]
+    paths: ["signal_agent/spread.py", "signal_agent/communities.py", "signal_agent/community_sources.json", "signal_agent/backtest.py", "prompts/community_words.md"]
+  workflow_dispatch:
+# GitHub keeps only one waiting run per group, so agents must not share one.
+concurrency: { group: spread }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run spread
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: scripts/publish.sh "Layer 2 run $(date -u +%F)" web/data

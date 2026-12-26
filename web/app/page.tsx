@@ -6,6 +6,7 @@ import { layer1 } from "@/lib/layer1";
 import { supervisor, VERDICT } from "@/lib/supervisor";
 import { reports } from "@/lib/reports";
 import { LAYERS } from "@/lib/layers";
+import { spread } from "@/lib/spread";
 
 const MODES: Record<string, string> = {
   not_started: "Not used yet.",
@@ -15,7 +16,7 @@ const MODES: Record<string, string> = {
   economy: "Saving: no third opinions.",
   gemini_only: "Budget reached: results are not cross-checked.",
 };
-const CHECKED: Record<number, string | null | undefined> = { 1: layer1?.run_at, 3: layer3.run_at };
+const CHECKED: Record<number, string | null | undefined> = { 1: layer1?.run_at, 2: spread?.run_at, 3: layer3.run_at };
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
 export default function Home() {

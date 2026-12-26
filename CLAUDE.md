@@ -2,7 +2,7 @@
 
 - Python agents in `signal_agent/`, prompts in `prompts/*.md`, Next.js site in `web/`. No agent framework: keep it that way.
 - Test: `python -m unittest discover -s tests`. Build: `cd web && npm run build`. Run both before a commit.
-- Layers: 1 Technology (built: papers, company filings, funding, hiring, patents), 2 Spread, 3 Formation (built), 4 Bottlenecks. The site only reads `web/data/*.json`; agents write it.
+- Layers: 1 Technology (built: papers, company filings, funding, hiring, patents), 2 Spread (built: communities and experts), 3 Formation (built), 4 Bottlenecks. The site only reads `web/data/*.json`; agents write it.
 - Every Claude and Gemini API call goes through its own `Budget` ($20 a month each, hard cap). Never add a call that skips it. Prices live in `pricing.py`.
 - Layer 1 has no list of topics. Everything new is counted (`phrases.py`, `trends.py`), and models only clean names and judge what the numbers picked. Never add preset themes.
 - Keywords are also counted inside each field with 60 or more papers a week (`paper_field_weeks`). The fields come from the data.
@@ -13,6 +13,9 @@
 - Funding (`funding.py`): which raises are unusual is arithmetic. Google search results from Gemini may not be published, so web lookups use Claude's search and always show their links.
 - Hiring (`hiring.py`): no model. Indeed values are an index (100 = February 2020), so never call them a number of jobs. Indeed must be named as the source. FRED is only for the supervisor.
 - Patents (`patents.py`, `uspto.py`): published applications, not grants. Counted with the paper code. `patent_words.py` holds stock words of claims; changing it recounts all patent history. New semiconductor classes are joined to H01L, because a split class looks like a boom. The USPTO key may only go to api.uspto.gov. Names of people are not stored.
+- Layer 2 (`communities.py`, `spread.py`): different people are counted, never posts, stars or likes. Names of members and texts are not stored or published. A signal needs all four tests, and an untested one is not a pass. Do not lower the limits to get more signals.
+- Sources and experts are in `community_sources.json`. Reddit and Blind are not used: their rules forbid it. Google Trends may only be read through its official API, so the site links to it until access is given.
+- `backtest.py`: never remove a topic because the rules got it wrong. Changing `spread.py` runs the test again.
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.

@@ -60,9 +60,9 @@ def spelling(phrase: str, title: str, text: str) -> str:
     return out[:1].upper() + out[1:]
 
 
-def clean_names(items: list[tuple[str, str, str]], model, cache, size: int = 40) -> tuple[dict[str, dict], int]:
+def clean_names(items: list[tuple[str, str, str]], model, cache, size: int = 40, rules: str = "keywords") -> tuple[dict[str, dict], int]:
     """({phrase: {keep, name, kind, plain}}, how many got no answer). A phrase is only ever sent once."""
-    prompt = load_prompt("keywords")
+    prompt = load_prompt(rules)
     # A changed prompt gives new names, so the saved ones belong to one version of it.
     key = lambda phrase: f"{hashlib.sha256(prompt.encode()).hexdigest()[:8]}:{phrase}"
     texts = {p: (title, text) for p, title, text in items}
@@ -96,12 +96,12 @@ def clean_names(items: list[tuple[str, str, str]], model, cache, size: int = 40)
     return known, failed
 
 
-def label(phrases_seen: set[str], examples: dict[str, list[dict]], model, cache) -> tuple[dict[str, dict], str]:
+def label(phrases_seen: set[str], examples: dict[str, list[dict]], model, cache, rules: str = "keywords") -> tuple[dict[str, dict], str]:
     items = [(p, *((examples[p][0]["title"], examples[p][0]["text"]) if examples.get(p) else ("", ""))) for p in sorted(phrases_seen)]
     try:
         if model is None:
             raise ModelError("no model is configured")
-        names, failed = clean_names(items, model, cache)
+        names, failed = clean_names(items, model, cache, rules=rules)
         return names, f"{failed} phrases could not be named and are left out." if failed else ""
     except (ModelError, BudgetExceeded) as e:
         return ({p: {"keep": " " in p, "name": spelling(p, title, text), "kind": "", "plain": ""} for p, title, text in items},

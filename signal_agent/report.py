@@ -19,7 +19,7 @@ ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None) -> dict:
+def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None) -> dict:
     papers = layer_1["papers"]
     pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
     total = next(c for c in papers["categories"] if c["code"] == "ALL")
@@ -53,6 +53,12 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
             {"keyword": r["name"], "what_it_is": r["plain"], "applications": r["now"], "change": r["change"], "yoy": r.get("yoy"), "filed_most_in_the_last_4_weeks": [f"{w['name']}: {w['count']}" for w in r.get("who", [])],
              "same_words_in_papers_over_the_same_period": {"papers": r["in_papers"]["now"], "change": r["in_papers"]["change"]} if r.get("in_papers") else "not rising there"} for r in [r for r in patented["keywords"][period]["rising"] if not r.get("one")][:10]]
             for name, period in (("rising_over_13_weeks", "quarter"), ("rising_over_52_weeks", "year"))}
+    if spread and spread.get("topics"):
+        names = {c["id"]: c["name"] for c in spread["communities"]}
+        out["communities"] = {"through": spread["through"], "topics": [
+            {"topic": t["name"], "what_it_is": t["plain"], "score_of_100": t["score"], "stage": t["stage"], "score_rising_for_weeks": t["streak"], "rising_in": [names[c] for c in t["joined"]],
+             "people_in_4_weeks": t["people"], "experts_who_wrote_about_it": [m["expert"] for m in t["experts"]], "passed_all_four_tests": t["signal"], "several_signs_at_once": t["jackpot"]}
+            for t in spread["topics"] if t["stage"] in ("early", "spreading")][:10]}
     if hired and hired.get("postings"):
         rows = hired["postings"]["rows"]
         brief = lambda r: {"occupation": r["name"], "four_week_change": r["periods"]["month"]["change"], "yoy": r["periods"]["month"]["yoy"], "largest_in_two_years": r["record"]}

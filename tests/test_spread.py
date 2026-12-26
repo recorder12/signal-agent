@@ -1,0 +1,210 @@
+import json, unittest, urllib.parse
+from datetime import date, datetime, timedelta, timezone
+
+from signal_agent import activity, backtest, communities as c, spread as sp, supervisor as s, trends
+from signal_agent.web import SourceError
+
+NOW = datetime(2026, 12, 29, 11, tzinfo=timezone.utc)
+END = date(2026, 12, 21)
+WEEKS = trends.weeks_back(END, 0, sp.HISTORY)  # newest first
+LISTING = {"communities": [{"id": i, "name": n, "kind": k, "about": "", "url": f"https://{i}.org"} for i, n, k in
+                           (("hacker-news", "Hacker News", "hacker-news"), ("robots", "Robots", "discourse"), ("chips", "Chips", "discourse"))],
+           "experts": [{"name": "Ann", "field": "AI", "feed": "https://ann.org/feed"}, {"name": "Gone", "field": "AI", "feed": "https://gone.org/feed"}]}
+RSS = b"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>x</title><item><title>On glass weaving</title><link>https://ann.org/1</link>
+<pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Glass weaving is near.&lt;/p&gt;</content:encoded></item></channel></rss>"""
+
+
+def people(source, age):
+    """How many write about "glass weaving": a slow rise in two places. "Moon coin" is one loud week. "Rust belt" never moves."""
+    slow = max(1, 12 - age) if source != "chips" else 1
+    return {"glass weaving": slow * (3 if source == "hacker-news" else 1), "moon coin": 60 if source == "hacker-news" and age == 2 else 0, "copper loom": 5}
+
+
+def read(source, week, start=None):
+    age, rows = WEEKS.index(week), []
+    for phrase, n in people(source["id"], age).items():
+        rows += [{"who": f"{phrase}{i}", "thread": f"{phrase}{i % 7}", "title": f"About {phrase}", "text": f"The {phrase}.", "url": f"https://x.org/{phrase[:4]}{i}"} for i in range(n)]
+    rows += [{"who": f"p{i}", "thread": f"t{i}", "title": "", "text": "Hello there.", "url": ""} for i in range(100)]
+    return rows, None
+
+
+def get(url):
+    if "gone" in url:
+        raise SourceError("gone.org: HTTP 404")
+    return RSS
+
+
+def views(title, weeks):
+    return [1000] * (len(weeks) - 8) + [1200 + 60 * i for i in range(8)]
+
+
+def go(previous=None, weeks=None, meta=None, reader=read, **more):
+    return sp.run(previous, weeks={} if weeks is None else weeks, meta={} if meta is None else meta, listing=LISTING, now=NOW, read=reader, get=get,
+                  find=lambda n: "Glass weaving" if "lass" in n else None, views=views, projects=lambda p, a, b: 30 if b >= date(2026, 12, 20) else 10, sleep=lambda x: None, **more)
+
+
+class Counting(unittest.TestCase):
+    def test_one_loud_person_is_one_person(self):
+        rows = [{"who": "a", "thread": "1", "title": "", "text": "Glass weaving works", "url": ""}] * 9 + [{"who": "b", "thread": "2", "title": "", "text": "glass weavings", "url": ""}]
+        self.assertEqual(sp.count(rows)["counts"]["glass weaving"], [2, 2])
+        self.assertNotIn("glass weaving", sp.count(rows, 3)["counts"])
+
+    def test_words_of_others_and_code_are_not_counted(self):
+        self.assertEqual(c.plain("> glass weaving\nI agree `moon coin`").replace(".", "").strip(), "I agree")
+
+    def test_forum_keeps_posts_on_the_border_of_two_weeks(self):
+        # Posts 1 to 120, two an hour apart each; pages of 50 numbers cut the weeks in the middle.
+        first = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        posts = [{"id": i, "username": f"u{i}", "created_at": (first + timedelta(hours=2.8 * (i - 60))).isoformat(), "topic_id": i, "topic_title": "t", "raw": "x"} for i in range(1, 121) if not 20 < i < 40]
+        source = {"name": "F", "url": "https://f.org", "kind": "discourse"}
+
+        def web(url):
+            top = int(url.split("before=")[1]) if "before" in url else 120
+            return json.dumps({"latest_posts": [p for p in posts if top - 50 < p["id"] <= top][::-1]}).encode()
+        new, border = c.discourse(source, "2026-12-14", None, web, lambda x: None)
+        old, _ = c.discourse(source, "2026-12-07", border, web, lambda x: None)
+        day = lambda p: datetime.fromisoformat(p["created_at"]).date()
+        self.assertEqual(len(new), sum(date(2026, 12, 14) <= day(p) < date(2026, 12, 21) for p in posts))
+        self.assertEqual(len(old), sum(date(2026, 12, 7) <= day(p) < date(2026, 12, 14) for p in posts))
+
+    def test_busy_hours_are_cut_until_every_post_fits(self):
+        def web(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            a, b = (int(x.split("=")[-1].split("<")[-1]) for x in q["numericFilters"][0].split(","))
+            hits = [{"objectID": str(i), "author": f"a{i}", "created_at_i": i, "comment_text": "x", "story_id": 1} for i in range(a, b)]
+            return json.dumps({"nbHits": len(hits), "hits": hits[:1000]}).encode()
+        self.assertEqual(len(c.hn_search([(0, 5000)], web, lambda x: None)), 5000)
+
+    def test_feeds(self):
+        atom = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>A</title><link rel="self" href="no"/><link href="https://a.org/1"/><updated>2026-12-01T00:00:00Z</updated><summary>glass</summary></entry></feed>'
+        self.assertEqual(c.feed(atom)[0]["url"], "https://a.org/1")
+        self.assertIn("Glass weaving is near", c.feed(RSS)[0]["text"])
+        self.assertRaises(SourceError, c.feed, b"<html>")
+
+
+class Run(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.weeks, cls.meta = {}, {}
+        cls.out = go(None, cls.weeks, cls.meta)
+        cls.by = {t["phrase"]: t for t in cls.out["topics"]}
+
+    def test_slow_rise_in_two_places_is_found(self):
+        t = self.by["glass weaving"]
+        self.assertEqual((t["stage"], sorted(t["joined"]), t["expert_count"]), ("early", ["hacker-news", "robots"], 1))
+        self.assertTrue(t["signal"] and t["jackpot"], t["gates"])
+        self.assertGreaterEqual(t["streak"], 7)
+        self.assertEqual(t["score"], sum(t["parts"].values()))
+        self.assertLess(t["history"][0], t["history"][-1])
+
+    def test_one_loud_week_is_not_a_signal(self):
+        t = self.by.get("moon coin")
+        self.assertTrue(t is None or not t["signal"] and t["stage"] != "early", t)
+
+    def test_each_community_lists_its_own_rises(self):
+        self.assertEqual([r["phrase"] for r in self.out["rising"]["robots"]], ["glass weaving"])
+        self.assertEqual(self.out["rising"]["chips"], [])
+        self.assertEqual(self.out["rising"]["robots"][0]["example"]["title"], "About glass weaving")
+        self.assertEqual(json.dumps(self.out).count("glass weaving0"), 0)  # no member's name is published
+
+    def test_silent_expert_is_shown_as_an_error(self):
+        self.assertEqual([e["status"] for e in self.out["experts"]], ["ok", "source_error"])
+
+    def test_a_lost_community_does_not_make_topics_fall(self):
+        def broken(source, week, start=None):
+            if source["id"] == "robots":
+                raise SourceError("down")
+            return read(source, week)
+        weeks, meta = dict(self.weeks), dict(self.meta) | {"weeks:robots": self.meta["weeks:robots"][:-1]}
+        again = go(self.out, weeks, meta, broken)
+        self.assertEqual(again["sources"]["robots"]["status"], "source_error")
+        self.assertEqual(again["topics"], self.out["topics"])
+        self.assertTrue(any(e["kind"] == "error" for e in activity.spread_events(self.out, again)))
+
+    def test_nothing_is_read_twice_and_new_rules_read_again(self):
+        calls = []
+        go(self.out, self.weeks, self.meta, lambda *a: calls.append(a) or read(*a))
+        self.assertEqual(calls, [])
+        go(self.out, dict(self.weeks), dict(self.meta) | {"rules": "old"}, lambda *a: calls.append(a) or read(*a))
+        self.assertEqual(len(calls), 3 * sp.HISTORY)
+
+    def test_time_limit_stops_and_goes_on_later(self):
+        weeks, meta, t = {}, {}, iter(range(0, 10 ** 9, 600))
+        states = sp.collect(NOW.date(), LISTING["communities"], weeks, meta, read, lambda: next(t))
+        self.assertLess(states["hacker-news"]["weeks"], 5)
+        self.assertEqual(go(None, weeks, meta)["sources"]["hacker-news"]["weeks"], sp.HISTORY)
+
+    def test_events(self):
+        titles = [e["title"] for e in activity.spread_events(None, self.out)]
+        self.assertTrue(any("several signs" in t for t in titles), titles)
+
+
+class Rules(unittest.TestCase):
+    def test_public_that_knows_is_hot(self):
+        up = [1.0] * 28 + [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7]
+        n = sp.score({"a": up}, {"a": [int(x) for x in up]}, {"a": 4}, 3, [90_000] * 40)
+        self.assertEqual((n["parts"]["public"], sp.stage([40, 50, 60, 70], n)), (0, "hot"))
+
+    def test_untested_gate_is_not_a_pass(self):
+        class T:
+            ids, length = ["a"], 40
+            people = lambda self, s, p: [2] * 32 + [9] * 8
+            threads = people
+            share = people
+        self.assertIsNone(sp.gates(T(), "x", {"joined": ["a"]}, None)["built"])
+
+    def test_past_topics(self):
+        self.assertIsNotNone(sp.lasted_from_start([4] * 52)["lasted"])
+        self.assertIsNone(sp.lasted_from_start([0, 90, 40, 10, 2] + [0] * 47)["lasted"])
+        out = backtest.run(counts={f"{w}:{d}": [5] * 52 if stayed else [80, 20] + [0] * 50 for _, w, d, stayed in backtest.CASES})
+        self.assertEqual(out["result"]["right"], len(backtest.CASES))
+
+    def test_failed_backtest_does_not_stop_the_agent(self):
+        def down(url):
+            raise SourceError("down")
+        self.assertIsNone(backtest.saved({}, down, lambda x: None))
+
+
+class Supervisor(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads(json.dumps(go()))
+        true = dict(zip(self.data["weeks"][-4:], self.data["topics"][0]["views"][-4:]))
+        # The search for the words, answered from the same made-up world.
+        def web(url):
+            if "algolia" in url:
+                q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+                a, b = (int(x.split("=")[-1].split("<")[-1]) for x in q["numericFilters"][0].split(","))
+                week = datetime.fromtimestamp(a, timezone.utc).date().isoformat()
+                rows, _ = read({"id": "hacker-news"}, week)
+                hits = [{"objectID": f"{week}{i}", "author": r["who"], "created_at_i": a + 5, "title": r["title"], "comment_text": r["text"], "story_id": 1} for i, r in enumerate(rows)]
+                return json.dumps({"nbHits": 9, "hits": hits}).encode()
+            if "wikipedia" in url:
+                return json.dumps({"query": {"pages": {"1": {"pageviews": true}}}}).encode()
+            return RSS
+        self.web = web
+        self.feeds = c.sources
+        c.sources = lambda: LISTING
+        self.addCleanup(lambda: setattr(c, "sources", self.feeds))
+        self.data["experts"] = [e for e in self.data["experts"] if e["status"] == "ok"]
+
+    def check(self):
+        n = s.Notes()
+        s.check_spread(n, self.data, self.web, lambda x: None, lambda rows, k: rows[:k])
+        return {r["check"]: (r["status"], r["detail"]) for r in n.rows}
+
+    def test_true_numbers_pass(self):
+        rows = self.check()
+        self.assertEqual({v[0] for v in rows.values()}, {s.PASS}, rows)
+
+    def test_false_numbers_fail(self):
+        self.data["rising"]["hacker-news"][0]["now"] += 50
+        self.data["topics"][0]["score"] += 5
+        self.data["topics"][0]["views"][-1] += 9000
+        self.data["sources"]["robots"]["status"] = "source_error"
+        rows = self.check()
+        good = [k for k, v in rows.items() if v[0] == s.PASS]
+        self.assertEqual(good, ["Experts really wrote about it"], rows)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -115,6 +115,34 @@ def funding_events(before: dict | None, after: dict) -> list[dict]:
     return events
 
 
+def spread_events(before: dict | None, after: dict) -> list[dict]:
+    at, before, events = after["run_at"], before or {}, []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 2, "agent": "Layer 2", "kind": kind, "title": title, "detail": detail})
+
+    names = {c["id"]: c["name"] for c in after["communities"]}
+    for key, s in after["sources"].items():
+        if s["status"] != "ok":
+            add("error", f"{names[key]} could not be read", s.get("message", "")[:120])
+    if after.get("loading"):
+        add("check", "Reading the past year of each community", ", ".join(f"{names[k]} {s['weeks']} weeks" for k, s in after["sources"].items()) + ".")
+        return events
+    old = {t["phrase"]: t for t in before.get("topics", [])}
+    for t in after["topics"]:
+        was, where = old.get(t["phrase"], {}), " and ".join(names[c] for c in t["joined"][:3])
+        if t["jackpot"] and not was.get("jackpot"):
+            add("change", f"{t['name']}: several signs at once", f"Score {t['score']}. Rising in {where}, named by {t['expert_count']} experts, and the public is just starting to look.")
+        elif t["signal"] and not was.get("signal"):
+            add("change", f"{t['name']} passed all four tests", f"Score {t['score']}. Rising in {where}.")
+    if after.get("through") != before.get("through"):
+        early = [t["name"] for t in after["topics"] if t["stage"] == "early"]
+        add("check", f"Communities counted through {after['through']}", f"{len(early)} topics rise slowly" + (f": {', '.join(early[:5])}." if early else "."))
+    if not events:
+        add("check", "No new week yet", "Experts' blogs were checked again.")
+    return events
+
+
 def hiring_events(before: dict | None, after: dict) -> list[dict]:
     at, before, events = after["run_at"], before or {}, []
 
