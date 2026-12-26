@@ -1,28 +1,28 @@
 {
- "at": "2026-12-26T18:44:34+00:00",
- "pass": 27,
- "fail": 2,
+ "at": "2026-12-26T18:50:17+00:00",
+ "pass": 28,
+ "fail": 1,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The counts, filings, raises and spending all passed their checks. One verdict cannot be relied on: Camera trajectory is published as a real, spreading change, but its reason is blank and it failed the evidence check. The same check has failed in every earlier supervisor check listed today, and no agent was restarted.",
+  "summary": "No check failed, and the paper counts, keyword counts, filings and funding amounts held up when recounted. One published verdict, Camera trajectory, is called a real change with no reason given. The weekly report has not been published yet, so there is nothing to judge there.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "Camera trajectory is published as a real change that is spreading, but its reason is empty and the check 'Reasons fit the evidence' fails for it.",
+    "problem": "Camera trajectory is published as a real, spreading signal with an empty reason, and the reasons check read only 7 reasons for 8 verdicts, so its pass does not cover this one.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "'Reasons fit the evidence' also failed in all seven earlier supervisor checks listed today, from 17:10 to 18:35 UTC, with nothing restarted.",
+    "problem": "Brown dwarf is rejected because new data releases such as Gaia explain its surge, yet Epoch astrometry is accepted as a real change on the strength of new Gaia DR4 data, so similar evidence is judged in opposite ways.",
     "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "Brown dwarf is rejected because survey and data releases such as Gaia explain its surge, yet Gaia and Epoch astrometry are accepted as real changes on reasons that cite Gaia data or data releases.",
+    "problem": "The check that reasons fit the evidence failed in all 7 earlier supervisor checks listed for 2026-12-26 and passes only now, so one pass does not yet show that the problem is gone.",
     "serious": false
    }
   ],
@@ -105,13 +105,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-04-06, picked at random: 6,529 papers stored, 6,529 at arXiv."
+   "detail": "Week of 2026-03-30, picked at random: 6,532 papers stored, 6,531 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Physical plausibility 37 shown, 37 found; reflection symmetry 37 shown, 37 found; Graviton 96 shown, 96 found; Camera trajectory 62 shown, 62 found; MiniMax-H3 36 shown, 36 found."
+   "detail": "Counted again a second way: View consistency 44 shown, 44 found; Keyframe 107 shown, 107 found; Graviton 96 shown, 96 found; Dexterous hand 57 shown, 57 found; Physical plausibility 37 shown, 37 found."
   },
   {
    "agent": "Layer 1",
@@ -123,7 +123,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CV, spatial localization: 20 shown, 20 found; hep-th, Oscillator: 16 shown, 16 found; math.NA, quadrature rule: 12 shown, 12 found; math, cokernel: 23 shown, 23 found; hep-th, point correlator: 12 shown, 12 found; astro-ph.GA, Absorption line: 15 shown, 15 found."
+   "detail": "42 fields. hep-th, quadrupole: 14 shown, 14 found; cs.CV, spatial localization: 20 shown, 20 found; cs.CL, looped language model: 12 shown, 12 found; astro-ph, rp spectra: 13 shown, 13 found; cs.AI, OCR: 17 shown, 17 found; astro-ph, Epoch astrometry: 42 shown, 42 found."
   },
   {
    "agent": "Cross-check",
@@ -146,8 +146,8 @@
   {
    "agent": "Cross-check",
    "check": "Reasons fit the evidence",
-   "status": "fail",
-   "detail": "Reason goes beyond the evidence: Camera trajectory."
+   "status": "pass",
+   "detail": "A larger model read 7 reasons next to their evidence."
   },
   {
    "agent": "Layer 3",
@@ -165,7 +165,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -177,7 +177,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-09: 182 stored, 182 at SEC."
   },
   {
    "agent": "Funding",
@@ -201,7 +201,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$3.49 recorded, $3.49 shown at the last run, cap $20."
+   "detail": "$3.66 recorded, $3.49 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -213,10 +213,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Camera trajectory is published as a real change that is spreading, but its reason is empty and the check 'Reasons fit the evidence' fails for it."
+   "detail": "Camera trajectory is published as a real, spreading signal with an empty reason, and the reasons check read only 7 reasons for 8 verdicts, so its pass does not cover this one."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T18:50:17+00:00",
+   "pass": 28,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T18:44:34+00:00",
    "pass": 27,
@@ -594,7 +606,7 @@
    "restarted": []
   }
  ],
- "audited": "2026-12-26T16:06:40+00:00",
+ "audited": "e157ff03b52cad50",
  "space": {
   "used_mb": 151.4,
   "limit_mb": 512,
