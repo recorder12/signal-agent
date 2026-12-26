@@ -80,11 +80,12 @@ def run_layer_1() -> int:
                            cache=store.MongoDict(db.verdicts)) if models.ready else None
     result = layer_1.run(previous, **box, names=box["meta"]["categories"], model=models.lite if models.ready else None,
                          cache=store.MongoDict(db.keyword_names), checker=checker, save_fields=save_fields,
-                         auditor=(models.opus if models.full else models.sonnet) if models.ready else None)
+                         auditor=models.sonnet if models.ready else None)
     write("layer_1.json", result, None)
     write("activity.json", (activity.layer_1_events(previous, result) + (read("activity.json") or []))[:activity.KEEP])
     models.save_usage()
     state = result["sources"]["papers"]
+    print(f"::notice title=Layer 1::Reasons: {result['audit']}")
     print("papers", state["status"], state.get("message", ""), "added", result["added"])
     for r in result["checked"].values():
         print(r["name"], "|", r["tag"], "|", r["level"], "|", r["note"])

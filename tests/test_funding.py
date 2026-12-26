@@ -185,6 +185,21 @@ class ReasonTests(unittest.TestCase):
         self.assertEqual((out["checked"]["world-model"]["final"]["reason"], out["audit"][:9]), ("", "1 reasons"))
         self.assertEqual(base.run_layer(auditor=base.Say({"unsupported": []}))["checked"]["world-model"]["final"]["reason"], "Grew.")
 
+    def test_stored_verdicts_are_read_too_and_only_once(self):
+        first = base.run_layer()  # judged before this check existed
+        bad = base.Say({"unsupported": [{"n": 0, "why": "x"}]})
+        second = base.run_layer(first, auditor=bad)
+        self.assertEqual(second["checked"]["world-model"]["final"]["reason"], "")
+        class Never:
+            def ask(self, *a): raise AssertionError("asked again")
+        self.assertEqual(base.run_layer(second, auditor=Never())["audit"], second["audit"])
+
+    def test_a_failed_audit_is_tried_again(self):
+        class Down:
+            def ask(self, *a): raise ModelError("503")
+        out = base.run_layer(auditor=Down())
+        self.assertEqual((out["audit"], out["audited_with"]), ("The reasons were not checked.", None))
+
 
 if __name__ == "__main__":
     unittest.main()
