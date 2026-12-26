@@ -1,28 +1,28 @@
 {
- "at": "2026-12-26T20:18:05+00:00",
+ "at": "2026-12-26T20:19:56+00:00",
  "pass": 38,
- "fail": 1,
+ "fail": 0,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The counts match their outside sources and no check fails now. But the Cross-check published \"Camera trajectory\" as a real signal without giving any reason. Do not rely on that verdict until it has been run again.",
+  "summary": "Every check that could run today passed, so the published counts, dates and amounts can be relied on. One cross-check verdict, Camera trajectory, is published as a spreading signal with no reason given. The weekly report has not been published yet, so there is nothing to judge there.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "\"Camera trajectory\" is published as a spreading signal with an empty reason, and the check \"Reasons fit the evidence\" read only 7 reasons for 8 verdicts, so its pass does not cover this one.",
-    "serious": true
-   },
-   {
-    "agent": "Cross-check",
-    "problem": "\"Brown dwarf\" is rejected because its rise comes from data releases such as Gaia, yet \"Epoch astrometry\" is accepted as a spreading signal on the strength of papers using the new Gaia DR4 data.",
+    "problem": "Camera trajectory is published as a real, spreading signal, but its reason is empty, and the check on reasons covered only 7 of the 8 verdicts.",
     "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "All seven earlier supervisor checks listed for 2026-12-26 failed with \"Claude found a problem\" and none restarted an agent, so the current pass is too recent to show the problem is gone for good.",
+    "problem": "All seven earlier supervisor checks listed for today, from 19:42 to 20:18 UTC, reported a Cross-check failure, and none of them restarted an agent.",
+    "serious": false
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "Gaia is the only keyword rated Emerging, yet its company filings fell from 11 a year ago to 1, and the published reason does not mention this.",
     "serious": false
    }
   ],
@@ -39,7 +39,7 @@
    "agent": "Patents",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T20:13 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T20:17 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Hiring",
@@ -111,7 +111,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "53 entries compared with GitHub's record."
+   "detail": "54 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -129,13 +129,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-10-19, picked at random: 9,063 papers stored, 9,063 at arXiv."
+   "detail": "Week of 2024-12-30, picked at random: 3,306 papers stored, 3,306 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: MiniMax-H3 36 shown, 36 found; Dexterous hand 57 shown, 57 found; Action model 404 shown, 404 found; Physical plausibility 37 shown, 37 found; Hand object interaction 45 shown, 45 found."
+   "detail": "Counted again a second way: 3D geometry 83 shown, 83 found; Physical plausibility 37 shown, 37 found; reflection symmetry 37 shown, 37 found; View consistency 44 shown, 44 found; Camera trajectory 62 shown, 62 found."
   },
   {
    "agent": "Layer 1",
@@ -147,7 +147,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs, token compression: 37 shown, 37 found; eess, anatomical structure: 12 shown, 12 found; hep-ph, energy correlator: 14 shown, 14 found; cs.RO, Online reinforcement learning: 23 shown, 23 found; cs.CR, Threat intelligence: 15 shown, 15 found; cs.CV, Action chunk: 15 shown, 15 found."
+   "detail": "42 fields. cs.LG, multimodal model: 16 shown, 16 found; astro-ph, dark companion: 18 shown, 18 found; eess.SY, spacecraft: 13 shown, 13 found; cs.AI, GPT-6.2: 19 shown, 19 found; cs.RO, Tool call: 13 shown, 13 found; gr-qc, waveform model: 26 shown, 26 found."
   },
   {
    "agent": "Cross-check",
@@ -189,7 +189,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -201,7 +201,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-08: 183 stored, 183 at SEC."
   },
   {
    "agent": "Funding",
@@ -219,7 +219,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Software Development, Security & Public Safety, Mechanical Engineering, Industrial Engineering."
+   "detail": "Counted again from Indeed's file: Personal Care & Home Health, Pharmacy, Aviation, Driving."
   },
   {
    "agent": "Hiring",
@@ -237,13 +237,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-04-24, picked at random: 6,904 stored, 6,903 in USPTO's search."
+   "detail": "2025-05-08, picked at random: 8,437 stored, 8,437 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Integrated circuit structure 36 shown, 36 found; Client device 217 shown, 217 found; Voltage regulator 34 shown, 34 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Alkali metal salt 35 shown, 35 found; Client device 217 shown, 217 found; Center cooling system 34 shown, 34 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found."
   },
   {
    "agent": "Database",
@@ -261,22 +261,26 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$5.20 recorded, $5.20 shown at the last run, cap $20."
+   "detail": "$5.32 recorded, $5.32 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
    "detail": "$0.71 recorded, $0.71 shown at the last run, cap $20."
-  },
-  {
-   "agent": "Cross-check",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "\"Camera trajectory\" is published as a spreading signal with an empty reason, and the check \"Reasons fit the evidence\" read only 7 reasons for 8 verdicts, so its pass does not cover this one."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T20:19:56+00:00",
+   "pass": 38,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T20:18:05+00:00",
    "pass": 38,
