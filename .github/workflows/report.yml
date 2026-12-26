@@ -2,6 +2,10 @@ name: Weekly report
 on:
   schedule:
     - cron: "7 13 * * 3" # Wednesdays 13:07 UTC, after the paper week closes
+  # A changed report is written at once.
+  push:
+    branches: [main]
+    paths: ["signal_agent/report.py", "prompts/report.md", "prompts/report_check.md"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: report }

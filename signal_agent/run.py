@@ -11,7 +11,7 @@ from pathlib import Path
 from . import activity, arxiv, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, store, supervisor, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
-from .models import Claude, Gemini
+from .models import Claude, Gemini, ModelError
 from .pricing import HAIKU, OPUS, SONNET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -188,6 +188,9 @@ def run_report() -> int:
     try:
         facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"))
         result = report.write(facts, models.sonnet if models.full else models.haiku, models.lite)
+    except ModelError as e:
+        print(f"::error title=Weekly report::{e}")
+        return 1
     finally:
         models.save_usage()
     write(f"reports/{result['id']}.json", result)

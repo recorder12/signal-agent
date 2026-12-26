@@ -82,10 +82,12 @@ def sentences(text: str) -> list[str]:
 
 
 def _json(text: str) -> dict:
+    # A model sometimes writes a line before or after the JSON.
+    start, end = text.find("{"), text.rfind("}")
     try:
-        data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))
+        data = json.loads(text[start:end + 1])
     except ValueError as e:
-        raise ModelError("Reply was not valid JSON") from e
+        raise ModelError(f"Reply was not valid JSON ({len(text)} letters, ends with {text[-40:]!r})") from e
     if not isinstance(data, dict):
         raise ModelError("Reply was not a JSON object")
     return data
@@ -117,13 +119,25 @@ def _all(report: dict) -> list[str]:
     return [s for t in texts for s in sentences(t)]
 
 
-def write(data: dict, writer, checker, now: datetime | None = None) -> dict:
+def write(data: dict, writer, checker, now: datetime | None = None, tries: int = 2) -> dict:
+    """A draft that fails as a whole is written once more, and the writer is told why. Failed attempts are named in the report."""
+    problems: list[str] = []
+    for _ in range(tries):
+        try:
+            return _attempt(data, writer, checker, now, problems)
+        except ModelError as e:
+            problems.append(str(e)[:300])
+            print(f"Attempt failed: {e}", flush=True)
+    raise ModelError(" | ".join(problems))
+
+
+def _attempt(data: dict, writer, checker, now: datetime | None, problems: list[str]) -> dict:
     now = now or datetime.now(timezone.utc)
     source = json.dumps(data, ensure_ascii=False)
     allowed = _numbers(source)
-    draft = _draft(_json(writer.ask(load_prompt("report"), f"<facts>\n{source}\n</facts>", 6000).text))
+    draft = _draft(_json(writer.ask(load_prompt("report"), f"<facts>\n{source}\n</facts>" + (f"\nYour last draft was refused. Reason: {problems[-1]}. Write it again without this fault." if problems else ""), 8000).text))
     if not _numbers(draft["headline"]) <= allowed:
-        raise ModelError("The headline has a number that is not in the data")
+        raise ModelError(f"The headline \"{draft['headline']}\" has a number that is not in the data")
     removed = [s for s in _all(draft) if not _numbers(s) <= allowed]
     draft = _map(draft, lambda s: _numbers(s) <= allowed)
     rows = [draft["headline"]] + _all(draft)
@@ -131,11 +145,11 @@ def write(data: dict, writer, checker, now: datetime | None = None) -> dict:
     try:
         listed = json.dumps([{"n": i, "text": s} for i, s in enumerate(rows)], ensure_ascii=False)
         reply = _json(checker.ask(load_prompt("report_check"), f"<facts>\n{source}\n</facts>\n<sentences>\n{listed}\n</sentences>", 4096).text)
-        bad = {r["n"] for r in reply["unsupported"] if isinstance(r, dict) and isinstance(r.get("n"), int)}
+        bad = {r["n"]: str(r.get("why", "")) for r in reply["unsupported"] if isinstance(r, dict) and isinstance(r.get("n"), int)}
     except (ModelError, BudgetExceeded, KeyError, TypeError):
-        bad, checked = set(), False
+        bad, checked = {}, False
     if 0 in bad:
-        raise ModelError("The headline is not supported by the data")
+        raise ModelError(f"The headline \"{draft['headline']}\" is not supported by the data: {bad[0]}")
     wrong = {rows[i] for i in bad if 0 < i < len(rows)}
     draft = _map(draft, lambda s: s not in wrong)
     if not draft["summary"] or not draft["sections"]:
@@ -143,7 +157,7 @@ def write(data: dict, writer, checker, now: datetime | None = None) -> dict:
     end = date.fromisoformat(data["week_through"])
     year, week, _ = end.isocalendar()
     return {"id": f"{year}-W{week:02d}", "through": data["week_through"], "written_at": now.isoformat(timespec="seconds"), **draft,
-            "check": {"second_model": checked, "sentences": len(rows) - 1, "removed": len(removed) + len(wrong)},
+            "check": {"second_model": checked, "sentences": len(rows) - 1, "removed": len(removed) + len(wrong), "drafts": len(problems) + 1},
             "tables": {"rising": data["keywords_rising_in_4_weeks"], "falling": data["keywords_falling_in_4_weeks"],
                        "categories": data["categories_rising_in_4_weeks"] + data["categories_falling_in_4_weeks"][::-1]}}
 

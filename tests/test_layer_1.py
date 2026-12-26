@@ -362,9 +362,12 @@ class ReportTests(unittest.TestCase):
 
     def test_wrong_headline_stops_the_report(self):
         with self.assertRaises(ModelError):
-            report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}), Say({"unsupported": []}), NOW)
+            report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}, self.draft | {"headline": "Up 778%"}), Say({"unsupported": []}), NOW)
         with self.assertRaises(ModelError):
-            report.write(self.facts, Say(self.draft), Say({"unsupported": [{"n": 0}]}), NOW)
+            report.write(self.facts, Say(self.draft, self.draft), Say({"unsupported": [{"n": 0}]}, {"unsupported": [{"n": 0}]}), NOW)
+        # One bad draft is not the end.
+        r = report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}, self.draft), Say({"unsupported": []}), NOW)
+        self.assertEqual((r["headline"], r["check"]["drafts"]), ("World models rose", 2))
 
     def test_the_age_of_a_source_may_be_written(self):
         draft = self.draft | {"summary": ["Patents show decisions from about 18 months ago."]}
