@@ -1,5 +1,29 @@
 [
  {
+  "at": "2026-12-26T19:09:37+00:00",
+  "layer": 1,
+  "agent": "Hiring",
+  "kind": "change",
+  "title": "Production & Manufacturing job postings: largest four-week rise in two years",
+  "detail": "+3.3% against the four weeks before."
+ },
+ {
+  "at": "2026-12-26T19:09:37+00:00",
+  "layer": 1,
+  "agent": "Hiring",
+  "kind": "check",
+  "title": "New Indeed data through 2026-12-04",
+  "detail": "47 occupations compared."
+ },
+ {
+  "at": "2026-12-26T19:09:37+00:00",
+  "layer": 1,
+  "agent": "Hiring",
+  "kind": "check",
+  "title": "New job openings for 2026-10",
+  "detail": "7,739,000 open jobs."
+ },
+ {
   "at": "2026-12-26T19:01:36+00:00",
   "layer": 1,
   "agent": "Filings",
