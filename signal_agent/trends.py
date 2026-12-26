@@ -123,12 +123,20 @@ def keywords(weeks: dict[str, dict], end: date, top: int = 60, bottom: int = 30)
     return movers(add_up(weeks, end)[""], MINIMUM, 4, top, bottom)
 
 
+def pieces_of_one(a: str, b: str) -> bool:
+    """One phrase is inside the other, or the end of one is the start of the other by two words or more."""
+    if f" {a} " in f" {b} " or f" {b} " in f" {a} ":
+        return True
+    x, y = a.split(), b.split()
+    return any(p[-n:] == q[:n] for p, q in ((x, y), (y, x)) for n in range(2, min(len(x), len(y))))
+
+
 def distinct(rows: list[dict], limit: int) -> list[dict]:
     """"world", "world model" and "latent world model" are one row: the longest that keeps most of the count."""
     kept: list[dict] = []
     for r in rows:
-        words, size = f" {r['phrase']} ", lambda x: max(x["now"], x["before"])
-        same = next((k for k in kept if words in f" {k['phrase']} " or f" {k['phrase']} " in words), None)
+        size = lambda x: max(x["now"], x["before"])
+        same = next((k for k in kept if pieces_of_one(k["phrase"], r["phrase"])), None)
         if same is None:
             kept.append(r)
             continue

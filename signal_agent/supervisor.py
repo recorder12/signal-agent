@@ -368,7 +368,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
             "rising": {p: [row(r) for r in papers["keywords"][p]["rising"][:8]] for p in papers["keywords"]},
             "falling_month": [row(r) for r in papers["keywords"]["month"]["falling"][:5]],
             "verdicts": [{"name": r["name"], "tag": r["tag"], "level": r["level"], "note": r["note"],
-                          "final": r["final"] and {k: r["final"][k] for k in ("is_signal", "stage", "reason")},
+                          "final": r["final"] and {k: v for k, v in r["final"].items() if k in ("is_signal", "reason") or k == "stage" and r["final"]["is_signal"]},
                           "counts": [e["text"] for e in r["evidence"] if e["kind"] == "count"]} for r in first["checked"].values()]}
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}

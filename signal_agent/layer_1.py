@@ -254,7 +254,8 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
             out["fields"] = [{"code": f, "name": v["name"]} for f, v in sorted(made.items(), key=lambda i: i[1]["name"])]
     # Verdicts change only when a new week closes.
     unfinished = not out["checked"] or any(r["tag"] == NO_RESULT for r in out["checked"].values())
-    if new_week or unfinished:
+    out["judged_with"] = hashlib.sha256((load_prompt("analyst") + load_prompt("debate")).encode()).hexdigest()[:8]
+    if new_week or unfinished or previous.get("judged_with") != out["judged_with"]:
         top = [r for r in out["papers"]["keywords"]["month"]["rising"] if r["kind"] not in NAMED][:JUDGED]
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
     return out

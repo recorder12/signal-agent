@@ -119,6 +119,8 @@ class TrendTests(unittest.TestCase):
         row = lambda p, n: {"phrase": p, "now": n, "before": 1}
         rows = [row("gaussian splatting", 90), row("splatting", 100), row("3d gaussian splatting", 40), row("lidar", 5)]
         self.assertEqual([r["phrase"] for r in trends.distinct(rows, 9)], ["gaussian splatting", "lidar"])
+        rows = [row("nancy grace roman", 16), row("grace roman space", 16), row("roman space telescope", 17), row("space weather", 9)]
+        self.assertEqual([r["phrase"] for r in trends.distinct(rows, 9)], ["roman space telescope", "space weather"])
 
 
 class PaperStoreTests(unittest.TestCase):
