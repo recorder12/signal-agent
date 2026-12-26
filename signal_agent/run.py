@@ -1,4 +1,4 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | filings | funding | report | load-history | supervise | watch"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | filings | funding | hiring | report | load-history | supervise | watch"""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, filings, funding, layer_1, layer_3, papers, phrases, report, store, supervisor
+from . import activity, arxiv, filings, funding, hiring, layer_1, layer_3, papers, phrases, report, store, supervisor
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini
@@ -130,6 +130,16 @@ def run_funding() -> int:
     return 0 if state["status"] == "ok" else 1
 
 
+def run_hiring() -> int:
+    db, previous = need_database(), read("hiring.json")
+    result = hiring.run(previous, store.MongoDict(db.hiring))
+    write("hiring.json", result, None)
+    activity.append(DATA / "activity.json", activity.hiring_events(previous, result))
+    bad = {k: s["message"] for k, s in result["sources"].items() if s["status"] != "ok"}
+    print(f"::notice title=Hiring::Postings through {(result['postings'] or {}).get('through')}, openings for {(result['openings'] or {}).get('month')}. Errors: {bad or 'none'}")
+    return 1 if bad else 0
+
+
 def run_filing_keywords() -> int:
     try:
         done = filings.change_topic(os.environ.get("ACTION", "add"), os.environ.get("GROUP", ""), os.environ.get("KEYWORDS", ""))
@@ -147,7 +157,7 @@ def run_report() -> int:
     if not models.ready:
         raise SystemExit("A model key is missing")
     try:
-        result = report.write(report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json")), models.sonnet if models.full else models.haiku, models.lite)
+        result = report.write(report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json")), models.sonnet if models.full else models.haiku, models.lite)
     finally:
         models.save_usage()
     write(f"reports/{result['id']}.json", result)
@@ -169,15 +179,15 @@ def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     first, third = read("layer_1.json"), read("layer_3.json")
     files = sorted((DATA / "reports").glob("*.json"))
     latest = json.loads(files[-1].read_text()) if files else None
-    filed, raised = read("filings.json"), read("funding.json")
-    return {"Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+    filed, raised, hired = read("filings.json"), read("funding.json"), read("hiring.json")
+    return {"Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
     if db is None:
         return set()
     # Filings need nothing but the database.
-    always = {"Filings", "Funding"}
+    always = {"Filings", "Funding", "Hiring"}
     meta = store.MongoDict(db.paper_meta)
     state = meta["state"] if "state" in meta else {}
     if state.get("rules") != phrases.rules() or "fields" not in meta:
@@ -233,13 +243,15 @@ def run_supervisor() -> int:
     supervisor.check_filings(notes, filed)
     raised = read("funding.json")
     supervisor.check_funding(notes, raised, store.MongoDict(db.raise_weeks) if db is not None else None)
+    hired = read("hiring.json")
+    supervisor.check_hiring(notes, hired)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
-    facts = report.facts(first, third, filed, raised) if first and first.get("papers") else None
+    facts = report.facts(first, third, filed, raised, hired) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None)
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
-    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised),
+    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired),
                                   (models.opus if models.full else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
     ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"])]
@@ -257,7 +269,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "filings": run_filings, "funding": run_funding, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

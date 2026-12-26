@@ -113,3 +113,26 @@ def funding_events(before: dict | None, after: dict) -> list[dict]:
     left = after["collected"]["left"]
     add("check", f"Read {after['collected']['new']:,} new private raises", f"{len(new)} are unusual for their industry." + (f" {left} days are left to read." if left else ""))
     return events
+
+
+def hiring_events(before: dict | None, after: dict) -> list[dict]:
+    at, before, events = after["run_at"], before or {}, []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 1, "agent": "Hiring", "kind": kind, "title": title, "detail": detail})
+
+    for key, name in (("postings", "Indeed job postings"), ("ai", "Indeed AI share"), ("openings", "Government job openings")):
+        if after["sources"][key]["status"] != "ok":
+            add("error", f"{name} could not be read", "Last good data is still shown." if after[key] else "")
+    p, old = after["postings"], before.get("postings") or {}
+    if p and p["through"] != old.get("through"):
+        for r in [r for r in p["rows"][1:] if r["record"]][:4]:
+            m = r["periods"]["month"]
+            add("change", f"{r['name']} job postings: largest four-week {r['record']} in two years", f"{m['change']:+.1f}% against the four weeks before.")
+        add("check", f"New Indeed data through {p['through']}", f"{len(p['rows']) - 1} occupations compared.")
+    o = after["openings"]
+    if o and o["month"] != (before.get("openings") or {}).get("month"):
+        add("check", f"New job openings for {o['month']}", f"{o['rows'][0]['openings']:,} open jobs.")
+    if not events:
+        add("check", "No new hiring data", "Both sources were checked.")
+    return events

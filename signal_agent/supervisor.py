@@ -30,7 +30,7 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
@@ -304,6 +304,50 @@ def check_funding(notes: Notes, data: dict | None, weeks, get=fetch, read=fetch_
     notes.attempt(name, "Amounts match the forms", amounts)
 
 
+def check_hiring(notes: Notes, data: dict | None, get=fetch, pick=random.sample) -> None:
+    name = "Hiring"
+    if not data or not data.get("postings"):
+        notes.add(name, "Job postings match a second source", WAITING, "No hiring data has been published yet.")
+        return
+    rows = {r["name"]: r for r in data["postings"]["rows"]}
+
+    def fred(series: str, day: str) -> float:
+        # The Federal Reserve Bank of St. Louis keeps its own copy. The agent does not use it.
+        lines = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}&cosd={day}&coed={day}").decode().splitlines()
+        return float(next(l.split(",")[1] for l in lines if l.startswith(day)))
+
+    def copies():
+        day, out, good = data["postings"]["through"], [], True
+        for series, sector in (("IHLIDXUS", "All postings"), ("IHLIDXUSTPSOFTDEVE", "Software Development")):
+            real, shown = fred(series, day), rows[sector]["latest"]
+            good &= abs(real - shown) <= 1.5  # Indeed revises a little from week to week
+            out.append(f"{sector} {shown} shown, {real:.1f} at the St. Louis Fed")
+        return good, f"{day}: {'; '.join(out)}."
+    notes.attempt(name, "Job postings match a second source", copies)
+
+    def again():
+        end = date.fromisoformat(data["postings"]["through"])
+        lines = [l for l in get("https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/job_postings_by_sector_US.csv").decode().splitlines() if ",total postings," in l]
+        if max(l[:10] for l in lines) != end.isoformat():
+            return True, "Indeed has published newer data since the last run, so there is nothing to compare."
+        wrong, sample = [], pick([r for r in rows if r != "All postings"], 4)
+        for s in sample:
+            days = {l[:10]: float(l.split(",")[2]) for l in lines if l.split(",total postings,")[1].strip('"') == s}
+            part = lambda first: sum(days[(end - timedelta(days=7 * i)).isoformat()] for i in range(first, first + 4))
+            change, shown = (part(0) / part(4) - 1) * 100, rows[s]["periods"]["month"]["change"]
+            if abs(change - shown) > 0.06:
+                wrong.append(f"{s}: {shown} shown, {change:.1f} found")
+        return not wrong, "; ".join(wrong) + "." if wrong else f"Counted again from Indeed's file: {', '.join(sample)}."
+    notes.attempt(name, "Changes are right", again)
+
+    if data.get("openings"):
+        def official():
+            total, parts = data["openings"]["rows"][0]["openings"], sum(r["openings"] for r in data["openings"]["rows"][1:])
+            real = fred("JTSJOL", data["openings"]["month"] + "-01") * 1000
+            return real == total and abs(parts - total) <= total * 0.01, f"{data['openings']['month']}: {total:,} shown, {real:,.0f} at the St. Louis Fed. The industries add up to {parts:,}."
+        notes.attempt(name, "Job openings match the official total", official)
+
+
 SPACE_MB = 512  # MongoDB's free cluster
 
 
@@ -444,7 +488,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -461,6 +505,10 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if filed:
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
+    if hired and hired.get("postings"):
+        out["Hiring"] = {"run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
+                         "occupations": [{"name": r["name"], "month": r["periods"]["month"], "record": r["record"]} for r in hired["postings"]["rows"] if r["record"] or r["name"] == "All postings"],
+                         "openings": hired["openings"] and {"month": hired["openings"]["month"], "total": hired["openings"]["rows"][0]["openings"]}}
     if raised and raised.get("industries"):
         out["Funding"] = {"run_at": raised["run_at"], "sources": raised["sources"], "collected": raised["collected"], "looked_up": raised["looked_up"], "through": raised["through"],
                           "all_companies": next((i["periods"] for i in raised["industries"] if i["name"] == "All companies"), None),

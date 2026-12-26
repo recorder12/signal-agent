@@ -23,6 +23,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising, in all of arXiv and inside each larger field.
 - **Company filings.** Every new 8-K, 10-Q, 10-K and S-1 is searched for keyword groups. Gemini and Claude must both see a real event, and the quote must be in the filing. The owner changes the keywords with the "Filing keywords" workflow.
 - **Funding.** Every new SEC Form D is stored and counted by industry. A raise is listed when it is unusual against a year of raises in the same industry. Claude searches the web for what the listed companies do and shows its sources.
+- **Hiring.** Job postings by occupation from [Indeed Hiring Lab](https://github.com/hiring-lab/job_postings_tracker) (CC BY 4.0) by week, month, quarter and year, and monthly job openings by industry from the US Bureau of Labor Statistics. No model is used.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. GitHub can drop scheduled runs, so a watcher looks eight times a day and starts a missed agent.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
@@ -36,6 +37,7 @@ python -m signal_agent.run load-history   # once, a year at a time
 python -m signal_agent.run layer-1
 python -m signal_agent.run filings
 python -m signal_agent.run funding
+python -m signal_agent.run hiring
 python -m signal_agent.run report
 python -m signal_agent.run layer-3
 

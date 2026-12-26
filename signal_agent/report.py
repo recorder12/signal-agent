@@ -17,7 +17,7 @@ ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None) -> dict:
+def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None) -> dict:
     papers = layer_1["papers"]
     pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
     total = next(c for c in papers["categories"] if c["code"] == "ALL")
@@ -45,6 +45,10 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
         start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
         out["company_filings"] = [{"company": h["company"], "date": h["date"], "importance": h["importance"], "what_the_company_reports": h["what"]}
                                   for h in filed["highlights"] if h["date"] >= start][:12]
+    if hired and hired.get("postings"):
+        rows = hired["postings"]["rows"]
+        brief = lambda r: {"occupation": r["name"], "four_week_change": r["periods"]["month"]["change"], "yoy": r["periods"]["month"]["yoy"], "largest_in_two_years": r["record"]}
+        out["job_postings"] = {"through": hired["postings"]["through"], "all": brief(rows[0]), "rising": [brief(r) for r in rows[1:6]], "falling": [brief(r) for r in rows[:-6:-1]]}
     if raised and raised.get("industries"):
         start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
         out["private_raises"] = {
