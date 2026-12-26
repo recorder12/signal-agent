@@ -1,10 +1,38 @@
 {
- "at": "2026-12-26T05:08:37+00:00",
+ "at": "2026-12-26T05:14:06+00:00",
  "pass": 6,
- "fail": 0,
+ "fail": 4,
  "unknown": 0,
  "waiting": 3,
  "restarted": [],
+ "decision": {
+  "by": "claude-opus-5-6",
+  "verdict": "careful",
+  "summary": "The Layer 3 Census numbers and the budget passed their checks and can be trusted. Do not rely on the three Layer 1 technology signals yet: arXiv could not be read in that run, and no check has verified Layer 1's output. The large Connecticut software jump is also unchecked, so treat it as unproven.",
+  "findings": [
+   {
+    "agent": "Layer 1",
+    "problem": "The activity log reports two arXiv read failures at 04:29, so the three signals logged in that same run were judged without fresh paper data.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The log says \"Last good data is still shown\" and lists results from two runs, but the checks say Layer 1 has not published anything yet; both cannot be right as worded.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "Two runs about 96 minutes apart disagree: at 02:53, 9 themes moved and 0 were judged real, while at 04:29, 4 moved and 3 were judged real, with no explanation in the log.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 3",
+    "problem": "The Connecticut claim that Software Publishers rose from 50 to 304 new companies is a sixfold jump, and the number check covered only the Census file, so nothing has verified it.",
+    "serious": true
+   }
+  ],
+  "orders": []
+ },
  "checks": [
   {
    "agent": "Layer 1",
@@ -16,7 +44,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -59,9 +87,48 @@
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
    "detail": "$0.02 recorded, $0.02 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The activity log reports two arXiv read failures at 04:29, so the three signals logged in that same run were judged without fresh paper data."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The log says \"Last good data is still shown\" and lists results from two runs, but the checks say Layer 1 has not published anything yet; both cannot be right as worded."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Two runs about 96 minutes apart disagree: at 02:53, 9 themes moved and 0 were judged real, while at 04:29, 4 moved and 3 were judged real, with no explanation in the log."
+  },
+  {
+   "agent": "Layer 3",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The Connecticut claim that Software Publishers rose from 50 to 304 new companies is a sixfold jump, and the number check covered only the Census file, so nothing has verified it."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T05:14:06+00:00",
+   "pass": 6,
+   "fail": 4,
+   "unknown": 0,
+   "waiting": 3,
+   "problems": [
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Layer 3: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T05:08:37+00:00",
    "pass": 6,
