@@ -1,42 +1,52 @@
 {
- "at": "2026-12-26T15:26:59+00:00",
+ "at": "2026-12-26T15:34:43+00:00",
  "pass": 18,
- "fail": 2,
+ "fail": 6,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, the Census figures and the spending totals passed their checks. Two published keyword verdicts, Linear Gaussian and Brown dwarf, give reasons that go beyond their evidence, so do not rely on them. The same check has failed in every supervisor check since 14:54 UTC, even after a new Layer 1 run at 15:18, so the way reasons are written needs to be corrected, not just run again.",
+  "summary": "The paper totals, Census figures and spending pass their checks. Two published Cross-check reasons misstate their own numbers, for Gaia and Epoch astrometry, so do not rely on those explanations. One field count and one keyword name in Layer 1 also need correcting.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The check 'Reasons fit the evidence' failed: the published reasons for Linear Gaussian and Brown dwarf go beyond the evidence.",
+    "problem": "The Gaia reason says papers are up about 11% on last year, but its own counts show 110.6%, which is more than double.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "'Reasons fit the evidence' also failed in the supervisor checks at 14:54, 14:57, 14:58 and 15:25, so this is a repeated failure.",
-    "serious": false
+    "problem": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times.",
+    "serious": true
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "The check \"Reasons fit the evidence\" fails now for Gaia and Epoch astrometry, and it also failed in each of the last five supervisor checks, from 14:54 to 15:26 on 2026-12-26.",
+    "serious": true
    },
    {
     "agent": "Layer 1",
-    "problem": "The weekly rising list shows Nancy Grace Roman, Grace Roman Space and Roman Space Telescope as three keywords, although they are overlapping pieces of one telescope's name.",
-    "serious": false
+    "problem": "The field count check is marked pass, but Vision-Language-Action (VLA) in cs.RO shows 346 papers while the recount found 364.",
+    "serious": true
    },
    {
     "agent": "Layer 1",
-    "problem": "Brown dwarf is labelled a 'material', but its own verdict describes the mentions as being about astronomical bodies.",
-    "serious": false
+    "problem": "The keyword shown as \"On-Policy Distillation (OPD)\" was counted only as \"opd\", so the name claims more than the count of 537 proves.",
+    "serious": true
    },
    {
     "agent": "Layer 1",
-    "problem": "The names On-Policy Distillation (OPD) and On-Policy Self-Distillation (OPSD) say more than what was counted, which was only the short forms 'opd' and 'opsd'.",
+    "problem": "\"Agent harness\" (377) and \"Agent harnesses\" (338) are listed as two separate yearly risers, although they are the singular and plural of one term.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 1",
+    "why": "Recount keywords by field; VLA in cs.RO shows 346, recount found 364."
+   }
+  ]
  },
  "checks": [
   {
@@ -49,7 +59,7 @@
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T15:18 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T15:30 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
@@ -73,7 +83,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "14 entries compared with GitHub's record."
+   "detail": "16 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -91,13 +101,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-11-17, picked at random: 5,795 papers stored, 5,795 at arXiv."
+   "detail": "Week of 2026-04-20, picked at random: 6,238 papers stored, 6,237 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: GPT-6.2 53 shown, 53 found; Visual token 210 shown, 210 found; Graviton 96 shown, 96 found; token compression 37 shown, 37 found; postprocessing 31 shown, 31 found."
+   "detail": "Counted again a second way: Epoch astrometry 43 shown, 43 found; Hand object interaction 45 shown, 45 found; Neon 52 shown, 52 found; Astrometry 135 shown, 135 found; token compression 37 shown, 37 found."
   },
   {
    "agent": "Layer 1",
@@ -109,7 +119,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.RO, verifier: 27 shown, 27 found; astro-ph, Grace Roman Space: 21 shown, 21 found; hep-th, massless scalar: 19 shown, 19 found; cs.CL, full duplex: 14 shown, 14 found; astro-ph, Gaia: 334 shown, 337 found; quant-ph, postprocessing: 12 shown, 12 found."
+   "detail": "42 fields. cs.LG, multi view: 18 shown, 18 found; cs.RO, Vision-Language-Action (VLA): 346 shown, 364 found; hep-th, massless scalar: 19 shown, 19 found; cond-mat.mes-hall, Excitonic: 14 shown, 14 found; quant-ph, zero field: 12 shown, 13 found; cs, GPT-6.2: 47 shown, 47 found."
   },
   {
    "agent": "Cross-check",
@@ -127,13 +137,13 @@
    "agent": "Cross-check",
    "check": "Both models were really called",
    "status": "pass",
-   "detail": "Receipts from the model companies in the last 45 days: Gemini 6, Claude 9."
+   "detail": "Receipts from the model companies in the last 45 days: Gemini 8, Claude 12."
   },
   {
    "agent": "Cross-check",
    "check": "Reasons fit the evidence",
    "status": "fail",
-   "detail": "Reason goes beyond the evidence: Linear Gaussian, Brown dwarf."
+   "detail": "Reason goes beyond the evidence: Gaia, Epoch astrometry."
   },
   {
    "agent": "Layer 3",
@@ -157,22 +167,63 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.62 recorded, $0.50 shown at the last run, cap $20."
+   "detail": "$0.77 recorded, $0.73 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.40 recorded, $0.40 shown at the last run, cap $20."
+   "detail": "$0.42 recorded, $0.42 shown at the last run, cap $20."
   },
   {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check 'Reasons fit the evidence' failed: the published reasons for Linear Gaussian and Brown dwarf go beyond the evidence."
+   "detail": "The Gaia reason says papers are up about 11% on last year, but its own counts show 110.6%, which is more than double."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The check \"Reasons fit the evidence\" fails now for Gaia and Epoch astrometry, and it also failed in each of the last five supervisor checks, from 14:54 to 15:26 on 2026-12-26."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The field count check is marked pass, but Vision-Language-Action (VLA) in cs.RO shows 346 papers while the recount found 364."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The keyword shown as \"On-Policy Distillation (OPD)\" was counted only as \"opd\", so the name claims more than the count of 537 proves."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T15:34:43+00:00",
+   "pass": 18,
+   "fail": 6,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem",
+    "Cross-check: Claude found a problem",
+    "Cross-check: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T15:26:59+00:00",
    "pass": 18,
@@ -316,5 +367,5 @@
    "restarted": []
   }
  ],
- "audited": "2026-12-26T15:18:10+00:00"
+ "audited": "2026-12-26T15:30:57+00:00"
 }
