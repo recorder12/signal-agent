@@ -1,37 +1,43 @@
-"""Reads each source a little and reports what came back. Uses no model and saves nothing."""
+"""Reads each new source a little and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
+import csv
+import io
 import sys
-import time
-from collections import Counter
+import zipfile
 from datetime import date, timedelta
 
-from . import arxiv, phrases
+from . import filings
+from .web import fetch
+
+
+def zipped() -> str:
+    raw = fetch("https://www.sec.gov/files/datastandardsinnovation/data/form-d-data-sets/2026q3_d.zip")
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    out = [f"{len(raw)} bytes", str([(i.filename, i.file_size) for i in z.infolist()])]
+    for i in z.infolist():
+        if i.filename.upper().endswith(("SUBMISSION.TSV", "ISSUERS.TSV", "OFFERING.TSV")):
+            rows = csv.DictReader(io.TextIOWrapper(z.open(i), "utf-8", errors="replace"), delimiter="\t")
+            first = next(rows)
+            out.append(f"{i.filename}: {dict(list(first.items())[:60])}")
+    return " || ".join(out)
+
+
+def daily() -> str:
+    days = filings.listed_days(date.today() - timedelta(days=10), date.today())
+    lines = [l.split("|") for l in fetch(f"{filings.quarter(days[-1])}/master.{days[-1]:%Y%m%d}.idx").decode("latin-1").splitlines() if l.count("|") == 4]
+    found = [l for l in lines if l[2] in ("D", "D/A")]
+    text = fetch(f"{filings.BASE}/{next(l for l in found if l[2] == 'D')[4]}").decode("utf-8", "replace")
+    return f"{days[-1]}: {sum(l[2] == 'D' for l in found)} D, {len(found)} with changes. {text[text.find('<edgarSubmission'):][:6000]}"
 
 
 def main() -> int:
     failed = 0
-
-    def pages(start: date, end: date | None, limit: int):
-        t, n, months, late, size, words = time.time(), [], Counter(), 0, 0, Counter()
-        for page in arxiv.changed(start, end):
-            n.append(len(page))
-            for p in page:
-                months[p["created"][:7]] += 1
-                size += len(p["text"]) + len(p["title"])
-                words.update(phrases.extract(p["title"], p["text"]))
-                late += p["id"][:4].isdigit() and p["created"][2:4] + p["created"][5:7] > p["id"][:4] and "." in p["id"]
-            if len(n) == limit:
-                break
-        return f"pages {n}, {time.time() - t:.0f}s, bytes {size}, created {months.most_common(8)}, created after id month {late}, phrases {words.most_common(12)}, sample {str(page[0])[:200]}"
-
-    today = date.today()
-    for name, job in (("arXiv names", lambda: str(list(arxiv.category_names().items())[:170:8])),
-                      ("arXiv last days", lambda: pages(today - timedelta(days=2), None, 4)),
-                      ("arXiv two years ago", lambda: pages(date(2024, 12, 2), date(2024, 12, 31), 4)),
-                      ("arXiv bulk change", lambda: pages(date(2025, 6, 2), date(2025, 6, 30), 4))):
+    for name, job in (("Form D zip", zipped), ("Form D day", daily)):
         try:
-            print(f"::notice title={name}::{job()[:1800]}")
+            text = " ".join(job().split())
+            for i in range(0, min(len(text), 9000), 3000):
+                print(f"::notice title={name}::{text[i:i + 3000]}")
         except Exception as e:
             failed = 1
             print(f"::error title={name}::{type(e).__name__}: {e}")
