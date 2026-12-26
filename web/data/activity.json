@@ -1,5 +1,53 @@
 [
  {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "GRAY MEDIA, INC: Gray Media completed the initial closing of a television station exchange transaction with Sinclair.",
+  "detail": "8-K filed 2026-12-23."
+ },
+ {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "Twelve Seas Investment Co III/Cayman: Twelve Seas Investment Company III announced the execution of a Business Combination Agreement with Minera y Metalúrgica del Boleo, S.A.P.I. de C.V.",
+  "detail": "8-K filed 2026-12-23."
+ },
+ {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "Sinclair, Inc.: The company completed the initial closing of an exchange of television stations with Gray Media, Inc. involving six markets.",
+  "detail": "8-K filed 2026-12-23."
+ },
+ {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "ADT Inc.: ADT Inc. entered into an Agreement and Plan of Merger with Abode Parent, LLC and Abode Merger Sub, Inc.",
+  "detail": "8-K filed 2026-12-23."
+ },
+ {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "Commerce.com, Inc.: Commerce.com, Inc. entered into an Agreement and Plan of Merger with Apollo H Parent, Inc. and Apollo H Merger Sub, Inc.",
+  "detail": "8-K filed 2026-12-23."
+ },
+ {
+  "at": "2026-12-26T15:44:04+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 1,444 new company filings",
+  "detail": "266 had a keyword and were judged. 130 new highlights."
+ },
+ {
   "at": "2026-12-26T15:30:57+00:00",
   "layer": 1,
   "kind": "check",

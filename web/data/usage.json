@@ -1,12 +1,12 @@
 {
  "month": "2026-12",
  "claude": {
-  "spent": 0.7324,
+  "spent": 1.0249,
   "cap": 20.0,
   "mode": "full"
  },
  "gemini": {
-  "spent": 0.4183,
+  "spent": 0.5137,
   "cap": 20.0,
   "mode": "running"
  }
