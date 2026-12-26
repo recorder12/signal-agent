@@ -1,5 +1,19 @@
 [
  {
+  "at": "2026-12-26T14:43:21+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "New week of papers, through 2026-12-20",
+  "detail": "11,955 papers. Rising: Nancy Grace Roman Space Telescope, Singular integral, Optimal error bound, Quasinormal mode."
+ },
+ {
+  "at": "2026-12-26T14:43:21+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Two models judged 8 rising keywords",
+  "detail": "4 judged a real change. Agreed after debate: 3, Agreed: 4, Disputed: 1."
+ },
+ {
   "at": "2026-12-26T04:29:06+00:00",
   "layer": 1,
   "kind": "error",
