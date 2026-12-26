@@ -1,33 +1,38 @@
 {
- "at": "2026-12-26T15:53:18+00:00",
- "pass": 19,
+ "at": "2026-12-26T16:06:31+00:00",
+ "pass": 23,
  "fail": 3,
  "unknown": 0,
- "waiting": 4,
+ "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The paper counts, keyword counts and Census numbers passed their checks. Two published keyword explanations, for Gaia and Epoch astrometry, misstate their own numbers and should not be relied on. The check on written reasons has also failed in all seven earlier reviews listed for today.",
+  "summary": "The paper counts, filings and spending all pass their checks. Two published Cross-check reasons, for Gaia and Epoch astrometry, misstate their own numbers and should not be relied on. The same check has failed in all seven earlier reviews today, so the problem is not fixed.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The Gaia reason says papers are up about 11% on last year, but the published count shows a rise of 110.6%, and the check 'Reasons fit the evidence' failed for it.",
+    "problem": "The Gaia reason says papers are up about 11% on last year, but its own count shows 110.6%, and the check 'Reasons fit the evidence' fails for it.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times, and the check 'Reasons fit the evidence' failed for it.",
+    "problem": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times, and the check 'Reasons fit the evidence' fails for it.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "'Reasons fit the evidence' failed in all seven earlier supervisor checks listed for 2026-12-26 and fails again now, so repeated runs have not cured it.",
+    "problem": "'Reasons fit the evidence' failed in all seven earlier supervisor checks today and fails again now, although the models judged keywords again at 15:18 and 15:30.",
+    "serious": false
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "Two runs 12 minutes apart each judged 8 rising keywords, but the log shows 2 real changes at 15:18 and 4 at 15:30, so the verdicts may not be stable.",
     "serious": false
    },
    {
     "agent": "Layer 1",
-    "problem": "The yearly rising list shows 'Agent harness' (377) and 'Agent harnesses' (338) as two separate keywords, the second counted under the malformed phrase 'agent harnesse', so one topic takes two places.",
+    "problem": "The yearly rising list shows 'Agent harness' (377) and 'Agent harnesses' (338) as two keywords, though they are the singular and plural of one term.",
     "serious": false
    }
   ],
@@ -37,14 +42,20 @@
   {
    "agent": "Filings",
    "check": "Ran on time",
-   "status": "waiting",
-   "detail": "It has what it needs, but has not published yet."
+   "status": "pass",
+   "detail": "Last successful run ended 0 hours ago."
+  },
+  {
+   "agent": "Filings",
+   "check": "The update time is real",
+   "status": "pass",
+   "detail": "It says it updated at 2026-12-26T15:44 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -74,7 +85,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "16 entries compared with GitHub's record."
+   "detail": "22 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -92,13 +103,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-07-27, picked at random: 7,565 papers stored, 7,564 at arXiv."
+   "detail": "Week of 2025-10-06, picked at random: 6,504 papers stored, 6,503 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Visual token 210 shown, 210 found; Physical plausibility 37 shown, 37 found; Gripper 137 shown, 137 found; View consistency 44 shown, 44 found; postprocessing 31 shown, 31 found."
+   "detail": "Counted again a second way: postprocessing 31 shown, 31 found; Astrometry 135 shown, 135 found; Camera trajectory 62 shown, 62 found; View consistency 44 shown, 44 found; Hand object interaction 45 shown, 45 found."
   },
   {
    "agent": "Layer 1",
@@ -110,7 +121,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CR, forward pass: 12 shown, 12 found; quant-ph, magnet: 17 shown, 17 found; cs, free adaptation: 17 shown, 17 found; math, reduction modulo: 17 shown, 17 found; cs.RO, Vision-Language-Action (VLA): 346 shown, 364 found; hep-th, point correlator: 12 shown, 12 found."
+   "detail": "42 fields. astro-ph.GA, Grace Roman Space: 12 shown, 12 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; cs.CR, Agent security: 18 shown, 18 found; cs.CV, Action chunk: 15 shown, 15 found; hep-th, Oscillator: 16 shown, 16 found; cs.CR, forward pass: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -151,14 +162,20 @@
   {
    "agent": "Filings",
    "check": "Every filing was read",
-   "status": "waiting",
-   "detail": "No filing has been published yet."
+   "status": "pass",
+   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+  },
+  {
+   "agent": "Filings",
+   "check": "Highlights are in the filings",
+   "status": "pass",
+   "detail": "4 highlights opened again at SEC."
   },
   {
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "356 MB of 512 MB used (70%)."
+   "detail": "147 MB of 512 MB used (29%)."
   },
   {
    "agent": "Weekly report",
@@ -170,28 +187,42 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.91 recorded, $0.73 shown at the last run, cap $20."
+   "detail": "$1.03 recorded, $1.02 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.42 recorded, $0.42 shown at the last run, cap $20."
+   "detail": "$0.53 recorded, $0.51 shown at the last run, cap $20."
   },
   {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The Gaia reason says papers are up about 11% on last year, but the published count shows a rise of 110.6%, and the check 'Reasons fit the evidence' failed for it."
+   "detail": "The Gaia reason says papers are up about 11% on last year, but its own count shows 110.6%, and the check 'Reasons fit the evidence' fails for it."
   },
   {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times, and the check 'Reasons fit the evidence' failed for it."
+   "detail": "The Epoch astrometry reason says papers are about three times the expected count, but 43 against 10.8 is about four times, and the check 'Reasons fit the evidence' fails for it."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T16:06:31+00:00",
+   "pass": 23,
+   "fail": 3,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T15:53:18+00:00",
    "pass": 19,
@@ -385,20 +416,20 @@
  ],
  "audited": "2026-12-26T15:30:57+00:00",
  "space": {
-  "used_mb": 355.9,
+  "used_mb": 147.3,
   "limit_mb": 512,
-  "share": 0.695,
+  "share": 0.288,
   "parts_mb": {
-   "paper_field_weeks": 106.6,
+   "paper_field_weeks": 61.3,
    "papers": 55.9,
-   "paper_weeks": 41.8,
-   "paper_meta": 1.0,
-   "filings": 0.6,
+   "paper_weeks": 27.1,
+   "paper_meta": 0.9,
+   "filings": 0.8,
    "keyword_names": 0.6,
    "phrase_weeks": 0.3,
    "layer_runs": 0.1,
-   "verdicts": 0.1,
    "calls": 0.1,
+   "verdicts": 0.1,
    "filing_days": 0.0,
    "budget": 0.0,
    "checks": 0.0
