@@ -1,9 +1,9 @@
 {
- "run_at": "2026-12-26T16:56:08+00:00",
+ "run_at": "2026-12-26T19:01:36+00:00",
  "sources": {
   "filings": {
    "status": "ok",
-   "checked_at": "2026-12-26T16:56:08+00:00"
+   "checked_at": "2026-12-26T19:01:36+00:00"
   }
  },
  "collected": {
@@ -11,8 +11,8 @@
   "unread": 0
  },
  "judged": {
-  "read": 23,
-  "shown": 2,
+  "read": 0,
+  "shown": 0,
   "failed": 0,
   "left": 0
  },
@@ -157,6 +157,9 @@
    "url": "https://www.sec.gov/Archives/edgar/data/884650/000182912626013760/igi_8k.htm",
    "also": [
     "Data Storage Corp"
+   ],
+   "items": [
+    "Entry into a Material Definitive Agreement"
    ]
   },
   {
@@ -170,7 +173,11 @@
    "quote": "received its first purchase order from Medtechnica Ltd., its distribution partner in Israel, for multiple LIBERTY ® Endovascular Robotic Systems",
    "second": "Microbot Medical received its first purchase order from distribution partner Medtechnica for multiple LIBERTY Endovascular Robotic Systems, its first order outside the United States.",
    "url": "https://www.sec.gov/Archives/edgar/data/883975/000149315226058010/form8-k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001683168-26-009760",
@@ -183,7 +190,12 @@
    "quote": "The Company agreed to acquire rights and interests relating to seven U.S. government contracts",
    "second": "DarkPulse agreed to acquire rights to seven U.S. government contracts, related inventory, and certain warehouse equipment, subject to bankruptcy court approval.",
    "url": "https://www.sec.gov/Archives/edgar/data/866439/000168316826009760/darkpulse_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Unregistered Sales of Equity Securities"
+   ]
   },
   {
    "id": "0001437749-26-040679",
@@ -196,7 +208,11 @@
    "quote": "completed the initial closing (the “Initial Closing”) of the exchange of television stations between the Company and Sinclair",
    "second": "Gray Media completed the initial closing of a television station exchange transaction with Sinclair under asset purchase agreements dated December 15, 2026.",
    "url": "https://www.sec.gov/Archives/edgar/data/43196/000143774926040679/gtn20261222_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-508575",
@@ -209,7 +225,21 @@
    "quote": "consummated the previously announced business combination pursuant to the terms of the business combination agreement",
    "second": "Research Alliance Corporation III completed its business combination with OHB Pediatrics Ltd., and RACC was renamed Oak Hill Bio Inc.",
    "url": "https://www.sec.gov/Archives/edgar/data/2118032/000119312526508575/d25705d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Registrant's Certifying Accountant",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Amendments to the Registrant's Code of Ethics, or Waiver of a Provision of the Code of Ethics",
+    "Change in Shell Company Status",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001213900-26-132150",
@@ -222,7 +252,10 @@
    "quote": "announcing the execution of a Business Combination Agreement",
    "second": "Twelve Seas III announced execution of a Business Combination Agreement with Boleo, Pubco and others; no dollar amount given.",
    "url": "https://www.sec.gov/Archives/edgar/data/2052243/000121390026132150/ea0316383-8k425_twelveseas3.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001683168-26-009776",
@@ -235,7 +268,12 @@
    "quote": "Effective December 21, 2026, there occurred a change in control of the Company.",
    "second": "Astera Technologies acquired 5,000,000 shares, about 76.10% of Minerva Gold's common stock, from Zhang Chengcheng, changing control of the company.",
    "url": "https://www.sec.gov/Archives/edgar/data/1854816/000168316826009776/minerva_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Termination of a Material Definitive Agreement",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers"
+   ]
   },
   {
    "id": "0001193125-26-508832",
@@ -248,7 +286,12 @@
    "quote": "On December 23, 2026, Commerce.com, Inc., a Delaware corporation (the “Company”), entered into an Agreement and Plan of Merger (the “Merger Agreement”) with Apollo H Parent, Inc., a Delaware corporation (“Parent”), and Apollo H Merger Sub, Inc., a Delaware corporation and a whol",
    "second": "Commerce.com signed a merger agreement with Apollo H Parent, Inc. and its merger subsidiary, with a tender offer and merger planned.",
    "url": "https://www.sec.gov/Archives/edgar/data/1626450/000119312526508832/d213038d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Material Modifications to Rights of Security Holders",
+    "Other Events"
+   ]
   },
   {
    "id": "0001079973-26-001654",
@@ -261,7 +304,11 @@
    "quote": "Duos Technologies Closed $50 Million Non-Dilutive Bridge Financing to Accelerate 20 MW Data Center Campus",
    "second": "Duos closed a $50 million non-dilutive bridge financing to accelerate its 20 MW data center campus.",
    "url": "https://www.sec.gov/Archives/edgar/data/1396536/000107997326001654/ex99x1.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001171843-26-008231",
@@ -274,7 +321,10 @@
    "quote": "entered into an agreement and completed the acquisition of a 65% interest in Brookfield’s 714 MW portfolio",
    "second": "NCIA and ArcLight acquired a 65% interest in Brookfield's 714 MW Pennsylvania hydroelectric portfolio at an implied enterprise value of about $3.4 billion.",
    "url": "https://www.sec.gov/Archives/edgar/data/1937926/000117184326008231/exh_991.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Other Events"
+   ]
   },
   {
    "id": "0001104659-26-139912",
@@ -287,7 +337,14 @@
    "quote": "On the Closing Date, the Company completed the Acquisition pursuant to the Share Purchase Agreement. The aggregate consideration for the Purchased Interest consisted of (i) an estimated cash purchase price of $2,331.9 million",
    "second": "AAR completed its acquisition of a controlling interest in MRO Holdings, with an estimated cash purchase price of $2,331.9 million, subject to adjustment.",
    "url": "https://www.sec.gov/Archives/edgar/data/1750/000110465926139912/tm2632182d2_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-506169",
@@ -300,7 +357,12 @@
    "quote": "entered into a Share Purchase Agreement (the “Purchase Agreement”) with entities (the “Purchasers”) affiliated with global private equity firm AURELIUS",
    "second": "Hain Celestial signed a Share Purchase Agreement to sell its International business in the UK, Ireland and Europe to AURELIUS-affiliated purchasers.",
    "url": "https://www.sec.gov/Archives/edgar/data/910406/000119312526506169/hain-20261217.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Other Events"
+   ]
   },
   {
    "id": "0001628280-26-080771",
@@ -313,7 +375,11 @@
    "quote": "On December 21, 2026 (the “Agreement Date”), SIFCO Industries, Inc., an Ohio corporation (the “Company”), entered into an Agreement and Plan of Merger",
    "second": "SIFCO Industries entered into an Agreement and Plan of Merger with Ascent Merger Parent, Inc. and Ascent Merger Sub, Inc.",
    "url": "https://www.sec.gov/Archives/edgar/data/90168/000162828026080771/sif-20261221.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001437749-26-040535",
@@ -326,7 +392,13 @@
    "quote": "On December 22, 2026, the Company completed the acquisition (the “Acquisition”) of the entire issued and to be issued ordinary share capital of AMS",
    "second": "H.B. Fuller completed its acquisition of Advanced Medical Solutions Group plc at 285 pence per share, with $55 million in run-rate synergy opportunities.",
    "url": "https://www.sec.gov/Archives/edgar/data/39368/000143774926040535/ful20261221_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-506235",
@@ -339,7 +411,8 @@
    "quote": "On December 8, 2026, we consummated the transactions contemplated by the Business Combination Agreement and effected the Business Combination",
    "second": "Talawar consummated its Business Combination with JATT II Acquisition Corp., including a Stock Split, and listed on Nasdaq as TLWR.",
    "url": "https://www.sec.gov/Archives/edgar/data/2140859/000119312526506235/tlwr-20261222.htm",
-   "also": []
+   "also": [],
+   "items": []
   },
   {
    "id": "0001493152-26-057792",
@@ -352,7 +425,12 @@
    "quote": "entered into a Business Combination Agreement (the “Business Combination Agreement”) with Helio Genomics, Inc.",
    "second": "SPAC East West Ave signed a business combination agreement with Helio Genomics valuing Helio at $480 million pre-money, with $21 million committed at signing.",
    "url": "https://www.sec.gov/Archives/edgar/data/2100704/000149315226057792/form8-k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001493152-26-057781",
@@ -365,7 +443,12 @@
    "quote": "entered into an Agreement and Plan of Merger (the “Merger Agreement”)",
    "second": "Future Money Acquisition Corp entered into a merger agreement with Lumina AI Group and related parties, including Anima AI entities, to combine businesses.",
    "url": "https://www.sec.gov/Archives/edgar/data/2099232/000149315226057781/form8-k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001628280-26-080778",
@@ -378,7 +461,10 @@
    "quote": "announcing that it has entered into a definitive agreement to acquire Rydberg Technologies, Inc.",
    "second": "Infleqtion entered a definitive agreement to acquire Rydberg Technologies, a quantum RF sensing developer in Ann Arbor, Michigan, and its German affiliate.",
    "url": "https://www.sec.gov/Archives/edgar/data/2007825/000162828026080778/infq-20261222.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-507016",
@@ -391,7 +477,20 @@
    "quote": "consummated the previously announced acquisition (the “Closing”) of Serapha Bio, Inc., a Delaware corporation (“Pre-Merger Serapha”)",
    "second": "Boundless Bio completed its merger with Serapha Bio, Inc., which became the combined company renamed Serapha Bio; no amount given.",
    "url": "https://www.sec.gov/Archives/edgar/data/1782303/000119312526507016/d103009d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Termination of a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Results of Operations and Financial Condition",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Amendments to the Registrant's Code of Ethics, or Waiver of a Provision of the Code of Ethics",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001104659-26-140073",
@@ -404,7 +503,10 @@
    "quote": "On December 16, 2026, Datavault AI Inc., a Delaware corporation (the “Company”) terminated the Agreement and Plan of Merger dated August 19, 2026",
    "second": "Datavault terminated its August 19, 2026 Agreement and Plan of Merger with WDT, LLC after the outside date passed without extension.",
    "url": "https://www.sec.gov/Archives/edgar/data/1682149/000110465926140073/tm2632599d1_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Termination of a Material Definitive Agreement"
+   ]
   },
   {
    "id": "0001683168-26-009738",
@@ -417,7 +519,10 @@
    "quote": "On December 18, 2026, we entered into an Affiliate Agreement (the “Affiliate Agreement”) with JNTL Consumer Health I (Switzerland) GmbH pursuant to our Manufacturing and Supply Agreement",
    "second": "Entered Affiliate Agreement with JNTL Consumer Health I for sales of Microcyn products in many European and other countries.",
    "url": "https://www.sec.gov/Archives/edgar/data/1367083/000168316826009738/sonoma_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
   },
   {
    "id": "0001193125-26-503991",
@@ -430,7 +535,13 @@
    "quote": "On December 18, 2026, the transactions contemplated by the Contribution Agreement (collectively, the “Transactions”) were com",
    "second": "Company agreed to acquire a 75.1% controlling interest in a joint venture owning two data center campuses, with an aggregate gross value of $5.0 billion.",
    "url": "https://www.sec.gov/Archives/edgar/data/2100161/000119312526503991/d260172d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-504393",
@@ -445,6 +556,9 @@
    "url": "https://www.sec.gov/Archives/edgar/data/927628/000119312526504393/d193636d8k.htm",
    "also": [
     "Cars.com Inc."
+   ],
+   "items": [
+    "Other Events"
    ]
   },
   {
@@ -458,7 +572,10 @@
    "quote": "On December 17, 2026, Allient Inc. (the \"Company\") entered into an Agreement and Plan of Merger (the \"Merger Agreement\") with Micronix USA, LLC",
    "second": "Allient signed a merger agreement to acquire Micronix USA, LLC, expected to close January 1, 2027; no price is given.",
    "url": "https://www.sec.gov/Archives/edgar/data/46129/000110465926139646/alnt-20261217x8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Unregistered Sales of Equity Securities"
+   ]
   },
   {
    "id": "0001193125-26-505713",
@@ -471,7 +588,10 @@
    "quote": "entered into an Agreement and Plan of Merger",
    "second": "Definitive Healthcare entered into a merger agreement with Diamond Holdings Parent, LP and related merger subsidiaries; no deal value is given.",
    "url": "https://www.sec.gov/Archives/edgar/data/1861795/000119312526505713/d188090d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
   },
   {
    "id": "0001493152-26-057545",
@@ -484,7 +604,11 @@
    "quote": "On December 17, 2026, the Company entered into an Asset Purchase Agreement (the “Purchase Agreement”), with SNF Union Park Propco, LLC, SNF Winterset Propco, LLC, SNF Mediapolis Propco, LLC, SNF Clarinda Propco, LLC, Woodbine IA Property Holdings, LLC, Longview IA Property Holdings, LLC (collectively, the “Sellers”) with respect to the purchase of six",
    "second": "Strawberry Fields REIT entered an Asset Purchase Agreement to buy six properties from SNF-related sellers.",
    "url": "https://www.sec.gov/Archives/edgar/data/1782430/000149315226057545/form8-k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Other Events"
+   ]
   },
   {
    "id": "0001140361-26-048913",
@@ -497,7 +621,10 @@
    "quote": "Vistra, Amazon, and X-energy Partner to Advance Development of 1-Gigawatt Advanced Nuclear Project in PJM",
    "second": "Vistra, Amazon, and X-energy announced commercial agreements to begin feasibility work on a potential 1-gigawatt advanced nuclear project in PJM.",
    "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_ex99-1.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001628280-26-080698",
@@ -510,7 +637,16 @@
    "quote": "completion on December 21, 2026 (the “Closing Date”), of the transactions contemplated by that certain Agreement and Plan of Merger",
    "second": "TPG Mortgage Investment Trust completed its merger with Cherry Hill Mortgage Investment Corporation under the August 9, 2026 merger agreement.",
    "url": "https://www.sec.gov/Archives/edgar/data/1514281/000162828026080698/mitt-20261217.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Material Modifications to Rights of Security Holders",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Submission of Matters to a Vote of Security Holders",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001213900-26-131394",
@@ -523,7 +659,11 @@
    "quote": "effective December 23, 2026, its corporate name will be changed to Silo Innovations, Inc.",
    "second": "Silo Pharma announced its name will change to Silo Innovations, Inc., reflecting its expansion into agentic AI and enterprise software.",
    "url": "https://www.sec.gov/Archives/edgar/data/1514183/000121390026131394/ea031614801ex99-1.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Other Events"
+   ]
   },
   {
    "id": "0001104659-26-139429",
@@ -536,7 +676,14 @@
    "quote": "On December 18, 2026 (the “ Closing Date ”), the Company completed the Acquisition (the “ Closing ”). The consideration for the Acquisition consisted of (i) $105.0 mi",
    "second": "MaxCyte completed its acquisition of Akron BioProducts LLC from Arcline-affiliated sellers; the passage's stated consideration is cut off.",
    "url": "https://www.sec.gov/Archives/edgar/data/1287098/000110465926139429/tm2632423d1_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0000080661-26-000396",
@@ -549,7 +696,10 @@
    "quote": "entered into a definitive agreement to acquire Fetch Pet Insurance",
    "second": "Progressive agreed to acquire Fetch Pet Insurance from Warburg Pincus for approximately $1.2 billion in cash.",
    "url": "https://www.sec.gov/Archives/edgar/data/80661/000008066126000396/progressivedecember2026ann.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0000874238-26-000128",
@@ -562,7 +712,10 @@
    "quote": "signed a definitive agreement to acquire Mississippi-based Birdsong Construction Company, Inc.",
    "second": "Sterling signed a definitive agreement to acquire Birdsong Construction Company for $405 million, including $325 million in cash.",
    "url": "https://www.sec.gov/Archives/edgar/data/874238/000087423826000128/a20261218ex991pressrelease.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Other Events"
+   ]
   },
   {
    "id": "0001213900-26-130594",
@@ -575,7 +728,12 @@
    "quote": "entered into a Business Combination Agreement and Plan of Merger",
    "second": "D. Boral Acquisition I Corp. entered into a business combination agreement with 6K Inc., a metal powders maker.",
    "url": "https://www.sec.gov/Archives/edgar/data/2095161/000121390026130594/ea0315528-8k425_dboralacq1.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001628280-26-080461",
@@ -588,7 +746,12 @@
    "quote": "agreed to sell, and the Purchaser agreed to acquire, all of the issued shares of Birmingham Bank Limited",
    "second": "Better Home & Finance's sellers agreed to sell Birmingham Bank Limited to B Singh Capital Ltd for 0.95 times tangible net asset value.",
    "url": "https://www.sec.gov/Archives/edgar/data/1835856/000162828026080461/betr-20261216.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001193125-26-501706",
@@ -601,7 +764,8 @@
    "quote": "completed the mergers (the “Mergers”) pursuant to the Amended and Restated Agreement and Plan of Merger",
    "second": "Passage Bio and Legacy Remix Therapeutics completed their mergers, and Passage Bio was renamed Remix Therapeutics, Inc.",
    "url": "https://www.sec.gov/Archives/edgar/data/1787297/000119312526501706/rmtx-20261218.htm",
-   "also": []
+   "also": [],
+   "items": []
   },
   {
    "id": "0001692951-26-000246",
@@ -614,7 +778,11 @@
    "quote": "CCI has completed the acquisition of all 12 Properties contemplated by the Merger Agreements",
    "second": "Cottonwood completed the acquisition of all 12 multifamily properties contemplated by its merger agreements, mostly in greater Milwaukee.",
    "url": "https://www.sec.gov/Archives/edgar/data/1692951/000169295126000246/cci-20261214.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities"
+   ]
   },
   {
    "id": "0001193125-26-501998",
@@ -627,7 +795,10 @@
    "quote": "entered into an Agreement and Plan of Merger (the “Merger Agreement”) with Britoil Offshore Services Pte Ltd",
    "second": "SEACOR Marine entered into a merger agreement with Britoil Offshore Services Pte Ltd and Monumental Offshore Limited.",
    "url": "https://www.sec.gov/Archives/edgar/data/1690334/000119312526501998/d211895d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
   },
   {
    "id": "0001193125-26-503413",
@@ -640,7 +811,20 @@
    "quote": "consummated the previously announced business combination (the “Closing”) pursuant to that certain Agreement and Plan of Merger",
    "second": "Fulcrum consummated its business combination with Slate Medicines, Inc. under the August 16, 2026 merger agreement.",
    "url": "https://www.sec.gov/Archives/edgar/data/1680581/000119312526503413/d189469d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Results of Operations and Financial Condition",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Registrant's Certifying Accountant",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Amendments to the Registrant's Code of Ethics, or Waiver of a Provision of the Code of Ethics",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001628280-26-080373",
@@ -653,7 +837,8 @@
    "quote": "On November 30, 2026, the Company completed the acquisition of ARCO Holding Company, Inc. (\"ARCO\"), a U.S. manufacturer of high-quality alternators",
    "second": "Winnebago completed the acquisition of ARCO Holding Company, a U.S. maker of alternators and charging systems. The passage gives no purchase price.",
    "url": "https://www.sec.gov/Archives/edgar/data/107687/000162828026080373/wgo-20261128.htm",
-   "also": []
+   "also": [],
+   "items": []
   },
   {
    "id": "0001140361-26-048844",
@@ -666,7 +851,10 @@
    "quote": "approved the entry into the AGREEMENT AND PLAN OF MERGER with Sandlot Partners NS Parent LLC",
    "second": "Nu Skin entered a merger agreement with Sandlot Partners NS Parent LLC and its merger subsidiary, dated December 9, 2026.",
    "url": "https://www.sec.gov/Archives/edgar/data/1021561/000114036126048844/ef20088158_ex99-1.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Other Events"
+   ]
   },
   {
    "id": "0001493152-26-057225",
@@ -681,6 +869,12 @@
    "url": "https://www.sec.gov/Archives/edgar/data/1471727/000149315226057225/ex99-1.htm",
    "also": [
     "CERO THERAPEUTICS HOLDINGS, INC."
+   ],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year"
    ]
   },
   {
@@ -694,7 +888,8 @@
    "quote": "outfitting the Torrington facility for the installation of a high-volume tape caster which will bring capacity for that process to at or above 500 MW.",
    "second": "FuelCell is outfitting its Torrington facility for a high-volume tape caster, with expansion expected to require $200.0 to $275.0 million, completed by June 2028.",
    "url": "https://www.sec.gov/Archives/edgar/data/886128/000110465926138447/fcel-20261031x10k.htm",
-   "also": []
+   "also": [],
+   "items": []
   },
   {
    "id": "0000065270-26-000076",
@@ -707,7 +902,11 @@
    "quote": "entered into an Equity and Asset Purchase Agreement (the “Purchase Agreement”), pursuant to which the Company agreed to sell its industrial radio remote control solutions business",
    "second": "Methode agreed to sell its industrial radio remote control solutions business under an Equity and Asset Purchase Agreement.",
    "url": "https://www.sec.gov/Archives/edgar/data/65270/000006527026000076/mei-20261217.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-501547",
@@ -720,7 +919,11 @@
    "quote": "announced the execution of an Agreement and Plan of Merger in connection with its proposed acquisition of F.N.B.C. of La Grange, Inc.",
    "second": "Byline Bancorp announced execution of a merger agreement to acquire F.N.B.C. of La Grange, Inc.",
    "url": "https://www.sec.gov/Archives/edgar/data/1702750/000119312526501547/by-20261217.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001193125-26-501323",
@@ -733,7 +936,11 @@
    "quote": "Clinical Trial Collaboration and Supply Agreement with Lilly Now in Effect",
    "second": "Prelude signed a clinical trial collaboration and supply agreement with Lilly to evaluate its KAT6A degrader PRT13722.",
    "url": "https://www.sec.gov/Archives/edgar/data/1678660/000119312526501323/d209967dex992.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001193125-26-500385",
@@ -746,7 +953,18 @@
    "quote": "consummated the previously announced business combination (the “ Closing ”) pursuant to that certain Agreement and Plan of Merger and Reorganization",
    "second": "Avere completed a business combination with NextCure, a reverse merger in which NextCure became the surviving public company.",
    "url": "https://www.sec.gov/Archives/edgar/data/1661059/000119312526500385/d190678d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Results of Operations and Financial Condition",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Amendments to the Registrant's Code of Ethics, or Waiver of a Provision of the Code of Ethics"
+   ]
   },
   {
    "id": "0001612720-26-000066",
@@ -759,7 +977,13 @@
    "quote": "entered into a common stock purchase agreement (the “Stock Purchase Agreement”) for a private placement",
    "second": "NextDecade agreed to sell about 21.2 million shares at $5.70 per share in a private placement to a TotalEnergies affiliate.",
    "url": "https://www.sec.gov/Archives/edgar/data/1612720/000161272026000066/next-20261217.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001140361-26-048570",
@@ -772,7 +996,11 @@
    "quote": "On December 15, 2026, National Healthcare Properties, Inc. (the “Company”) completed the acquisition of a five-community senior housing portfolio with 419 units located in Massachusetts, Maryland and Texas from certain unaffiliated third parties (the “Sellers”) for an aggregate purchase price of approximately $147.2 million.",
    "second": "National Healthcare Properties completed acquisition of a five-community senior housing portfolio with 419 units for about $147.2 million.",
    "url": "https://www.sec.gov/Archives/edgar/data/1561032/000114036126048570/ef20087880_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Unregistered Sales of Equity Securities",
+    "Other Events"
+   ]
   },
   {
    "id": "0000950103-26-019386",
@@ -785,7 +1013,16 @@
    "quote": "completion on December 17, 2026 (the “ Closing Date ”), of the previously announced acquisition by Rocket Lab Corporation",
    "second": "Rocket Lab completed its previously announced acquisition of Iridium Communications on December 17, 2026.",
    "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/dp258758_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Other Events"
+   ]
   },
   {
    "id": "0001528396-26-000086",
@@ -798,7 +1035,13 @@
    "quote": "Guidewire completed the acquisition of hyperexponential for a base purchase price of $1.7 billion in cash",
    "second": "Guidewire completed its acquisition of hyperexponential for a $1.7 billion base cash price, plus up to $400 million contingent.",
    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000086/hxclosingannouncement-1226.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
   },
   {
    "id": "0001104659-26-137621",
@@ -811,7 +1054,15 @@
    "quote": "completed the previously announced transactions contemplated by the Agreement and Plan of Merger, dated as of March 30, 2026",
    "second": "Sysco completed the previously announced merger transactions under the Agreement and Plan of Merger dated March 30, 2026.",
    "url": "https://www.sec.gov/Archives/edgar/data/96021/000110465926137621/tm2631345d29_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing",
+    "Material Modifications to Rights of Security Holders",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0000821026-26-000163",
@@ -824,7 +1075,13 @@
    "quote": "announced that it has successfully completed its acquisition of Harvestone Low Carbon Partners (HLCP) from Energy Capital Partners (ECP).",
    "second": "The Andersons completed its acquisition of Harvestone Low Carbon Partners from Energy Capital Partners, adding three ethanol plants in North Dakota and Indiana.",
    "url": "https://www.sec.gov/Archives/edgar/data/821026/000082102626000163/ande_harvestoneclosingpres.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001437749-26-040058",
@@ -837,7 +1094,11 @@
    "quote": "On December 14, 2026, StoneBridge Acquisition II Corporation, a Cayman Islands exempted company (“StoneBridge”), entered into a Business Combination Agreement",
    "second": "StoneBridge Acquisition II signed a Business Combination Agreement with Moonshot Rodeo Holdings and related parties. No amount is stated.",
    "url": "https://www.sec.gov/Archives/edgar/data/2043630/000143774926040058/apac20261215_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001493152-26-057073",
@@ -850,7 +1111,21 @@
    "quote": "Merger Sub merged with and into Goodvision, with Goodvision surviving the merger as a direct, wholly owned subsidiary of the Company",
    "second": "Goodvision AI Inc. merged into a wholly owned subsidiary of Goodvision AI Holding after a business combination closed; no amount given.",
    "url": "https://www.sec.gov/Archives/edgar/data/2026767/000149315226057073/form8-k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Termination of a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Registrant's Certifying Accountant",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Change in Shell Company Status",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001898795-26-000148",
@@ -863,7 +1138,13 @@
    "quote": "the Bankruptcy Court entered an order [Docket No. 110] (the “Bidding Procedures Order”) approving bidding procedures for the sale of the Debtors’ assets and designating H-D as the stalking horse bidder",
    "second": "LiveWire's debtors signed an asset purchase agreement with H-D as stalking horse bidder for a sale of their assets; no amount given.",
    "url": "https://www.sec.gov/Archives/edgar/data/1898795/000189879526000148/lvwr-20261210.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing",
+    "Other Events"
+   ]
   },
   {
    "id": "0001104659-26-137629",
@@ -876,7 +1157,11 @@
    "quote": "On December 15, 2026, Reservoir Media, Inc., a Delaware corporation (the “Company”), entered into an Agreement and Plan of Merger (the “Merger Agreement”) with Soul Parent LLC",
    "second": "Reservoir Media entered into a merger agreement with Soul Parent LLC and Soul Merger Sub Corporation; no price is given in the passage.",
    "url": "https://www.sec.gov/Archives/edgar/data/1824403/000110465926137629/tm2631928d1_8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001104659-26-137591",
@@ -889,7 +1174,11 @@
    "quote": "On December 15, 2026, Harmony Biosciences Holdings, Inc., a Delaware corporation (the “Company”), and HBHI Merger Sub, Inc., a Delaware corporation and a wholly owned, direct subsidiary of the Company (“Merger Sub”), entered into an Agreement and Plan of Merger",
    "second": "Harmony Biosciences entered into a merger agreement with Neurelis, Inc.; no price is given in the passage.",
    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926137591/hrmy-20261215x8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   },
   {
    "id": "0001193125-26-498548",
@@ -902,7 +1191,11 @@
    "quote": "entered into a put option agreement (the “ Put Option Agreement ”) relating to AppLovin’s proposed acquisition of Criteo Holdings, Inc.",
    "second": "AppLovin entered into a put option agreement relating to its proposed acquisition of Criteo Holdings, Inc.; no price is given in the passage.",
    "url": "https://www.sec.gov/Archives/edgar/data/1751008/000119312526498548/d175026d8k.htm",
-   "also": []
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
   }
  ]
 }
