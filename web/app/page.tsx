@@ -5,7 +5,8 @@ import { day, layer3 } from "@/lib/layer3";
 import { LAYERS } from "@/lib/layers";
 
 const MODES: Record<string, string> = {
-  not_started: "Claude has not been used yet.",
+  not_started: "Not used yet.",
+  running: "Within budget.",
   full: "Haiku checks, Sonnet gives third opinions.",
   economy: "Saving: Haiku does both jobs.",
   gemini_only: "Budget reached: results are not cross-checked.",
@@ -32,11 +33,13 @@ export default function Home() {
             <li key={l.n}><span>{l.n}. {l.name}</span><span>{l.live ? day(layer3.sources.census?.checked_at ?? null) : "Not running yet"}</span></li>
           ))}</ul>
         </div>
-        <div><h2>Claude cost, {usage.month}</h2>
-          <b>${usage.spent.toFixed(2)}</b> of ${usage.cap}
-          <div className="bar"><i style={{ width: `${Math.min(100, (usage.spent / usage.cap) * 100)}%` }} /></div>
-          {MODES[usage.mode]}
-        </div>
+        {([["Claude", usage.claude], ["Gemini", usage.gemini]] as const).map(([name, u]) => (
+          <div key={name}><h2>{name} cost, {usage.month}</h2>
+            <b>${u.spent.toFixed(2)}</b> of ${u.cap}
+            <div className="bar"><i style={{ width: `${Math.min(100, (u.spent / u.cap) * 100)}%` }} /></div>
+            {MODES[u.mode]}
+          </div>
+        ))}
       </aside>
     </div>
   );

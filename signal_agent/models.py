@@ -7,7 +7,7 @@ import urllib.request
 from dataclasses import dataclass
 
 from .budget import Budget
-from .pricing import cost_usd, worst_case_usd
+from .pricing import GEMINI_LITE, cost_usd, worst_case_usd
 
 
 # Claude caches a prompt start of 512 tokens or more. Shorter text gains nothing.
@@ -47,31 +47,48 @@ def _post(url: str, headers: dict[str, str], body: dict, timeout: int = 120) -> 
 
 
 class Gemini:
-    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite", post=_post):
-        self.api_key, self.model, self.post = api_key, model, post
+    """Paid tier. Like Claude, it cannot be called without its own budget."""
+
+    def __init__(self, api_key: str, budget: Budget, model: str = GEMINI_LITE, post=_post):
+        if budget.provider != "gemini":
+            raise ValueError("Gemini needs its own budget")
+        self.api_key, self.budget, self.model, self.post = api_key, budget, model, post
 
     def ask(self, instructions: str, content: str, max_output_tokens: int = 4096) -> Reply:
-        data = self.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-            {"x-goog-api-key": self.api_key},
-            {"systemInstruction": {"parts": [{"text": instructions}]},
-             "contents": [{"parts": [{"text": content}]}],
-             "generationConfig": {"maxOutputTokens": max_output_tokens,
-                                  "responseMimeType": "application/json"}})
+        reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens))
+        try:
+            data = self.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
+                {"x-goog-api-key": self.api_key},
+                {"systemInstruction": {"parts": [{"text": instructions}]},
+                 "contents": [{"parts": [{"text": content}]}],
+                 "generationConfig": {"maxOutputTokens": max_output_tokens,
+                                      "responseMimeType": "application/json"}})
+        except Rejected:
+            self.budget.release(reservation)
+            raise
+        # A timeout, a 5xx or a reply without usage keeps its reservation.
+        usage = data.get("usageMetadata")
+        if not usage:
+            raise ModelError("Gemini reply had no usage data")
+        tokens_in = usage.get("promptTokenCount", 0)
+        tokens_out = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
+        cost = cost_usd(self.model, tokens_in, tokens_out)
+        self.budget.settle(reservation, cost)
         try:
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         except (KeyError, IndexError) as e:
             raise ModelError("Gemini returned no text") from e
-        usage = data.get("usageMetadata", {})
-        return Reply(text, self.model, usage.get("promptTokenCount", 0),
-                     usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0))
+        return Reply(text, self.model, tokens_in, tokens_out, cost)
 
 
 class Claude:
     """Every call goes through the budget. There is no way to call it without one."""
 
     def __init__(self, api_key: str, model: str, budget: Budget, post=_post):
+        if budget.provider != "claude":
+            raise ValueError("Claude needs its own budget")
         self.api_key, self.model, self.budget, self.post = api_key, model, budget, post
 
     def ask(self, instructions: str, content: str, max_output_tokens: int = 4096) -> Reply:

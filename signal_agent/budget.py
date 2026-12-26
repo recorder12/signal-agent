@@ -1,4 +1,4 @@
-"""Hard monthly cap on paid model calls.
+"""Hard monthly cap on paid model calls, one for Claude and one for Gemini.
 
 The worst-case price of a call is reserved *before* the call is made. If the
 reservation would pass the cap, the call never happens. After the call, the
@@ -87,8 +87,10 @@ class MongoLedger:
 
 class Budget:
     def __init__(self, ledger: Ledger, cap: float = MONTHLY_CAP_USD,
-                 clock: Callable[[], str] = month_key):
-        self.ledger, self.cap, self.clock = ledger, cap, clock
+                 clock: Callable[[], str] = month_key, provider: str = "claude"):
+        self.ledger, self.cap, self.provider = ledger, cap, provider
+        # Each provider has its own line in the ledger, so the caps never mix.
+        self.clock = lambda: f"{provider}:{clock()}"
 
     def reserve(self, amount: float) -> tuple[str, float]:
         month = self.clock()

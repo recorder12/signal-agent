@@ -1,6 +1,8 @@
-"""Claude API prices, USD per million tokens.
+"""Claude and Gemini API prices, USD per million tokens.
 
-Source: https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-25).
+Sources: https://platform.claude.com/docs/en/about-claude/pricing and
+https://aistudio.google.com/docs/pricing (checked 2026-12-25).
+Gemini 3.8 Flash uses the higher price that starts on 2027-01-01.
 Update this table when prices change: the budget guard depends on it.
 """
 from __future__ import annotations
@@ -8,12 +10,16 @@ from __future__ import annotations
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-6"
 OPUS = "claude-opus-5-6"
+GEMINI_LITE = "gemini-3.5-flash-lite"
+GEMINI_FLASH = "gemini-3.8-flash"
 
 # model -> [(max prompt tokens for this tier, input price, output price)]
 PRICES: dict[str, list[tuple[float, float, float]]] = {
     HAIKU: [(100_000, 0.10, 0.50), (float("inf"), 0.50, 2.50)],
     SONNET: [(float("inf"), 2.0, 10.0)],
     OPUS: [(float("inf"), 4.0, 20.0)],
+    GEMINI_LITE: [(float("inf"), 0.30, 2.50)],
+    GEMINI_FLASH: [(float("inf"), 1.50, 7.50)],
 }
 
 
@@ -26,7 +32,7 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int,
     if model not in PRICES:
         # An unknown price must never be treated as free.
         raise ValueError(f"No price listed for {model}; add it to pricing.py first")
-    billed_in = input_tokens + cache_write * CACHE_WRITE + cache_read * CACHE_READ[model]
+    billed_in = input_tokens + cache_write * CACHE_WRITE + cache_read * CACHE_READ.get(model, 1.0)
     for limit, price_in, price_out in PRICES[model]:
         if input_tokens + cache_write + cache_read <= limit:
             return (billed_in * price_in + output_tokens * price_out) / 1_000_000

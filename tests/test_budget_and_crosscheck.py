@@ -4,8 +4,8 @@ from pathlib import Path
 
 from signal_agent import crosscheck as cc
 from signal_agent.budget import Budget, BudgetExceeded, FileLedger, choose_mode
-from signal_agent.models import Claude, ModelError, Rejected, Reply
-from signal_agent.pricing import HAIKU, SONNET, cost_usd, worst_case_usd
+from signal_agent.models import Claude, Gemini, ModelError, Rejected, Reply
+from signal_agent.pricing import GEMINI_LITE, HAIKU, SONNET, cost_usd, worst_case_usd
 
 
 def budget(cap=20.0, month="2026-12"):
@@ -99,6 +99,65 @@ class BudgetTests(unittest.TestCase):
         month[0] = "2027-01"
         b.reserve(0.5)
         self.assertAlmostEqual(b.spent(), 0.5)
+
+
+class GeminiBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.ledger = FileLedger(Path(tempfile.mkdtemp()) / "b.json")
+
+    def make(self, cap=20.0, provider="gemini"):
+        return Budget(self.ledger, cap, lambda: "2027-01", provider)
+
+    @staticmethod
+    def post(usage, calls=None, text='{"ok": true}'):
+        def post(url, headers, body, timeout=0):
+            if calls is not None:
+                calls.append(url)
+            return {"candidates": [{"content": {"parts": [{"text": text}]}}] if text else [], "usageMetadata": usage}
+        return post
+
+    def test_cost_includes_thinking_and_is_separate_from_claude(self):
+        b = self.make()
+        use = {"promptTokenCount": 1_000_000, "candidatesTokenCount": 60_000, "thoughtsTokenCount": 40_000}
+        self.assertAlmostEqual(Gemini("k", b, post=self.post(use)).ask("", "hi").cost_usd, 0.55)
+        self.assertAlmostEqual(b.spent(), 0.55)
+        self.assertEqual(self.make(provider="claude").spent(), 0)
+
+    def test_no_call_past_the_cap(self):
+        calls = []
+        with self.assertRaises(BudgetExceeded):
+            Gemini("k", self.make(cap=0.001), post=self.post({}, calls)).ask("", "hi")
+        self.assertEqual(calls, [])
+
+    def test_blocked_reply_is_still_charged(self):
+        b = self.make()
+        with self.assertRaises(ModelError):
+            Gemini("k", b, post=self.post({"promptTokenCount": 100_000}, text="")).ask("", "hi")
+        self.assertAlmostEqual(b.spent(), 0.03)
+
+    def test_rejected_is_free_and_timeout_keeps_reservation(self):
+        def fail(e):
+            def post(*a, **k):
+                raise e
+            return post
+        b = self.make()
+        with self.assertRaises(Rejected):
+            Gemini("k", b, post=fail(Rejected("HTTP 429"))).ask("", "hi")
+        self.assertAlmostEqual(b.spent(), 0)
+        with self.assertRaises(ModelError):
+            Gemini("k", b, post=fail(ModelError("timeout"))).ask("", "hi")
+        self.assertAlmostEqual(b.spent(), worst_case_usd(GEMINI_LITE, "hi", 4096))
+
+    def test_budgets_cannot_be_swapped(self):
+        with self.assertRaises(ValueError):
+            Gemini("k", self.make(provider="claude"))
+        with self.assertRaises(ValueError):
+            Claude("k", HAIKU, self.make())
+
+    def test_gemini_cap_leaves_claude_alone_and_untrusted(self):
+        r = cc.CrossChecker(Gemini("k", self.make(cap=0)), Fake(v())).run([CAND])[0]
+        self.assertEqual((r.tag, set(r.opinions)), (cc.NOT_CROSS_CHECKED, {"second"}))
+        self.assertNotEqual(cc.signal_level(r, CAND), "Confirmed")
 
 
 class SavingTests(unittest.TestCase):

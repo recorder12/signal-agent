@@ -6,7 +6,7 @@ const TAGS = [
   ["Agreed", "Gemini and Claude reached the same answer without seeing each other's."],
   ["Agreed after debate", "They disagreed, read each other's reasons once, then reached the same answer."],
   ["Disputed", "They still disagree. Both answers are shown, with a third opinion from a stronger Claude model."],
-  ["Not cross-checked", "Only Gemini answered, because the monthly budget was used up or Claude was unavailable."],
+  ["Not cross-checked", "Only one model answered, because the other had used up its monthly budget or was unavailable."],
 ];
 
 export default function Trust() {
@@ -24,7 +24,7 @@ export default function Trust() {
           <li><b>Quotes.</b> A quote must appear in the source text. If it does not, the claim loses its support.</li>
           <li><b>Confirmation.</b> A signal is Confirmed only when both models agree and at least three different kinds of source show it.</li>
           <li><b>Failures.</b> A source that cannot be reached is reported as an error. It is never read as a rise or a fall.</li>
-          <li><b>Spending.</b> The highest possible price of each Claude call is reserved before the call. Above $20 in a month, Claude is not called and results are tagged Not cross-checked.</li>
+          <li><b>Spending.</b> The highest possible price of each call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged Not cross-checked.</li>
         </ul>
       </section>
       <section><h2>What this cannot do</h2>

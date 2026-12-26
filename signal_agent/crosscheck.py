@@ -138,30 +138,37 @@ class CrossChecker:
         return parse(reply.text, open_items)
 
     @staticmethod
-    def _gemini_only(c: Candidate, verdict: Verdict | None, note: str) -> Result:
+    def _single(c: Candidate, verdict: Verdict | None, note: str, who: str = "primary") -> Result:
         if verdict is None:
-            return Result(c.id, c.theme, NO_RESULT, None, note="Primary model gave no usable answer")
-        return Result(c.id, c.theme, NOT_CROSS_CHECKED, verdict, {"primary": verdict}, note)
+            return Result(c.id, c.theme, NO_RESULT, None, note=f"The {who} model gave no usable answer")
+        return Result(c.id, c.theme, NOT_CROSS_CHECKED, verdict, {who: verdict}, note)
 
     def run(self, candidates: list[Candidate]) -> list[Result]:
         if not candidates:
             return []
-        first = self._judge_all(self.primary, candidates)
+        try:
+            first = self._judge_all(self.primary, candidates)
+        except BudgetExceeded:
+            if self.second is None:
+                raise
+            # Gemini's budget is used up, so Claude answers alone, inside its own cap.
+            alone = self._judge_all(self.second, candidates)
+            return [self._single(c, alone.get(c.id), "Gemini monthly budget reached", "second") for c in candidates]
         if self.second is None:
-            return [self._gemini_only(c, first.get(c.id), "Second model not configured") for c in candidates]
+            return [self._single(c, first.get(c.id), "Second model not configured") for c in candidates]
         try:
             second = self._judge_all(self.second, candidates)
         except BudgetExceeded:
-            return [self._gemini_only(c, first.get(c.id), "Monthly budget reached") for c in candidates]
+            return [self._single(c, first.get(c.id), "Monthly budget reached") for c in candidates]
         except ModelError as e:
-            return [self._gemini_only(c, first.get(c.id), f"Second model failed: {e}") for c in candidates]
+            return [self._single(c, first.get(c.id), f"Second model failed: {e}") for c in candidates]
 
         results: dict[str, Result] = {}
         open_items: list[Candidate] = []
         for c in candidates:
             a, b = first.get(c.id), second.get(c.id)
             if a is None or b is None:
-                results[c.id] = self._gemini_only(c, a, "Second model gave no usable answer")
+                results[c.id] = self._single(c, a, "Second model gave no usable answer")
             elif agree(a, b):
                 results[c.id] = Result(c.id, c.theme, AGREED, a, {"primary": a, "second": b})
             else:

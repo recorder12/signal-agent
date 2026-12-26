@@ -8,7 +8,7 @@ import os
 import sys
 
 from .budget import Budget, MongoLedger
-from .models import Claude, Gemini, ModelError
+from .models import Claude, Gemini
 from .pricing import HAIKU
 
 ASK = ("Reply with JSON only.", 'Return {"ok": true}')
@@ -36,6 +36,8 @@ def mongo_hint(error: Exception) -> str:
 
 def model_hint(error: Exception, name: str) -> str:
     text = str(error)
+    if "HTTP 402" in text or "prepay" in text.lower():
+        return "the key works, but the prepaid balance is $0: buy credits in AI Studio"
     for code, hint in (("HTTP 401", f"{name} was not accepted: copy the key again"),
                        ("HTTP 403", f"{name} has no permission for this API"),
                        ("HTTP 404", "the model name was not found"),
@@ -70,10 +72,14 @@ def main() -> int:
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         report("Gemini", False, "secret GEMINI_API_KEY is missing")
+    elif db is None:
+        report("Gemini", False, "not tried: the spending record needs MongoDB first")
     else:
+        budget = Budget(MongoLedger(db.budget), provider="gemini")
         try:
-            report("Gemini", True, f"{Gemini(key).ask(*ASK, 512).model} answered")
-        except ModelError as e:
+            reply = Gemini(key, budget).ask(*ASK, 1024)
+            report("Gemini", True, f"{reply.model} answered, ${reply.cost_usd:.6f}. This month: ${budget.spent():.4f}")
+        except Exception as e:
             report("Gemini", False, model_hint(e, "GEMINI_API_KEY"))
 
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()

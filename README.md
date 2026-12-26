@@ -18,7 +18,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 ## Rules enforced by code
 
 - **Cross-check.** Gemini and Claude judge the same evidence separately. Code compares the answers and checks that each quote exists in the source.
-- **Budget.** The highest possible price of a Claude call is reserved before the call. At $20 in a month, Claude is no longer called and results are tagged `Not cross-checked`.
+- **Budget.** The highest possible price of a call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged `Not cross-checked`.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, a cheaper Claude model takes over. Evidence already judged with the same prompt and model is not sent again.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
