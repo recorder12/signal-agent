@@ -2,41 +2,57 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
+import urllib.error
 import urllib.request
 
-from .web import agent, fetch
+from .web import agent
 
-CODES = "000000 100000 110099 230000 300000 400000 420000 440000 480099 510000 510099 520000 530000 540099 600000 610000 620000 700000 710000 720000 810000 900000".split()
-
-
-def names() -> str:
-    return fetch("https://download.bls.gov/pub/time.series/jt/jt.industry").decode()
+API = "https://api.uspto.gov/api/v1/"
 
 
-def openings() -> str:
-    body = {"seriesid": [f"JTS{c}000000000JOL" for c in CODES], "startyear": "2024", "endyear": "2026"}
-    request = urllib.request.Request("https://api.bls.gov/publicAPI/v1/timeseries/data/", data=json.dumps(body).encode(),
-                                     headers={"User-Agent": agent(), "Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=60) as r:
-        d = json.loads(r.read())
-    return f"{d['status']} {d['message']} " + " ; ".join(f"{s['seriesID']} {len(s['data'])} {[(x['year'], x['period'], x['value'], x['footnotes']) for x in s['data'][:2]]}" for s in d["Results"]["series"])
+def call(path: str, body: dict | None = None) -> dict:
+    request = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None,
+                                     headers={"X-API-KEY": os.environ.get("USPTO_API_KEY", "").strip(), "User-Agent": agent(), "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=90) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code} {e.read(400).decode('utf-8', 'replace')}") from e
 
 
-def fred() -> str:
-    return " | ".join(fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={i}&cosd=2026-09-01").decode()[-160:] for i in ("IHLIDXUS", "IHLIDXUSTPSOFTDEVE", "JTSJOL", "JTS510000000000000JOL"))
+def key() -> str:
+    n = len(os.environ.get("USPTO_API_KEY", "").strip())
+    return f"The key is {'set' if n else 'MISSING'}."
+
+
+def products() -> str:
+    d = call("datasets/products/search?q=patent&limit=100")
+    return f"{d.get('count')} " + " | ".join(f"{p.get('productIdentifier')}: {p.get('productTitleText')} [{p.get('productFrequencyText')}, {p.get('productFromDate')} to {p.get('productToDate')}, {p.get('productFileTotalQuantity')} files]"
+                                              for p in d.get("bulkDataProductBag", []))
+
+
+def files(product: str) -> str:
+    d = call(f"datasets/products/{product}?fileDataFromDate=2026-11-01&fileDataToDate=2026-12-26&includeFiles=true")
+    return json.dumps(d)[:2800]
+
+
+def search() -> str:
+    d = call("patent/applications/search", {"q": "applicationMetaData.earliestPublicationDate:2026-12-17", "pagination": {"offset": 0, "limit": 1}})
+    return f"{d.get('count')} found. {json.dumps(d)[:2600]}"
 
 
 def main() -> int:
     failed = 0
-    for name, job in (("BLS industries", names), ("BLS openings", openings), ("FRED", fred)):
+    for name, job in (("Key", key), ("Products", products), ("APPBLXML", lambda: files("APPBLXML")), ("PTBLXML", lambda: files("PTBLXML")), ("Search", search)):
         try:
             text = " ".join(job().split())
             for i in range(0, min(len(text), 9000), 3000):
                 print(f"::notice title={name}::{text[i:i + 3000]}")
         except Exception as e:
             failed = 1
-            print(f"::error title={name}::{type(e).__name__}: {e}")
+            print(f"::error title={name}::{type(e).__name__}: {str(e)[:500]}")
     return failed
 
 
