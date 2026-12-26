@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-26T16:06:27+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 0 new company filings",
+  "detail": "258 had a keyword and were judged. 4 new highlights."
+ },
+ {
+  "at": "2026-12-26T16:06:27+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "error",
+  "title": "8 filings are still waiting to be judged",
+  "detail": "They are next in line."
+ },
+ {
   "at": "2026-12-26T15:44:04+00:00",
   "layer": 1,
   "agent": "Filings",
