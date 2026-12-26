@@ -23,7 +23,11 @@ FORM = """Form Type   Company Name   CIK   Date Filed  File Name
 10-Q        BETA INC       3     20261224    edgar/data/3/0001-26-000002.txt
 4           FUND           4     20261224    edgar/data/4/0001-26-000003.txt
 """
-ACME = """<DOCUMENT>
+ACME = """<SEC-HEADER>
+ITEM INFORMATION:		Entry into a Material Definitive Agreement
+ITEM INFORMATION:		Financial Statements and Exhibits
+</SEC-HEADER>
+<DOCUMENT>
 <TYPE>8-K
 <FILENAME>a.htm
 <TEXT><p>See the press release.</p></TEXT>
@@ -177,6 +181,19 @@ class FilingTests(unittest.TestCase):
                     f.change_topic(*bad)
         finally:
             f.TOPICS = original
+
+    def test_official_items_are_read_once_and_again_after_a_failure(self):
+        def down(u, l): raise SourceError("503")
+        rows = lambda: [{"id": "1", "form": "8-K", "url": "https://x/000001/a.htm"}, {"id": "2", "form": "10-Q", "url": "https://x/2/b.htm"}]
+        first = rows()
+        f.add_items(first, None, down, quiet)
+        self.assertEqual([r["items"] for r in first], [None, []])
+        second = rows()
+        f.add_items(second, {"highlights": first}, read, quiet)
+        self.assertEqual(second[0]["items"], ["Entry into a Material Definitive Agreement"])
+        third = rows()
+        f.add_items(third, {"highlights": second}, down, quiet)
+        self.assertEqual(third[0]["items"], second[0]["items"])
 
     def test_supervisor(self):
         data = go()[0]

@@ -247,6 +247,27 @@ def publish(store, today: date) -> dict:
     return {"topics": [{k: t[k] for k in ("id", "name", "phrases")} for t in current.values()], "days": store.days(since), "highlights": rows}
 
 
+def official_items(raw: str) -> list[str]:
+    """The names SEC gives to what an 8-K reports, from the header of the filing. The one about attachments says nothing."""
+    head = raw.partition("<DOCUMENT>")[0]
+    names = [html.unescape(n).strip() for n in re.findall(r"(?m)^ITEM INFORMATION:[ \t]*(.+)$", head)]
+    return [n for n in dict.fromkeys(names) if n and n.lower() != "financial statements and exhibits"]
+
+
+def add_items(rows: list[dict], previous: dict | None, read=fetch_start, sleep=time.sleep) -> None:
+    """Only listed 8-Ks are opened, and each only once. `items` is None if SEC could not be read, and the next run tries again."""
+    known = {h["id"]: h["items"] for h in (previous or {}).get("highlights", []) if h.get("items") is not None}
+    for r in rows:
+        if r["form"] != "8-K" or r["id"] in known:
+            r["items"] = known.get(r["id"], [])
+            continue
+        sleep(PAUSE)
+        try:
+            r["items"] = official_items(read(f"{r['url'].rsplit('/', 1)[0]}/{r['id']}.txt", 60_000).decode("utf-8", "replace"))
+        except SourceError:
+            r["items"] = None
+
+
 def run(previous: dict | None, store, first=None, second=None, now: datetime | None = None, get=fetch, read=fetch_start, sleep=time.sleep) -> dict:
     now = now or datetime.now(timezone.utc)
     today, at = now.date(), now.isoformat(timespec="seconds")
@@ -261,7 +282,9 @@ def run(previous: dict | None, store, first=None, second=None, now: datetime | N
     since = (today - timedelta(days=DAYS_BACK + 5)).isoformat()
     names = {t["id"]: t["name"] for t in topics()}
     out["judged"] = judge(store, first, second, since, names) if first and second else {"read": 0, "shown": 0, "failed": store.count_waiting(since), "left": 0}
-    return out | publish(store, today)
+    out |= publish(store, today)
+    add_items(out["highlights"], previous, read, sleep)
+    return out
 
 
 class MongoFilings:
