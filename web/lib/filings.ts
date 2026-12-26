@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Source } from "./layer3";
 
-export type Highlight = { id: string; company: string; form: string; date: string; topic: string; what: string; importance: "high" | "medium"; quote: string; url: string };
+export type Highlight = { id: string; company: string; form: string; date: string; topic: string; what: string; importance: "high" | "medium"; quote: string; url: string; also?: string[] };
 export type Topic = { id: string; name: string; phrases: string[] };
 export type Filings = {
   run_at: string; sources: { filings: Source }; topics: Topic[]; highlights: Highlight[];

@@ -24,7 +24,7 @@ export function FilingList({ highlights, topics }: { highlights: Highlight[]; to
               <h3>{r.company} {r.importance === "high" && <em>High importance</em>}</h3>
               <p>{r.what}</p>
               <blockquote>{r.quote}</blockquote>
-              <p className="meta">{name[r.topic]} · {r.form} · <a href={r.url}>Open the filing</a></p>
+              <p className="meta">{name[r.topic]} · {r.form} · <a href={r.url}>Open the filing</a>{r.also?.length ? ` · Also filed by ${r.also.join(", ")}` : ""}</p>
             </article>
           ))}
         </div>

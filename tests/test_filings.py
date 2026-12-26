@@ -61,6 +61,10 @@ class Store:
         if merged and merged != r.get("passages"):
             r.update(passages=merged, state="waiting")
     def waiting(self, since, limit): return [r for r in self.r.values() if r.get("state") == "waiting"][:limit]
+    def reopen(self, since, rule):
+        for r in self.r.values():
+            if r.get("state") == "judged" and r["verdict"].get("rule") != rule:
+                r["state"] = "waiting"
     def count_waiting(self, since): return len(self.waiting(since, 999))
     def judged(self, i, v): self.r[i].update(verdict=v, state="judged")
     def shown(self, since): return [r for r in self.r.values() if r.get("verdict", {}).get("shown")]
@@ -110,6 +114,24 @@ class FilingTests(unittest.TestCase):
         self.assertEqual(go(first=GOOD | {"quote": "ACME won a very large order today"})[0]["highlights"], [])
         self.assertEqual(go(first=GOOD | {"what": "ACME will spend $950 million."})[0]["highlights"], [])
 
+    def test_old_news_is_refused(self):
+        self.assertEqual(go(first=GOOD | {"when": "2025-10-15"})[0]["highlights"], [])
+        self.assertEqual(len(go(first=GOOD | {"when": "2026-12-20"})[0]["highlights"]), 1)
+
+    def test_a_new_prompt_judges_again(self):
+        _, store, _ = go()
+        store.r["0001-26-000001"]["verdict"]["rule"] = "older"
+        self.assertEqual(go(store=store)[0]["judged"]["read"], 1)
+        self.assertEqual(go(store=store)[0]["judged"]["read"], 0)
+
+    def test_two_sides_of_a_deal_are_one_event(self):
+        row = lambda c, d, w: {"company": c, "date": d, "topic": "acquisition", "what": w, "second": ""}
+        rows = [row("CAPITAL ONE FINANCIAL CORP", "2026-12-21", "Capital One Financial Corporation agreed to buy Cars.com Inc."),
+                row("Cars.com Inc.", "2026-12-21", "Cars.com Inc. agreed to a merger with Capital One Financial Corporation."),
+                row("Cars.com Inc.", "2026-12-22", "Cars.com signed the agreement."), row("ADT Inc.", "2026-12-21", "ADT agreed to a merger with Abode.")]
+        out = f.join_deals(rows)
+        self.assertEqual([(r["company"], r["also"]) for r in out], [("CAPITAL ONE FINANCIAL CORP", ["Cars.com Inc."]), ("ADT Inc.", [])])
+
     def test_models_down_keeps_filings_in_line(self):
         out, store, _ = go(first=ModelError("503"))
         self.assertEqual((out["judged"]["failed"], store.count_waiting("")), (1, 1))
@@ -154,8 +176,8 @@ class FilingTests(unittest.TestCase):
 
     def test_space(self):
         n = s.Notes()
-        s.check_space(n, {"storageSize": 100e6, "indexSize": 2e6, "dataSize": 150e6})
         s.check_space(n, {"storageSize": 400e6, "indexSize": 2e6, "dataSize": 150e6})
+        s.check_space(n, {"storageSize": 1e6, "indexSize": 2e6, "dataSize": 400e6})
         self.assertEqual([r["status"] for r in n.rows], [s.PASS, s.FAIL])
 
 

@@ -23,6 +23,7 @@ TOPICS = Path(__file__).parent / "filing_topics.json"
 BASE = "https://www.sec.gov/Archives"
 FORMS = ("8-K", "10-Q", "10-K", "S-1")
 DAYS_BACK, SHOWN_DAYS = 10, 45
+OLD_DAYS = 45         # an older event is background, not news
 PAUSE = 0.15          # SEC allows ten requests a second
 READ_LIMIT = 12_000_000  # bytes. The main document and press releases come first.
 JUDGED_A_RUN, BATCH = 400, 8
@@ -140,7 +141,7 @@ def collect(today: date, store, get=fetch, read=fetch_start, sleep=time.sleep) -
 
 def ask(model, rows: list[dict], names: dict[str, str]) -> dict[str, dict]:
     """{filing id: answer}. Answers with a wrong topic, a quote that is not there or an unknown number are refused."""
-    content = json.dumps([{"id": r["id"], "company": r["company"], "form": r["form"],
+    content = json.dumps([{"id": r["id"], "company": r["company"], "form": r["form"], "filed": r["date"],
                            "topics": {p["topic"]: names[p["topic"]] for p in r["passages"] if p["topic"] in names},
                            "passages": [p["text"] for p in r["passages"] if p["topic"] in names]} for r in rows], ensure_ascii=False)
     text = model.ask(load_prompt("filings"), f"<filings>\n{content}\n</filings>", 4096).text
@@ -160,7 +161,10 @@ def ask(model, rows: list[dict], names: dict[str, str]) -> dict[str, dict]:
         evidence = [{"kind": "filing", "text": p["text"]} for p in r["passages"]]
         quote, what = str(a.get("quote", "")), str(a.get("what", "")).strip()
         numbers = _numbers(" ".join(p["text"] for p in r["passages"]))
-        good = (a.get("topic") in {p["topic"] for p in r["passages"]} and a.get("importance") in LEVELS and what
+        # Companies repeat old deals in new filings. The date says so even when the model does not.
+        dated = re.fullmatch(r"\d{4}-\d\d-\d\d", str(a.get("when", "")))
+        old = bool(dated) and dated[0] < (date.fromisoformat(r["date"]) - timedelta(days=OLD_DAYS)).isoformat()
+        good = (not old and a.get("topic") in {p["topic"] for p in r["passages"]} and a.get("importance") in LEVELS and what
                 and quote_exists(quote, Candidate("", "", evidence)) and _numbers(what) <= numbers)
         out[r["id"]] = {"event": True, "topic": a["topic"], "what": what[:300], "importance": a["importance"], "quote": quote} if good \
             else {"event": False, "refused": True}
@@ -169,6 +173,8 @@ def ask(model, rows: list[dict], names: dict[str, str]) -> dict[str, dict]:
 
 def judge(store, first, second, since: str, names: dict[str, str]) -> dict:
     """Gemini reads all. Claude reads only what Gemini would show, and does not see its answer."""
+    rule = hashlib.sha256(load_prompt("filings").encode()).hexdigest()[:8]
+    store.reopen(since, rule)  # what was judged under an older prompt is judged again
     waiting = store.waiting(since, JUDGED_A_RUN)
     count = {"read": 0, "shown": 0, "failed": 0, "left": max(0, store.count_waiting(since) - len(waiting))}
     for i in range(0, len(waiting), BATCH):
@@ -191,10 +197,36 @@ def judge(store, first, second, since: str, names: dict[str, str]) -> dict:
                 continue
             shown = bool(y and y["event"] and y["importance"] != "low" and x["topic"] == y["topic"])
             level = min(x["importance"], y["importance"], key=LEVELS.get) if shown else None
-            store.judged(r["id"], {"shown": shown, "importance": level, "gemini": x, "claude": y})
+            store.judged(r["id"], {"rule": rule, "shown": shown, "importance": level, "gemini": x, "claude": y})
             count["read"] += 1
             count["shown"] += shown
     return count
+
+
+def short_name(company: str) -> str:
+    """"CAPITAL ONE FINANCIAL CORP" is "capital one", which is how the other side writes it."""
+    words = [w for w in re.findall(r"[a-z0-9.&]+", company.lower().split("/")[0])
+             if w.strip(".") not in {"inc", "corp", "co", "ltd", "llc", "plc", "lp", "the", "group", "holdings", "holding", "company", "corporation",
+                                     "trust", "international", "technologies", "financial", "enterprises", "communications", "sa", "nv", "class", "and"}]
+    return " ".join(words[:2]).strip(".")
+
+
+def join_deals(rows: list[dict], days: int = 7) -> list[dict]:
+    """Both sides of a deal file it, and one company may file it twice. That is one event."""
+    out: list[dict] = []
+    for r in rows:
+        name = short_name(r["company"])
+        for k in out:
+            near = abs((date.fromisoformat(k["date"]) - date.fromisoformat(r["date"])).days) <= days
+            other = short_name(k["company"])
+            both = len(name) > 3 and len(other) > 3 and (name in k["what"].lower() + k["second"].lower() and other in r["what"].lower() + r["second"].lower())
+            if near and k["topic"] == r["topic"] and (r["company"] in (k["company"], *k["also"]) or both):
+                if r["company"] != k["company"] and r["company"] not in k["also"]:
+                    k["also"].append(r["company"])
+                break
+        else:
+            out.append(r | {"also": []})
+    return out
 
 
 def publish(store, today: date) -> dict:
@@ -210,6 +242,7 @@ def publish(store, today: date) -> dict:
         rows.append({"id": r["id"], "company": r["company"], "form": r["form"], "date": r["date"], "topic": a["topic"], "what": a["what"],
                      "importance": r["verdict"]["importance"], "quote": a["quote"], "second": r["verdict"]["claude"]["what"],
                      "url": f"{folder}/{doc}" if doc else f"{folder}/{r['id']}-index.htm"})
+    rows = join_deals(sorted(rows, key=lambda r: (LEVELS[r["importance"]], r["date"]), reverse=True))
     rows.sort(key=lambda r: (r["date"], LEVELS[r["importance"]]), reverse=True)
     return {"topics": [{k: t[k] for k in ("id", "name", "phrases")} for t in current.values()], "days": store.days(since), "highlights": rows}
 
@@ -270,6 +303,9 @@ class MongoFilings:
 
     def count_waiting(self, since: str) -> int:
         return self.c.count_documents({"date": {"$gte": since}, "state": "waiting"})
+
+    def reopen(self, since: str, rule: str) -> None:
+        self.c.update_many({"date": {"$gte": since}, "state": "judged", "verdict.rule": {"$ne": rule}}, {"$set": {"state": "waiting"}, "$unset": {"verdict": ""}})
 
     def judged(self, number: str, verdict: dict) -> None:
         self.c.update_one({"_id": number}, {"$set": {"verdict": verdict, "state": "judged"}})

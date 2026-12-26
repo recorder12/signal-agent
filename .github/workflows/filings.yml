@@ -5,6 +5,10 @@ on:
   workflow_run:
     workflows: ["Filing keywords"]
     types: [completed]
+  # New rules or keywords are applied to the last days at once.
+  push:
+    branches: [main]
+    paths: ["signal_agent/filings.py", "signal_agent/filing_topics.json", "prompts/filings.md"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: filings }
