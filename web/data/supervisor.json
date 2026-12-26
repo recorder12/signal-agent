@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T05:15:55+00:00",
+ "at": "2026-12-26T05:29:48+00:00",
  "pass": 7,
  "fail": 0,
  "unknown": 0,
@@ -8,7 +8,7 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "trust",
-  "summary": "Layer 3 is the only agent with published results, and they can be trusted today: its Census totals and its Connecticut software publisher count (50 to 304) both matched when recounted. Of those 304 companies, 49 share one street address, so do not read the whole rise as separate, unrelated businesses. Layer 1 and the Weekly report have published nothing yet, so there is nothing to judge there, and spending is far below the caps.",
+  "summary": "Layer 3 is the only agent with published results, and its numbers match the Census file and the one-by-one Connecticut count. The rise in Software Publishers from 50 to 304 holds up, though 49 of the companies share one street address. Layer 1 and the Weekly report have not published anything yet, so there is nothing from them to rely on.",
   "findings": [],
   "orders": []
  },
@@ -65,7 +65,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.12 recorded, $0.09 shown at the last run, cap $20."
+   "detail": "$0.14 recorded, $0.09 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -75,6 +75,16 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T05:29:48+00:00",
+   "pass": 7,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 3,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust"
+  },
   {
    "at": "2026-12-26T05:15:55+00:00",
    "pass": 7,
