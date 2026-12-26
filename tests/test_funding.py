@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 import test_layer_1 as base
 from signal_agent import activity, funding as f, layer_1, supervisor as s, trends
 from signal_agent.budget import Budget, FileLedger
-from signal_agent.models import Claude, ModelError, Reply
+from signal_agent.models import Claude, ModelError, Rejected, Reply
 from signal_agent.pricing import HAIKU
 from signal_agent.web import SourceError
 
@@ -115,6 +115,11 @@ class LookupTests(unittest.TestCase):
     def test_failure_is_tried_again(self):
         notes = {}
         self.assertEqual((f.look_up([raise_(1, 5)], notes, Finder(ModelError("503")))["failed"], notes), (1, {}))
+
+    def test_a_rate_limit_is_waited_out(self):
+        waits, notes, model = [], {}, Finder(GOOD)
+        real, model.search = model.search, lambda *a: real(*a) if waits else (_ for _ in ()).throw(Rejected("HTTP 429: slow down"))
+        self.assertEqual((f.look_up([raise_(1, 5)], notes, model, sleep=waits.append)["searched"], waits), (1, [65]))
 
     def test_search_cost_is_in_the_budget(self):
         import tempfile, pathlib

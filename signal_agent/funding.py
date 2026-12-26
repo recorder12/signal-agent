@@ -238,15 +238,22 @@ def unusual(weeks: dict[str, list[dict]], today: date) -> list[dict]:
 
 # ---- what the company does -----------------------------------------------
 
-def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN) -> dict:
+def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN, sleep=time.sleep) -> dict:
     """Searches the web once for each listed company. Links must be among the search results."""
     todo = [r for r in rows if r["id"] not in notes]
-    count = {"searched": 0, "failed": 0, "left": max(0, len(todo) - limit)}
+    count = {"searched": 0, "failed": 0, "left": max(0, len(todo) - limit), "errors": []}
     for r in todo[:limit]:
         facts = {"company": r["name"], "city": r["city"], "state": r["state"], "industry_on_form": r["industry"], "founded": r["founded"] or "more than five years ago",
                  "raised_dollars": r["sold"], "filed": r["date"]}
         try:
-            reply, found = model.search(load_prompt("company"), json.dumps(facts, ensure_ascii=False))
+            question = json.dumps(facts, ensure_ascii=False)
+            try:
+                reply, found = model.search(load_prompt("company"), question)
+            except Rejected as e:
+                if "HTTP 429" not in str(e):
+                    raise
+                sleep(65)  # The limit is per minute, and pages found in a search count.
+                reply, found = model.search(load_prompt("company"), question)
             a = json.loads(re.search(r"\{.*\}", reply.text, re.S)[0])
             links = [{"title": found[u][:120], "url": u} for u in dict.fromkeys(a.get("sources") or []) if u in found]
             known = a.get("found") is True and bool(links) and bool(str(a.get("does", "")).strip())
@@ -257,7 +264,7 @@ def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN) -> dict:
             count["left"] += len(todo[:limit]) - count["searched"] - count["failed"]
             break
         except (ModelError, Rejected, ValueError, TypeError, KeyError) as e:
-            print(f"Not looked up: {r['name']}: {type(e).__name__} {str(e)[:120]}")
+            count["errors"].append(f"{r['name']}: {type(e).__name__} {str(e)[:120]}")
             count["failed"] += 1
     return count
 

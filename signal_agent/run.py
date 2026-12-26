@@ -80,7 +80,7 @@ def run_layer_1() -> int:
                            cache=store.MongoDict(db.verdicts)) if models.ready else None
     result = layer_1.run(previous, **box, names=box["meta"]["categories"], model=models.lite if models.ready else None,
                          cache=store.MongoDict(db.keyword_names), checker=checker, save_fields=save_fields,
-                         auditor=models.sonnet if models.ready else None)
+                         auditor=(models.opus if models.full else models.sonnet) if models.ready else None)
     write("layer_1.json", result, None)
     write("activity.json", (activity.layer_1_events(previous, result) + (read("activity.json") or []))[:activity.KEEP])
     models.save_usage()
@@ -125,7 +125,7 @@ def run_funding() -> int:
     activity.append(DATA / "activity.json", activity.funding_events(previous, result))
     models.save_usage()
     state = result["sources"]["raises"]
-    print(state["status"], state.get("message", ""), result["collected"], result["looked_up"])
+    print(f"::notice title=Funding::{state['status']} {state.get('message', '')} {result['collected']} {result['looked_up']}")
     return 0 if state["status"] == "ok" else 1
 
 
