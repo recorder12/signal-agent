@@ -108,6 +108,7 @@ def add_papers(keywords: dict, weeks, end: date) -> None:
     """The same words in research papers, over the same period. Shown only where they rise there too."""
     wanted = {r["phrase"] for sides in keywords.values() for r in sides["rising"]}
     counts, total = {p: Counter() for p in wanted}, {}
+    weeks_shown = trends.weeks_back(end, 0, trends.NEEDED)[::-1]
     for k in trends.weeks_back(end, 0, trends.NEEDED):
         w = weeks[k]
         total[k] = w["papers"]
@@ -119,7 +120,7 @@ def add_papers(keywords: dict, weeks, end: date) -> None:
         for r in sides["rising"]:
             c = trends.compare(counts[r["phrase"]], span)
             grew = trends.pct(c["now"], c["before"] * size["now"] / size["before"])
-            r["in_papers"] = {"now": c["now"], "change": grew} if c["now"] >= trends.MINIMUM[period] / 2 and (grew is None or grew >= 15) else None
+            r["in_papers"] = {"now": c["now"], "change": grew, "weekly": [round(counts[r["phrase"]][k] / total[k] * 10000, 2) for k in weeks_shown]} if c["now"] >= trends.MINIMUM[period] / 2 and (grew is None or grew >= 15) else None
 
 
 def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, paper_weeks=None, model=None, cache=None, save_fields=None,

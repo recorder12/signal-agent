@@ -89,7 +89,7 @@ class CountTests(unittest.TestCase):
         out = go(None)
         self.assertEqual(out["sources"]["patents"]["status"], "ok", out["sources"])
         r = out["keywords"]["month"]["rising"][0]
-        self.assertEqual((out["through"], r["phrase"], r["now"], r["who"], r["in_papers"]), ("2026-12-24", "glass core", 160, [{"name": "Acme Co., Ltd.", "count": 160}], {"now": 40, "change": 100.0}))
+        self.assertEqual((out["through"], r["phrase"], r["now"], r["who"], r["in_papers"]), ("2026-12-24", "glass core", 160, [{"name": "Acme Co., Ltd.", "count": 160}], {"now": 40, "change": 100.0, "weekly": [50.0] * 100 + [100.0] * 4}))
         self.assertTrue(r["example"]["url"].startswith("https://patents.google.com/patent/US"))
         self.assertEqual((saved["H01L"]["name"], saved["H01L"]["through"]), (patents.OWN_NAMES["H01L"], "2026-12-24"))
         self.assertEqual(out["companies"]["quarter"][0]["now"], 13 * 1200)
