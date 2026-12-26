@@ -41,3 +41,34 @@ def layer_3_events(before: dict | None, after: dict) -> list[dict]:
         else:
             add("check", "Checked Connecticut registry", "Same three months as the last run.")
     return events
+
+
+def layer_1_events(before: dict | None, after: dict) -> list[dict]:
+    before, at, events = before or {}, after["run_at"], []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 1, "kind": kind, "title": title, "detail": detail})
+
+    names = {"papers": "arXiv", "filings": "SEC filings", "discovery": "arXiv phrase search"}
+    for source, state in after["sources"].items():
+        if state["status"] != "ok":
+            add("error", f"{names[source]} could not be read", "Last good data is still shown.")
+    if after.get("checked_at") != at:
+        return events
+    theme = {t["id"]: t["name"] for t in after["themes"]}
+    old = {k: (v["tag"], v["level"]) for k, v in before.get("checked", {}).items()}
+    checked = after["checked"]
+    for cid, r in checked.items():
+        if r["final"] and r["final"]["is_signal"] and old.get(cid) != (r["tag"], r["level"]):
+            add("change", f"{theme[cid]}: {r['level'].lower()} signal", f"{r['tag']}. {r['final']['reason']}")
+    failed = sum(r["tag"] == "No result" for r in checked.values())
+    if failed:
+        add("error", f"{failed} themes could not be judged", "The counts are still shown.")
+    signals = sum(bool(r["final"] and r["final"]["is_signal"]) for r in checked.values())
+    add("check", f"Checked {len(theme)} technology themes",
+        f"{len(checked)} moved enough to be judged. {signals} judged to be a real change.")
+    new = {p["phrase"] for p in (after.get("discovery") or {}).get("phrases", [])}
+    seen = {p["phrase"] for p in (before.get("discovery") or {}).get("phrases", [])}
+    if after["sources"].get("discovery", {}).get("status") == "ok" and new - seen:
+        add("change", "New phrases are rising in papers", ", ".join(sorted(new - seen)[:5]) + ".")
+    return events

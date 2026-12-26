@@ -59,7 +59,8 @@ def _normal(text: str) -> str:
 
 def quote_exists(quote: str, candidate: Candidate) -> bool:
     q = _normal(quote)
-    return len(q) >= 12 and any(q in _normal(e["text"]) for e in candidate.evidence)
+    return len(q) >= 12 and any(q in _normal(e["text"]) for e in candidate.evidence
+                                if e["kind"] != "count")
 
 
 def parse(text: str, candidates: list[Candidate]) -> dict[str, Verdict]:
@@ -214,7 +215,7 @@ def signal_level(result: Result, candidate: Candidate) -> str:
     """Confirmed needs both checks: the models agree and three kinds of source show it."""
     if result.final is None or not result.final.is_signal or not result.final.quote_verified:
         return "Unconfirmed"
-    kinds = len({e["kind"] for e in candidate.evidence})
+    kinds = len({e["kind"] for e in candidate.evidence} - {"count"})
     if kinds >= 3 and result.tag in (AGREED, AGREED_AFTER_DEBATE):
         return "Confirmed"
     return "Emerging" if kinds >= 2 else "Unconfirmed"

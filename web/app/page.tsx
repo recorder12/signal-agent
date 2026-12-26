@@ -2,15 +2,18 @@ import Link from "next/link";
 import activity from "@/data/activity.json";
 import usage from "@/data/usage.json";
 import { day, layer3 } from "@/lib/layer3";
+import { layer1 } from "@/lib/layer1";
 import { LAYERS } from "@/lib/layers";
 
 const MODES: Record<string, string> = {
   not_started: "Not used yet.",
   running: "Within budget.",
+  stopped: "Budget reached: Claude answers alone.",
   full: "Haiku checks, Sonnet gives third opinions.",
-  economy: "Saving: Haiku does both jobs.",
+  economy: "Saving: no third opinions.",
   gemini_only: "Budget reached: results are not cross-checked.",
 };
+const CHECKED: Record<number, string | null | undefined> = { 1: layer1?.run_at, 3: layer3.run_at };
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
 export default function Home() {
@@ -30,7 +33,7 @@ export default function Home() {
       <aside>
         <div><h2>Layers</h2>
           <ul className="state">{LAYERS.map((l) => (
-            <li key={l.n}><span>{l.n}. {l.name}</span><span>{l.live ? day(layer3.sources.census?.checked_at ?? null) : "Not running yet"}</span></li>
+            <li key={l.n}><span>{l.n}. {l.name}</span><span>{CHECKED[l.n] ? day(CHECKED[l.n]!) : "Not running yet"}</span></li>
           ))}</ul>
         </div>
         {([["Claude", usage.claude], ["Gemini", usage.gemini]] as const).map(([name, u]) => (

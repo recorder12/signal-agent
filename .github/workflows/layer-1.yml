@@ -1,0 +1,28 @@
+name: Layer 1
+on:
+  schedule:
+    - cron: "43 10 * * *" # Every day 10:43 UTC
+  workflow_dispatch:
+# One agent writes at a time, so two runs never edit the activity log together.
+concurrency: { group: agents }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run layer-1
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: |
+          git config user.name "signal-agent"
+          git config user.email "signal-agent@users.noreply.github.com"
+          git add web/data
+          git diff --cached --quiet || git commit -m "Layer 1 run $(date -u +%F)"
+          git pull --rebase && git push

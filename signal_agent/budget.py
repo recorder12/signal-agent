@@ -117,7 +117,7 @@ def choose_mode(spent: float, cap: float, now: datetime | None = None) -> str:
     """Move to cheaper models before the cap is reached, not after.
 
     full:        Haiku checks, Sonnet gives the third opinion
-    economy:     Haiku does both
+    economy:     Haiku checks, no third opinion
     gemini_only: results are tagged "Not cross-checked"
     """
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)

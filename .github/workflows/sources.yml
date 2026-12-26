@@ -1,0 +1,15 @@
+name: Check sources
+on:
+  push:
+    paths: ["signal_agent/arxiv.py", "signal_agent/sec.py", "signal_agent/web.py", "signal_agent/collect_check.py", ".github/workflows/sources.yml"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: python -m signal_agent.collect_check
