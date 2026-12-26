@@ -1,0 +1,2184 @@
+{
+ "layer": "C",
+ "run_at": "2026-12-23T22:17:00+00:00",
+ "sources": {
+  "census": {
+   "status": "ok",
+   "checked_at": "2026-12-23T22:17:00+00:00"
+  },
+  "connecticut": {
+   "status": "pending",
+   "message": "Waiting for the first automatic run",
+   "checked_at": null
+  }
+ },
+ "census": {
+  "latest_month": "2026-11",
+  "sectors": [
+   {
+    "code": "TOTAL",
+    "name": "All sectors",
+    "applications_3m": 1412944,
+    "share_pct": 100.0,
+    "yoy_3m": -0.4,
+    "yoy_1m": -6.0,
+    "yoy_12m": null,
+    "employer_yoy_3m": 2.9,
+    "previous_yoy_3m": 16.6,
+    "diverging": false,
+    "direction_changed": true,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 499985
+     },
+     {
+      "month": "2025-02",
+      "applications": 443265
+     },
+     {
+      "month": "2025-03",
+      "applications": 501636
+     },
+     {
+      "month": "2025-04",
+      "applications": 587306
+     },
+     {
+      "month": "2025-05",
+      "applications": 428809
+     },
+     {
+      "month": "2025-06",
+      "applications": 431756
+     },
+     {
+      "month": "2025-07",
+      "applications": 517615
+     },
+     {
+      "month": "2025-08",
+      "applications": 432086
+     },
+     {
+      "month": "2025-09",
+      "applications": 448251
+     },
+     {
+      "month": "2025-10",
+      "applications": 542263
+     },
+     {
+      "month": "2025-11",
+      "applications": 428679
+     },
+     {
+      "month": "2026-01",
+      "applications": 548819
+     },
+     {
+      "month": "2026-02",
+      "applications": 506166
+     },
+     {
+      "month": "2026-03",
+      "applications": 535628
+     },
+     {
+      "month": "2026-04",
+      "applications": 650032
+     },
+     {
+      "month": "2026-05",
+      "applications": 499268
+     },
+     {
+      "month": "2026-06",
+      "applications": 497361
+     },
+     {
+      "month": "2026-07",
+      "applications": 635310
+     },
+     {
+      "month": "2026-08",
+      "applications": 478271
+     },
+     {
+      "month": "2026-09",
+      "applications": 582422
+     },
+     {
+      "month": "2026-10",
+      "applications": 427667
+     },
+     {
+      "month": "2026-11",
+      "applications": 402855
+     }
+    ]
+   },
+   {
+    "code": "NAICS11",
+    "name": "Agriculture",
+    "applications_3m": 9479,
+    "share_pct": 0.7,
+    "yoy_3m": -6.8,
+    "yoy_1m": -11.9,
+    "yoy_12m": null,
+    "employer_yoy_3m": -20.0,
+    "previous_yoy_3m": -3.2,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 5797
+     },
+     {
+      "month": "2025-02",
+      "applications": 4911
+     },
+     {
+      "month": "2025-03",
+      "applications": 5156
+     },
+     {
+      "month": "2025-04",
+      "applications": 5324
+     },
+     {
+      "month": "2025-05",
+      "applications": 3657
+     },
+     {
+      "month": "2025-06",
+      "applications": 3515
+     },
+     {
+      "month": "2025-07",
+      "applications": 4213
+     },
+     {
+      "month": "2025-08",
+      "applications": 3500
+     },
+     {
+      "month": "2025-09",
+      "applications": 3291
+     },
+     {
+      "month": "2025-10",
+      "applications": 3765
+     },
+     {
+      "month": "2025-11",
+      "applications": 3119
+     },
+     {
+      "month": "2026-01",
+      "applications": 5299
+     },
+     {
+      "month": "2026-02",
+      "applications": 5670
+     },
+     {
+      "month": "2026-03",
+      "applications": 5254
+     },
+     {
+      "month": "2026-04",
+      "applications": 5522
+     },
+     {
+      "month": "2026-05",
+      "applications": 3756
+     },
+     {
+      "month": "2026-06",
+      "applications": 3541
+     },
+     {
+      "month": "2026-07",
+      "applications": 4209
+     },
+     {
+      "month": "2026-08",
+      "applications": 3123
+     },
+     {
+      "month": "2026-09",
+      "applications": 3872
+     },
+     {
+      "month": "2026-10",
+      "applications": 2859
+     },
+     {
+      "month": "2026-11",
+      "applications": 2748
+     }
+    ]
+   },
+   {
+    "code": "NAICS21",
+    "name": "Mining",
+    "applications_3m": 1496,
+    "share_pct": 0.1,
+    "yoy_3m": 7.8,
+    "yoy_1m": 3.2,
+    "yoy_12m": null,
+    "employer_yoy_3m": -3.2,
+    "previous_yoy_3m": 14.0,
+    "diverging": true,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 553
+     },
+     {
+      "month": "2025-02",
+      "applications": 498
+     },
+     {
+      "month": "2025-03",
+      "applications": 535
+     },
+     {
+      "month": "2025-04",
+      "applications": 543
+     },
+     {
+      "month": "2025-05",
+      "applications": 416
+     },
+     {
+      "month": "2025-06",
+      "applications": 392
+     },
+     {
+      "month": "2025-07",
+      "applications": 534
+     },
+     {
+      "month": "2025-08",
+      "applications": 409
+     },
+     {
+      "month": "2025-09",
+      "applications": 445
+     },
+     {
+      "month": "2025-10",
+      "applications": 509
+     },
+     {
+      "month": "2025-11",
+      "applications": 434
+     },
+     {
+      "month": "2026-01",
+      "applications": 522
+     },
+     {
+      "month": "2026-02",
+      "applications": 542
+     },
+     {
+      "month": "2026-03",
+      "applications": 594
+     },
+     {
+      "month": "2026-04",
+      "applications": 686
+     },
+     {
+      "month": "2026-05",
+      "applications": 480
+     },
+     {
+      "month": "2026-06",
+      "applications": 504
+     },
+     {
+      "month": "2026-07",
+      "applications": 533
+     },
+     {
+      "month": "2026-08",
+      "applications": 485
+     },
+     {
+      "month": "2026-09",
+      "applications": 607
+     },
+     {
+      "month": "2026-10",
+      "applications": 441
+     },
+     {
+      "month": "2026-11",
+      "applications": 448
+     }
+    ]
+   },
+   {
+    "code": "NAICS22",
+    "name": "Utilities",
+    "applications_3m": 1567,
+    "share_pct": 0.1,
+    "yoy_3m": 0.4,
+    "yoy_1m": -7.6,
+    "yoy_12m": null,
+    "employer_yoy_3m": -6.3,
+    "previous_yoy_3m": -4.3,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 630
+     },
+     {
+      "month": "2025-02",
+      "applications": 626
+     },
+     {
+      "month": "2025-03",
+      "applications": 634
+     },
+     {
+      "month": "2025-04",
+      "applications": 706
+     },
+     {
+      "month": "2025-05",
+      "applications": 519
+     },
+     {
+      "month": "2025-06",
+      "applications": 547
+     },
+     {
+      "month": "2025-07",
+      "applications": 617
+     },
+     {
+      "month": "2025-08",
+      "applications": 610
+     },
+     {
+      "month": "2025-09",
+      "applications": 486
+     },
+     {
+      "month": "2025-10",
+      "applications": 561
+     },
+     {
+      "month": "2025-11",
+      "applications": 514
+     },
+     {
+      "month": "2026-01",
+      "applications": 498
+     },
+     {
+      "month": "2026-02",
+      "applications": 582
+     },
+     {
+      "month": "2026-03",
+      "applications": 588
+     },
+     {
+      "month": "2026-04",
+      "applications": 720
+     },
+     {
+      "month": "2026-05",
+      "applications": 522
+     },
+     {
+      "month": "2026-06",
+      "applications": 562
+     },
+     {
+      "month": "2026-07",
+      "applications": 652
+     },
+     {
+      "month": "2026-08",
+      "applications": 484
+     },
+     {
+      "month": "2026-09",
+      "applications": 630
+     },
+     {
+      "month": "2026-10",
+      "applications": 462
+     },
+     {
+      "month": "2026-11",
+      "applications": 475
+     }
+    ]
+   },
+   {
+    "code": "NAICS23",
+    "name": "Construction",
+    "applications_3m": 127305,
+    "share_pct": 9.0,
+    "yoy_3m": 7.2,
+    "yoy_1m": 4.7,
+    "yoy_12m": null,
+    "employer_yoy_3m": 8.0,
+    "previous_yoy_3m": 12.2,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 50515
+     },
+     {
+      "month": "2025-02",
+      "applications": 45574
+     },
+     {
+      "month": "2025-03",
+      "applications": 48153
+     },
+     {
+      "month": "2025-04",
+      "applications": 57592
+     },
+     {
+      "month": "2025-05",
+      "applications": 41555
+     },
+     {
+      "month": "2025-06",
+      "applications": 39853
+     },
+     {
+      "month": "2025-07",
+      "applications": 46057
+     },
+     {
+      "month": "2025-08",
+      "applications": 39354
+     },
+     {
+      "month": "2025-09",
+      "applications": 37912
+     },
+     {
+      "month": "2025-10",
+      "applications": 46389
+     },
+     {
+      "month": "2025-11",
+      "applications": 34499
+     },
+     {
+      "month": "2026-01",
+      "applications": 46855
+     },
+     {
+      "month": "2026-02",
+      "applications": 50815
+     },
+     {
+      "month": "2026-03",
+      "applications": 51363
+     },
+     {
+      "month": "2026-04",
+      "applications": 62668
+     },
+     {
+      "month": "2026-05",
+      "applications": 47004
+     },
+     {
+      "month": "2026-06",
+      "applications": 45485
+     },
+     {
+      "month": "2026-07",
+      "applications": 51854
+     },
+     {
+      "month": "2026-08",
+      "applications": 43179
+     },
+     {
+      "month": "2026-09",
+      "applications": 52073
+     },
+     {
+      "month": "2026-10",
+      "applications": 39116
+     },
+     {
+      "month": "2026-11",
+      "applications": 36116
+     }
+    ]
+   },
+   {
+    "code": "NAICSMNF",
+    "name": "Manufacturing",
+    "applications_3m": 21863,
+    "share_pct": 1.5,
+    "yoy_3m": -6.1,
+    "yoy_1m": -8.2,
+    "yoy_12m": null,
+    "employer_yoy_3m": -8.9,
+    "previous_yoy_3m": -8.4,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 9545
+     },
+     {
+      "month": "2025-02",
+      "applications": 8601
+     },
+     {
+      "month": "2025-03",
+      "applications": 8556
+     },
+     {
+      "month": "2025-04",
+      "applications": 10162
+     },
+     {
+      "month": "2025-05",
+      "applications": 7469
+     },
+     {
+      "month": "2025-06",
+      "applications": 7301
+     },
+     {
+      "month": "2025-07",
+      "applications": 9204
+     },
+     {
+      "month": "2025-08",
+      "applications": 7914
+     },
+     {
+      "month": "2025-09",
+      "applications": 7356
+     },
+     {
+      "month": "2025-10",
+      "applications": 9010
+     },
+     {
+      "month": "2025-11",
+      "applications": 6910
+     },
+     {
+      "month": "2026-01",
+      "applications": 8175
+     },
+     {
+      "month": "2026-02",
+      "applications": 7960
+     },
+     {
+      "month": "2026-03",
+      "applications": 7599
+     },
+     {
+      "month": "2026-04",
+      "applications": 9088
+     },
+     {
+      "month": "2026-05",
+      "applications": 6884
+     },
+     {
+      "month": "2026-06",
+      "applications": 6894
+     },
+     {
+      "month": "2026-07",
+      "applications": 8544
+     },
+     {
+      "month": "2026-08",
+      "applications": 6935
+     },
+     {
+      "month": "2026-09",
+      "applications": 8797
+     },
+     {
+      "month": "2026-10",
+      "applications": 6720
+     },
+     {
+      "month": "2026-11",
+      "applications": 6346
+     }
+    ]
+   },
+   {
+    "code": "NAICS42",
+    "name": "Wholesale",
+    "applications_3m": 27696,
+    "share_pct": 2.0,
+    "yoy_3m": -0.5,
+    "yoy_1m": -3.4,
+    "yoy_12m": null,
+    "employer_yoy_3m": -8.1,
+    "previous_yoy_3m": -3.9,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 11052
+     },
+     {
+      "month": "2025-02",
+      "applications": 9806
+     },
+     {
+      "month": "2025-03",
+      "applications": 10577
+     },
+     {
+      "month": "2025-04",
+      "applications": 12736
+     },
+     {
+      "month": "2025-05",
+      "applications": 10546
+     },
+     {
+      "month": "2025-06",
+      "applications": 9877
+     },
+     {
+      "month": "2025-07",
+      "applications": 10735
+     },
+     {
+      "month": "2025-08",
+      "applications": 8747
+     },
+     {
+      "month": "2025-09",
+      "applications": 8805
+     },
+     {
+      "month": "2025-10",
+      "applications": 10846
+     },
+     {
+      "month": "2025-11",
+      "applications": 8178
+     },
+     {
+      "month": "2026-01",
+      "applications": 10789
+     },
+     {
+      "month": "2026-02",
+      "applications": 9354
+     },
+     {
+      "month": "2026-03",
+      "applications": 8960
+     },
+     {
+      "month": "2026-04",
+      "applications": 12831
+     },
+     {
+      "month": "2026-05",
+      "applications": 9094
+     },
+     {
+      "month": "2026-06",
+      "applications": 8632
+     },
+     {
+      "month": "2026-07",
+      "applications": 10655
+     },
+     {
+      "month": "2026-08",
+      "applications": 8927
+     },
+     {
+      "month": "2026-09",
+      "applications": 11130
+     },
+     {
+      "month": "2026-10",
+      "applications": 8670
+     },
+     {
+      "month": "2026-11",
+      "applications": 7896
+     }
+    ]
+   },
+   {
+    "code": "NAICSRET",
+    "name": "Retail",
+    "applications_3m": 272721,
+    "share_pct": 19.3,
+    "yoy_3m": -22.7,
+    "yoy_1m": -31.4,
+    "yoy_12m": null,
+    "employer_yoy_3m": 14.9,
+    "previous_yoy_3m": 21.8,
+    "diverging": false,
+    "direction_changed": true,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 81630
+     },
+     {
+      "month": "2025-02",
+      "applications": 69759
+     },
+     {
+      "month": "2025-03",
+      "applications": 102577
+     },
+     {
+      "month": "2025-04",
+      "applications": 117838
+     },
+     {
+      "month": "2025-05",
+      "applications": 80889
+     },
+     {
+      "month": "2025-06",
+      "applications": 86076
+     },
+     {
+      "month": "2025-07",
+      "applications": 109921
+     },
+     {
+      "month": "2025-08",
+      "applications": 89009
+     },
+     {
+      "month": "2025-09",
+      "applications": 111646
+     },
+     {
+      "month": "2025-10",
+      "applications": 129582
+     },
+     {
+      "month": "2025-11",
+      "applications": 111653
+     },
+     {
+      "month": "2026-01",
+      "applications": 113150
+     },
+     {
+      "month": "2026-02",
+      "applications": 72480
+     },
+     {
+      "month": "2026-03",
+      "applications": 85686
+     },
+     {
+      "month": "2026-04",
+      "applications": 105857
+     },
+     {
+      "month": "2026-05",
+      "applications": 88332
+     },
+     {
+      "month": "2026-06",
+      "applications": 90162
+     },
+     {
+      "month": "2026-07",
+      "applications": 161684
+     },
+     {
+      "month": "2026-08",
+      "applications": 95187
+     },
+     {
+      "month": "2026-09",
+      "applications": 120436
+     },
+     {
+      "month": "2026-10",
+      "applications": 75645
+     },
+     {
+      "month": "2026-11",
+      "applications": 76640
+     }
+    ]
+   },
+   {
+    "code": "NAICSTW",
+    "name": "Transportation & Warehousing",
+    "applications_3m": 96694,
+    "share_pct": 6.8,
+    "yoy_3m": 14.5,
+    "yoy_1m": 11.8,
+    "yoy_12m": null,
+    "employer_yoy_3m": -6.8,
+    "previous_yoy_3m": 18.1,
+    "diverging": true,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 34120
+     },
+     {
+      "month": "2025-02",
+      "applications": 30652
+     },
+     {
+      "month": "2025-03",
+      "applications": 32889
+     },
+     {
+      "month": "2025-04",
+      "applications": 38534
+     },
+     {
+      "month": "2025-05",
+      "applications": 27707
+     },
+     {
+      "month": "2025-06",
+      "applications": 27361
+     },
+     {
+      "month": "2025-07",
+      "applications": 33123
+     },
+     {
+      "month": "2025-08",
+      "applications": 28345
+     },
+     {
+      "month": "2025-09",
+      "applications": 27272
+     },
+     {
+      "month": "2025-10",
+      "applications": 32598
+     },
+     {
+      "month": "2025-11",
+      "applications": 24605
+     },
+     {
+      "month": "2026-01",
+      "applications": 36917
+     },
+     {
+      "month": "2026-02",
+      "applications": 34699
+     },
+     {
+      "month": "2026-03",
+      "applications": 35542
+     },
+     {
+      "month": "2026-04",
+      "applications": 43084
+     },
+     {
+      "month": "2026-05",
+      "applications": 31654
+     },
+     {
+      "month": "2026-06",
+      "applications": 32304
+     },
+     {
+      "month": "2026-07",
+      "applications": 39494
+     },
+     {
+      "month": "2026-08",
+      "applications": 33065
+     },
+     {
+      "month": "2026-09",
+      "applications": 39069
+     },
+     {
+      "month": "2026-10",
+      "applications": 30106
+     },
+     {
+      "month": "2026-11",
+      "applications": 27519
+     }
+    ]
+   },
+   {
+    "code": "NAICS51",
+    "name": "Information",
+    "applications_3m": 41758,
+    "share_pct": 3.0,
+    "yoy_3m": 52.4,
+    "yoy_1m": 56.8,
+    "yoy_12m": null,
+    "employer_yoy_3m": -3.6,
+    "previous_yoy_3m": 37.8,
+    "diverging": true,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 10083
+     },
+     {
+      "month": "2025-02",
+      "applications": 8972
+     },
+     {
+      "month": "2025-03",
+      "applications": 9316
+     },
+     {
+      "month": "2025-04",
+      "applications": 11144
+     },
+     {
+      "month": "2025-05",
+      "applications": 8560
+     },
+     {
+      "month": "2025-06",
+      "applications": 8791
+     },
+     {
+      "month": "2025-07",
+      "applications": 10540
+     },
+     {
+      "month": "2025-08",
+      "applications": 8892
+     },
+     {
+      "month": "2025-09",
+      "applications": 8492
+     },
+     {
+      "month": "2025-10",
+      "applications": 10629
+     },
+     {
+      "month": "2025-11",
+      "applications": 8274
+     },
+     {
+      "month": "2026-01",
+      "applications": 11409
+     },
+     {
+      "month": "2026-02",
+      "applications": 11411
+     },
+     {
+      "month": "2026-03",
+      "applications": 12697
+     },
+     {
+      "month": "2026-04",
+      "applications": 15600
+     },
+     {
+      "month": "2026-05",
+      "applications": 11819
+     },
+     {
+      "month": "2026-06",
+      "applications": 12384
+     },
+     {
+      "month": "2026-07",
+      "applications": 14497
+     },
+     {
+      "month": "2026-08",
+      "applications": 11999
+     },
+     {
+      "month": "2026-09",
+      "applications": 15283
+     },
+     {
+      "month": "2026-10",
+      "applications": 13504
+     },
+     {
+      "month": "2026-11",
+      "applications": 12971
+     }
+    ]
+   },
+   {
+    "code": "NAICS52",
+    "name": "Finance & Insurance",
+    "applications_3m": 55576,
+    "share_pct": 3.9,
+    "yoy_3m": -7.3,
+    "yoy_1m": -12.9,
+    "yoy_12m": null,
+    "employer_yoy_3m": 23.5,
+    "previous_yoy_3m": -1.5,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 21772
+     },
+     {
+      "month": "2025-02",
+      "applications": 19790
+     },
+     {
+      "month": "2025-03",
+      "applications": 20485
+     },
+     {
+      "month": "2025-04",
+      "applications": 23364
+     },
+     {
+      "month": "2025-05",
+      "applications": 17559
+     },
+     {
+      "month": "2025-06",
+      "applications": 18300
+     },
+     {
+      "month": "2025-07",
+      "applications": 22018
+     },
+     {
+      "month": "2025-08",
+      "applications": 18962
+     },
+     {
+      "month": "2025-09",
+      "applications": 18241
+     },
+     {
+      "month": "2025-10",
+      "applications": 23252
+     },
+     {
+      "month": "2025-11",
+      "applications": 18466
+     },
+     {
+      "month": "2026-01",
+      "applications": 20389
+     },
+     {
+      "month": "2026-02",
+      "applications": 19494
+     },
+     {
+      "month": "2026-03",
+      "applications": 20022
+     },
+     {
+      "month": "2026-04",
+      "applications": 23146
+     },
+     {
+      "month": "2026-05",
+      "applications": 17667
+     },
+     {
+      "month": "2026-06",
+      "applications": 18026
+     },
+     {
+      "month": "2026-07",
+      "applications": 22212
+     },
+     {
+      "month": "2026-08",
+      "applications": 18144
+     },
+     {
+      "month": "2026-09",
+      "applications": 22309
+     },
+     {
+      "month": "2026-10",
+      "applications": 17175
+     },
+     {
+      "month": "2026-11",
+      "applications": 16092
+     }
+    ]
+   },
+   {
+    "code": "NAICS53",
+    "name": "Real Estate",
+    "applications_3m": 63702,
+    "share_pct": 4.5,
+    "yoy_3m": -0.6,
+    "yoy_1m": -5.0,
+    "yoy_12m": null,
+    "employer_yoy_3m": -13.6,
+    "previous_yoy_3m": 15.9,
+    "diverging": false,
+    "direction_changed": true,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 24452
+     },
+     {
+      "month": "2025-02",
+      "applications": 21221
+     },
+     {
+      "month": "2025-03",
+      "applications": 22394
+     },
+     {
+      "month": "2025-04",
+      "applications": 26316
+     },
+     {
+      "month": "2025-05",
+      "applications": 20131
+     },
+     {
+      "month": "2025-06",
+      "applications": 20163
+     },
+     {
+      "month": "2025-07",
+      "applications": 23959
+     },
+     {
+      "month": "2025-08",
+      "applications": 19943
+     },
+     {
+      "month": "2025-09",
+      "applications": 19831
+     },
+     {
+      "month": "2025-10",
+      "applications": 24545
+     },
+     {
+      "month": "2025-11",
+      "applications": 19698
+     },
+     {
+      "month": "2026-01",
+      "applications": 26562
+     },
+     {
+      "month": "2026-02",
+      "applications": 25911
+     },
+     {
+      "month": "2026-03",
+      "applications": 27029
+     },
+     {
+      "month": "2026-04",
+      "applications": 32171
+     },
+     {
+      "month": "2026-05",
+      "applications": 24674
+     },
+     {
+      "month": "2026-06",
+      "applications": 25027
+     },
+     {
+      "month": "2026-07",
+      "applications": 28225
+     },
+     {
+      "month": "2026-08",
+      "applications": 21005
+     },
+     {
+      "month": "2026-09",
+      "applications": 25506
+     },
+     {
+      "month": "2026-10",
+      "applications": 19474
+     },
+     {
+      "month": "2026-11",
+      "applications": 18722
+     }
+    ]
+   },
+   {
+    "code": "NAICS54",
+    "name": "Professional, Scientific & Technical",
+    "applications_3m": 217583,
+    "share_pct": 15.4,
+    "yoy_3m": 19.0,
+    "yoy_1m": 11.6,
+    "yoy_12m": null,
+    "employer_yoy_3m": 4.1,
+    "previous_yoy_3m": 32.2,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 69505
+     },
+     {
+      "month": "2025-02",
+      "applications": 58208
+     },
+     {
+      "month": "2025-03",
+      "applications": 63931
+     },
+     {
+      "month": "2025-04",
+      "applications": 74039
+     },
+     {
+      "month": "2025-05",
+      "applications": 56700
+     },
+     {
+      "month": "2025-06",
+      "applications": 56611
+     },
+     {
+      "month": "2025-07",
+      "applications": 63991
+     },
+     {
+      "month": "2025-08",
+      "applications": 55080
+     },
+     {
+      "month": "2025-09",
+      "applications": 56582
+     },
+     {
+      "month": "2025-10",
+      "applications": 70232
+     },
+     {
+      "month": "2025-11",
+      "applications": 56023
+     },
+     {
+      "month": "2026-01",
+      "applications": 79625
+     },
+     {
+      "month": "2026-02",
+      "applications": 77395
+     },
+     {
+      "month": "2026-03",
+      "applications": 79668
+     },
+     {
+      "month": "2026-04",
+      "applications": 96745
+     },
+     {
+      "month": "2026-05",
+      "applications": 77291
+     },
+     {
+      "month": "2026-06",
+      "applications": 76804
+     },
+     {
+      "month": "2026-07",
+      "applications": 84774
+     },
+     {
+      "month": "2026-08",
+      "applications": 70710
+     },
+     {
+      "month": "2026-09",
+      "applications": 86102
+     },
+     {
+      "month": "2026-10",
+      "applications": 68951
+     },
+     {
+      "month": "2026-11",
+      "applications": 62530
+     }
+    ]
+   },
+   {
+    "code": "NAICS55",
+    "name": "Management of Companies",
+    "applications_3m": 19095,
+    "share_pct": 1.4,
+    "yoy_3m": 9.9,
+    "yoy_1m": -0.6,
+    "yoy_12m": null,
+    "employer_yoy_3m": 12.3,
+    "previous_yoy_3m": 15.9,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 5403
+     },
+     {
+      "month": "2025-02",
+      "applications": 4784
+     },
+     {
+      "month": "2025-03",
+      "applications": 5480
+     },
+     {
+      "month": "2025-04",
+      "applications": 6310
+     },
+     {
+      "month": "2025-05",
+      "applications": 4826
+     },
+     {
+      "month": "2025-06",
+      "applications": 5068
+     },
+     {
+      "month": "2025-07",
+      "applications": 6174
+     },
+     {
+      "month": "2025-08",
+      "applications": 5236
+     },
+     {
+      "month": "2025-09",
+      "applications": 5051
+     },
+     {
+      "month": "2025-10",
+      "applications": 6656
+     },
+     {
+      "month": "2025-11",
+      "applications": 5669
+     },
+     {
+      "month": "2026-01",
+      "applications": 6479
+     },
+     {
+      "month": "2026-02",
+      "applications": 6194
+     },
+     {
+      "month": "2026-03",
+      "applications": 6593
+     },
+     {
+      "month": "2026-04",
+      "applications": 7817
+     },
+     {
+      "month": "2026-05",
+      "applications": 5639
+     },
+     {
+      "month": "2026-06",
+      "applications": 5922
+     },
+     {
+      "month": "2026-07",
+      "applications": 7217
+     },
+     {
+      "month": "2026-08",
+      "applications": 5961
+     },
+     {
+      "month": "2026-09",
+      "applications": 7391
+     },
+     {
+      "month": "2026-10",
+      "applications": 6070
+     },
+     {
+      "month": "2026-11",
+      "applications": 5634
+     }
+    ]
+   },
+   {
+    "code": "NAICS56",
+    "name": "Administrative & Support",
+    "applications_3m": 96588,
+    "share_pct": 6.8,
+    "yoy_3m": 14.8,
+    "yoy_1m": 9.9,
+    "yoy_12m": null,
+    "employer_yoy_3m": 2.3,
+    "previous_yoy_3m": 21.4,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 34026
+     },
+     {
+      "month": "2025-02",
+      "applications": 32015
+     },
+     {
+      "month": "2025-03",
+      "applications": 34848
+     },
+     {
+      "month": "2025-04",
+      "applications": 41388
+     },
+     {
+      "month": "2025-05",
+      "applications": 30465
+     },
+     {
+      "month": "2025-06",
+      "applications": 29012
+     },
+     {
+      "month": "2025-07",
+      "applications": 34532
+     },
+     {
+      "month": "2025-08",
+      "applications": 28565
+     },
+     {
+      "month": "2025-09",
+      "applications": 27274
+     },
+     {
+      "month": "2025-10",
+      "applications": 32636
+     },
+     {
+      "month": "2025-11",
+      "applications": 24195
+     },
+     {
+      "month": "2026-01",
+      "applications": 35965
+     },
+     {
+      "month": "2026-02",
+      "applications": 38075
+     },
+     {
+      "month": "2026-03",
+      "applications": 41655
+     },
+     {
+      "month": "2026-04",
+      "applications": 51346
+     },
+     {
+      "month": "2026-05",
+      "applications": 37235
+     },
+     {
+      "month": "2026-06",
+      "applications": 35902
+     },
+     {
+      "month": "2026-07",
+      "applications": 41636
+     },
+     {
+      "month": "2026-08",
+      "applications": 34290
+     },
+     {
+      "month": "2026-09",
+      "applications": 40267
+     },
+     {
+      "month": "2026-10",
+      "applications": 29725
+     },
+     {
+      "month": "2026-11",
+      "applications": 26596
+     }
+    ]
+   },
+   {
+    "code": "NAICS61",
+    "name": "Education",
+    "applications_3m": 21991,
+    "share_pct": 1.6,
+    "yoy_3m": 5.9,
+    "yoy_1m": 0.2,
+    "yoy_12m": null,
+    "employer_yoy_3m": -10.2,
+    "previous_yoy_3m": 10.2,
+    "diverging": true,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 8232
+     },
+     {
+      "month": "2025-02",
+      "applications": 7294
+     },
+     {
+      "month": "2025-03",
+      "applications": 7570
+     },
+     {
+      "month": "2025-04",
+      "applications": 9407
+     },
+     {
+      "month": "2025-05",
+      "applications": 6849
+     },
+     {
+      "month": "2025-06",
+      "applications": 7395
+     },
+     {
+      "month": "2025-07",
+      "applications": 8688
+     },
+     {
+      "month": "2025-08",
+      "applications": 7359
+     },
+     {
+      "month": "2025-09",
+      "applications": 6807
+     },
+     {
+      "month": "2025-10",
+      "applications": 7848
+     },
+     {
+      "month": "2025-11",
+      "applications": 6114
+     },
+     {
+      "month": "2026-01",
+      "applications": 8646
+     },
+     {
+      "month": "2026-02",
+      "applications": 8410
+     },
+     {
+      "month": "2026-03",
+      "applications": 8847
+     },
+     {
+      "month": "2026-04",
+      "applications": 10715
+     },
+     {
+      "month": "2026-05",
+      "applications": 8085
+     },
+     {
+      "month": "2026-06",
+      "applications": 8006
+     },
+     {
+      "month": "2026-07",
+      "applications": 9745
+     },
+     {
+      "month": "2026-08",
+      "applications": 8073
+     },
+     {
+      "month": "2026-09",
+      "applications": 9306
+     },
+     {
+      "month": "2026-10",
+      "applications": 6558
+     },
+     {
+      "month": "2026-11",
+      "applications": 6127
+     }
+    ]
+   },
+   {
+    "code": "NAICS62",
+    "name": "Health Care",
+    "applications_3m": 86569,
+    "share_pct": 6.1,
+    "yoy_3m": 2.1,
+    "yoy_1m": -1.4,
+    "yoy_12m": null,
+    "employer_yoy_3m": 1.3,
+    "previous_yoy_3m": 13.2,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 33024
+     },
+     {
+      "month": "2025-02",
+      "applications": 28520
+     },
+     {
+      "month": "2025-03",
+      "applications": 28832
+     },
+     {
+      "month": "2025-04",
+      "applications": 34729
+     },
+     {
+      "month": "2025-05",
+      "applications": 26227
+     },
+     {
+      "month": "2025-06",
+      "applications": 26466
+     },
+     {
+      "month": "2025-07",
+      "applications": 32045
+     },
+     {
+      "month": "2025-08",
+      "applications": 26842
+     },
+     {
+      "month": "2025-09",
+      "applications": 26817
+     },
+     {
+      "month": "2025-10",
+      "applications": 32750
+     },
+     {
+      "month": "2025-11",
+      "applications": 25232
+     },
+     {
+      "month": "2026-01",
+      "applications": 34673
+     },
+     {
+      "month": "2026-02",
+      "applications": 33606
+     },
+     {
+      "month": "2026-03",
+      "applications": 34987
+     },
+     {
+      "month": "2026-04",
+      "applications": 42260
+     },
+     {
+      "month": "2026-05",
+      "applications": 31411
+     },
+     {
+      "month": "2026-06",
+      "applications": 30679
+     },
+     {
+      "month": "2026-07",
+      "applications": 36949
+     },
+     {
+      "month": "2026-08",
+      "applications": 29011
+     },
+     {
+      "month": "2026-09",
+      "applications": 35071
+     },
+     {
+      "month": "2026-10",
+      "applications": 26610
+     },
+     {
+      "month": "2026-11",
+      "applications": 24888
+     }
+    ]
+   },
+   {
+    "code": "NAICS71",
+    "name": "Arts & Recreation",
+    "applications_3m": 40781,
+    "share_pct": 2.9,
+    "yoy_3m": 13.5,
+    "yoy_1m": 10.5,
+    "yoy_12m": null,
+    "employer_yoy_3m": -8.9,
+    "previous_yoy_3m": 16.2,
+    "diverging": true,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 15221
+     },
+     {
+      "month": "2025-02",
+      "applications": 13494
+     },
+     {
+      "month": "2025-03",
+      "applications": 13964
+     },
+     {
+      "month": "2025-04",
+      "applications": 16608
+     },
+     {
+      "month": "2025-05",
+      "applications": 11862
+     },
+     {
+      "month": "2025-06",
+      "applications": 12099
+     },
+     {
+      "month": "2025-07",
+      "applications": 14586
+     },
+     {
+      "month": "2025-08",
+      "applications": 12197
+     },
+     {
+      "month": "2025-09",
+      "applications": 11389
+     },
+     {
+      "month": "2025-10",
+      "applications": 13811
+     },
+     {
+      "month": "2025-11",
+      "applications": 10741
+     },
+     {
+      "month": "2026-01",
+      "applications": 16461
+     },
+     {
+      "month": "2026-02",
+      "applications": 16172
+     },
+     {
+      "month": "2026-03",
+      "applications": 16397
+     },
+     {
+      "month": "2026-04",
+      "applications": 19540
+     },
+     {
+      "month": "2026-05",
+      "applications": 14524
+     },
+     {
+      "month": "2026-06",
+      "applications": 14296
+     },
+     {
+      "month": "2026-07",
+      "applications": 16661
+     },
+     {
+      "month": "2026-08",
+      "applications": 14237
+     },
+     {
+      "month": "2026-09",
+      "applications": 16426
+     },
+     {
+      "month": "2026-10",
+      "applications": 12489
+     },
+     {
+      "month": "2026-11",
+      "applications": 11866
+     }
+    ]
+   },
+   {
+    "code": "NAICS72",
+    "name": "Accommodation & Food",
+    "applications_3m": 69020,
+    "share_pct": 4.9,
+    "yoy_3m": -2.4,
+    "yoy_1m": -5.7,
+    "yoy_12m": null,
+    "employer_yoy_3m": -2.4,
+    "previous_yoy_3m": 17.6,
+    "diverging": false,
+    "direction_changed": true,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 25868
+     },
+     {
+      "month": "2025-02",
+      "applications": 23978
+     },
+     {
+      "month": "2025-03",
+      "applications": 25915
+     },
+     {
+      "month": "2025-04",
+      "applications": 31750
+     },
+     {
+      "month": "2025-05",
+      "applications": 23986
+     },
+     {
+      "month": "2025-06",
+      "applications": 23695
+     },
+     {
+      "month": "2025-07",
+      "applications": 27272
+     },
+     {
+      "month": "2025-08",
+      "applications": 22790
+     },
+     {
+      "month": "2025-09",
+      "applications": 22917
+     },
+     {
+      "month": "2025-10",
+      "applications": 27560
+     },
+     {
+      "month": "2025-11",
+      "applications": 20209
+     },
+     {
+      "month": "2026-01",
+      "applications": 25982
+     },
+     {
+      "month": "2026-02",
+      "applications": 27638
+     },
+     {
+      "month": "2026-03",
+      "applications": 29525
+     },
+     {
+      "month": "2026-04",
+      "applications": 37043
+     },
+     {
+      "month": "2026-05",
+      "applications": 28364
+     },
+     {
+      "month": "2026-06",
+      "applications": 28658
+     },
+     {
+      "month": "2026-07",
+      "applications": 34011
+     },
+     {
+      "month": "2026-08",
+      "applications": 24100
+     },
+     {
+      "month": "2026-09",
+      "applications": 28909
+     },
+     {
+      "month": "2026-10",
+      "applications": 21052
+     },
+     {
+      "month": "2026-11",
+      "applications": 19059
+     }
+    ]
+   },
+   {
+    "code": "NAICS81",
+    "name": "Other Services",
+    "applications_3m": 108717,
+    "share_pct": 7.7,
+    "yoy_3m": -11.0,
+    "yoy_1m": -14.7,
+    "yoy_12m": null,
+    "employer_yoy_3m": -19.0,
+    "previous_yoy_3m": -0.4,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 48688
+     },
+     {
+      "month": "2025-02",
+      "applications": 44985
+     },
+     {
+      "month": "2025-03",
+      "applications": 48117
+     },
+     {
+      "month": "2025-04",
+      "applications": 56610
+     },
+     {
+      "month": "2025-05",
+      "applications": 39821
+     },
+     {
+      "month": "2025-06",
+      "applications": 39089
+     },
+     {
+      "month": "2025-07",
+      "applications": 47619
+     },
+     {
+      "month": "2025-08",
+      "applications": 38788
+     },
+     {
+      "month": "2025-09",
+      "applications": 38516
+     },
+     {
+      "month": "2025-10",
+      "applications": 48007
+     },
+     {
+      "month": "2025-11",
+      "applications": 35591
+     },
+     {
+      "month": "2026-01",
+      "applications": 47511
+     },
+     {
+      "month": "2026-02",
+      "applications": 46922
+     },
+     {
+      "month": "2026-03",
+      "applications": 48617
+     },
+     {
+      "month": "2026-04",
+      "applications": 56689
+     },
+     {
+      "month": "2026-05",
+      "applications": 41401
+     },
+     {
+      "month": "2026-06",
+      "applications": 40169
+     },
+     {
+      "month": "2026-07",
+      "applications": 46967
+     },
+     {
+      "month": "2026-08",
+      "applications": 37890
+     },
+     {
+      "month": "2026-09",
+      "applications": 45601
+     },
+     {
+      "month": "2026-10",
+      "applications": 32746
+     },
+     {
+      "month": "2026-11",
+      "applications": 30370
+     }
+    ]
+   },
+   {
+    "code": "NONAICS",
+    "name": "Unclassified",
+    "applications_3m": 32743,
+    "share_pct": 2.3,
+    "yoy_3m": 13.9,
+    "yoy_1m": 14.7,
+    "yoy_12m": null,
+    "employer_yoy_3m": 48.8,
+    "previous_yoy_3m": 26.0,
+    "diverging": false,
+    "direction_changed": false,
+    "monthly": [
+     {
+      "month": "2025-01",
+      "applications": 9869
+     },
+     {
+      "month": "2025-02",
+      "applications": 9577
+     },
+     {
+      "month": "2025-03",
+      "applications": 11707
+     },
+     {
+      "month": "2025-04",
+      "applications": 12206
+     },
+     {
+      "month": "2025-05",
+      "applications": 9065
+     },
+     {
+      "month": "2025-06",
+      "applications": 10145
+     },
+     {
+      "month": "2025-07",
+      "applications": 11787
+     },
+     {
+      "month": "2025-08",
+      "applications": 9544
+     },
+     {
+      "month": "2025-09",
+      "applications": 9121
+     },
+     {
+      "month": "2025-10",
+      "applications": 11077
+     },
+     {
+      "month": "2025-11",
+      "applications": 8555
+     },
+     {
+      "month": "2026-01",
+      "applications": 12912
+     },
+     {
+      "month": "2026-02",
+      "applications": 12836
+     },
+     {
+      "month": "2026-03",
+      "applications": 14005
+     },
+     {
+      "month": "2026-04",
+      "applications": 16504
+     },
+     {
+      "month": "2026-05",
+      "applications": 13432
+     },
+     {
+      "month": "2026-06",
+      "applications": 13404
+     },
+     {
+      "month": "2026-07",
+      "applications": 14791
+     },
+     {
+      "month": "2026-08",
+      "applications": 11466
+     },
+     {
+      "month": "2026-09",
+      "applications": 13637
+     },
+     {
+      "month": "2026-10",
+      "applications": 9294
+     },
+     {
+      "month": "2026-11",
+      "applications": 9812
+     }
+    ]
+   }
+  ]
+ },
+ "connecticut": null
+}

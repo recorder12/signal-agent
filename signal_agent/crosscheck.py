@@ -1,0 +1,196 @@
+"""Two models judge the same evidence without seeing each other's answer.
+
+Code, not a model, decides whether they agree and whether a quote is real.
+"""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from .budget import BudgetExceeded
+from .models import ModelError
+
+AGREED = "Agreed"
+AGREED_AFTER_DEBATE = "Agreed after debate"
+DISPUTED = "Disputed"
+NOT_CROSS_CHECKED = "Not cross-checked"
+NO_RESULT = "No result"
+
+STAGES = ("early", "spreading", "consensus", "fading")
+PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+
+
+@dataclass
+class Candidate:
+    id: str
+    theme: str
+    evidence: list[dict]  # {"kind": "paper", "text": ..., "url": ...}
+
+
+@dataclass
+class Verdict:
+    is_signal: bool
+    stage: str
+    quote: str
+    reason: str
+    quote_verified: bool = False
+
+
+@dataclass
+class Result:
+    id: str
+    theme: str
+    tag: str
+    final: Verdict | None
+    opinions: dict[str, Verdict] = field(default_factory=dict)
+    note: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def _normal(text: str) -> str:
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).strip().casefold()
+
+
+def quote_exists(quote: str, candidate: Candidate) -> bool:
+    q = _normal(quote)
+    return len(q) >= 12 and any(q in _normal(e["text"]) for e in candidate.evidence)
+
+
+def parse(text: str, candidates: list[Candidate]) -> dict[str, Verdict]:
+    """Read a model's JSON. Anything malformed is dropped, never guessed."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    try:
+        data = json.loads(text)
+    except ValueError as e:
+        raise ModelError("Reply was not valid JSON") from e
+    rows = data.get("verdicts") if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        raise ModelError("Reply had no verdict list")
+    known, found = {c.id: c for c in candidates}, {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("id") not in known:
+            continue
+        if not isinstance(row.get("is_signal"), bool) or row.get("stage") not in STAGES:
+            continue
+        quote = str(row.get("quote") or "")
+        found[row["id"]] = Verdict(row["is_signal"], row["stage"], quote,
+                                   str(row.get("reason") or ""),
+                                   quote_exists(quote, known[row["id"]]))
+    return found
+
+
+def agree(a: Verdict, b: Verdict) -> bool:
+    if a.is_signal != b.is_signal:
+        return False
+    if not a.is_signal:
+        return True
+    # A claimed signal needs a real quote from both sides.
+    return a.stage == b.stage and a.quote_verified and b.quote_verified
+
+
+def _payload(candidates: list[Candidate]) -> str:
+    return json.dumps([asdict(c) for c in candidates], ensure_ascii=False)
+
+
+def load_prompt(name: str) -> str:
+    return (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
+
+
+class CrossChecker:
+    def __init__(self, primary, second=None, judge=None, analyst_prompt: str | None = None,
+                 debate_prompt: str | None = None):
+        self.primary, self.second, self.judge = primary, second, judge
+        self.analyst_prompt = analyst_prompt or load_prompt("analyst")
+        self.debate_prompt = debate_prompt or load_prompt("debate")
+
+    def _judge_all(self, model, candidates: list[Candidate]) -> dict[str, Verdict]:
+        reply = model.ask(f"{self.analyst_prompt}\n\n<evidence>\n{_payload(candidates)}\n</evidence>")
+        return parse(reply.text, candidates)
+
+    def _debate(self, model, open_items: list[Candidate], mine: dict, theirs: dict) -> dict[str, Verdict]:
+        opinions = [{"id": c.id, "your_answer": asdict(mine[c.id]),
+                     "other_answer": asdict(theirs[c.id])} for c in open_items]
+        reply = model.ask(
+            f"{self.debate_prompt}\n\n<evidence>\n{_payload(open_items)}\n</evidence>\n\n"
+            f"<opinions>\n{json.dumps(opinions, ensure_ascii=False)}\n</opinions>")
+        return parse(reply.text, open_items)
+
+    @staticmethod
+    def _gemini_only(c: Candidate, verdict: Verdict | None, note: str) -> Result:
+        if verdict is None:
+            return Result(c.id, c.theme, NO_RESULT, None, note="Primary model gave no usable answer")
+        return Result(c.id, c.theme, NOT_CROSS_CHECKED, verdict, {"primary": verdict}, note)
+
+    def run(self, candidates: list[Candidate]) -> list[Result]:
+        if not candidates:
+            return []
+        first = self._judge_all(self.primary, candidates)
+        if self.second is None:
+            return [self._gemini_only(c, first.get(c.id), "Second model not configured") for c in candidates]
+        try:
+            second = self._judge_all(self.second, candidates)
+        except BudgetExceeded:
+            return [self._gemini_only(c, first.get(c.id), "Monthly budget reached") for c in candidates]
+        except ModelError as e:
+            return [self._gemini_only(c, first.get(c.id), f"Second model failed: {e}") for c in candidates]
+
+        results: dict[str, Result] = {}
+        open_items: list[Candidate] = []
+        for c in candidates:
+            a, b = first.get(c.id), second.get(c.id)
+            if a is None or b is None:
+                results[c.id] = self._gemini_only(c, a, "Second model gave no usable answer")
+            elif agree(a, b):
+                results[c.id] = Result(c.id, c.theme, AGREED, a, {"primary": a, "second": b})
+            else:
+                open_items.append(c)
+
+        if open_items:
+            note = ""
+            a2, b2 = dict(first), dict(second)
+            try:
+                # Both see the round-one answers, so neither gets the last word.
+                new_a = self._debate(self.primary, open_items, first, second)
+                new_b = self._debate(self.second, open_items, second, first)
+                a2.update(new_a)
+                b2.update(new_b)
+            except BudgetExceeded:
+                note = "Monthly budget reached before the debate finished"
+            except ModelError as e:
+                note = f"Debate failed: {e}"
+            disputed = []
+            for c in open_items:
+                opinions = {"primary": a2[c.id], "second": b2[c.id]}
+                if not note and agree(a2[c.id], b2[c.id]):
+                    results[c.id] = Result(c.id, c.theme, AGREED_AFTER_DEBATE, a2[c.id], opinions)
+                else:
+                    results[c.id] = Result(c.id, c.theme, DISPUTED, None, opinions, note)
+                    disputed.append(c)
+            self._add_judge(disputed, results)
+        return [results[c.id] for c in candidates]
+
+    def _add_judge(self, disputed: list[Candidate], results: dict[str, Result]) -> None:
+        """A third opinion is shown next to the other two. It does not settle the dispute."""
+        if not disputed or self.judge is None:
+            return
+        try:
+            for cid, verdict in self._judge_all(self.judge, disputed).items():
+                results[cid].opinions["judge"] = verdict
+        except (BudgetExceeded, ModelError) as e:
+            for c in disputed:
+                results[c.id].note = (results[c.id].note + f" No third opinion: {e}").strip()
+
+
+def signal_level(result: Result, candidate: Candidate) -> str:
+    """Confirmed needs both checks: the models agree and three kinds of source show it."""
+    if result.final is None or not result.final.is_signal or not result.final.quote_verified:
+        return "Unconfirmed"
+    kinds = len({e["kind"] for e in candidate.evidence})
+    if kinds >= 3 and result.tag in (AGREED, AGREED_AFTER_DEBATE):
+        return "Confirmed"
+    return "Emerging" if kinds >= 2 else "Unconfirmed"
