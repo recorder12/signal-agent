@@ -1,4 +1,4 @@
-"""Reads every Layer 1 source once and reports what came back. Uses no key and saves nothing."""
+"""Reads every Layer 1 source once and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
 import sys
@@ -12,10 +12,15 @@ def main() -> int:
     theme = next(t for t in layer_1.THEMES if t["id"] == "silicon-photonics")
     span = arxiv.window(today, 28)
 
+    def themes():
+        out = layer_1.papers(today)
+        top = sorted(out["themes"].items(), key=lambda r: -abs(r[1]["z"]))[:12]
+        picked = [t["id"] for t in layer_1.pick(layer_1.THEMES, out["themes"], {})]
+        return f"{out['from']} to {out['to']}, {out['total']} papers, judged {picked}, top {top}"
+
     def week():
-        rows = arxiv.all_papers(arxiv.window(span[1], 3))
-        top = sorted(arxiv.phrase_counts(rows)["counts"].items(), key=lambda r: -r[1])[:8]
-        return f"{len(rows)} papers in three days, phrases {top}"
+        out = layer_1.discover(today, {})
+        return f"{out['papers']} papers, {[(p['phrase'], p['papers'], p['usual']) for p in out['phrases']]}"
 
     def filing():
         total, hits = sec.search(theme["filings"], span)
@@ -26,7 +31,7 @@ def main() -> int:
         total, rows = arxiv.query(f"{arxiv.phrases(theme['papers'])} AND {arxiv.dates(*span)}", 0, 3)
         return f"{total} papers, all arXiv {arxiv.count(None, span)}, newest {rows[0]['date']} {rows[0]['title'][:80]}"
 
-    for name, job in (("arXiv theme", paper), ("SEC", filing), ("arXiv week", week)):
+    for name, job in (("arXiv theme", paper), ("SEC", filing), ("arXiv themes", themes), ("arXiv phrases", week)):
         try:
             print(f"::notice title={name}::{job()}")
         except Exception as e:

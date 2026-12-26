@@ -6,10 +6,12 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: python -m signal_agent.collect_check
+        env:
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}

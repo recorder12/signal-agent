@@ -8,7 +8,7 @@ import time
 import urllib.parse
 from datetime import date
 
-from .web import SourceError, fetch
+from .web import SourceError, contact, fetch
 
 URL = "https://efts.sec.gov/LATEST/search-index"
 FORMS = "10-K,10-Q,8-K,S-1"
@@ -19,6 +19,8 @@ def search(phrase: str, span: tuple[date, date], get=fetch, sleep=time.sleep) ->
     url = f"{URL}?" + urllib.parse.urlencode({
         "q": f'"{phrase}"', "forms": FORMS, "dateRange": "custom",
         "startdt": span[0].isoformat(), "enddt": span[1].isoformat()})
+    if get is fetch and not contact():
+        raise SourceError("SEC needs a contact address: add the secret CONTACT_EMAIL")
     for attempt in range(4):
         sleep(PAUSE if attempt == 0 else 3 * 2 ** attempt)
         try:

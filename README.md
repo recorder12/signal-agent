@@ -33,4 +33,4 @@ python -m signal_agent.run layer-3
 cd web && npm install && npm run dev
 ```
 
-Layer 1 calls the models only when `MONGODB_URI`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` are all set, because the spending cap is kept in the database. Without them it only collects and counts.
+Layer 1 calls the models only when `MONGODB_URI`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` are all set, because the spending cap is kept in the database. Without them it only collects and counts. `CONTACT_EMAIL` is required to read SEC filings: SEC asks automated readers for a contact address.

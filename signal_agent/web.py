@@ -12,10 +12,14 @@ class SourceError(Exception):
     pass
 
 
+def contact() -> str:
+    """A real address, kept in GitHub Secrets because this repository is public."""
+    return os.environ.get("CONTACT_EMAIL", "").strip()
+
+
 def agent() -> str:
     # SEC and arXiv ask automated readers to say who they are. SEC wants "Name email".
-    contact = os.environ.get("CONTACT") or "recorder12@users.noreply.github.com"
-    return f"Signal Agent {contact}"
+    return f"Signal Agent {contact() or 'https://github.com/recorder12/signal-agent'}"
 
 
 def fetch(url: str, timeout: int = 90) -> bytes:
