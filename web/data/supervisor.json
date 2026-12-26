@@ -1,47 +1,32 @@
 {
- "at": "2026-12-26T18:35:36+00:00",
- "pass": 26,
- "fail": 4,
+ "at": "2026-12-26T18:44:34+00:00",
+ "pass": 27,
+ "fail": 2,
  "unknown": 0,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Most counts, dates, filings and spending match outside records. Two checks failed: one physics keyword count is too low, and the published reason for Camera trajectory goes beyond its evidence. Do not rely on the keyword counts by field or the Camera trajectory verdict until they are fixed.",
+  "summary": "The counts, filings, raises and spending all passed their checks. One verdict cannot be relied on: Camera trajectory is published as a real, spreading change, but its reason is blank and it failed the evidence check. The same check has failed in every earlier supervisor check listed today, and no agent was restarted.",
   "findings": [
    {
-    "agent": "Layer 1",
-    "problem": "The check 'Keyword counts by field are right' failed: physics shows 23 papers for root mean square error, but the recount found 27, which is outside the 10% allowance.",
+    "agent": "Cross-check",
+    "problem": "Camera trajectory is published as a real change that is spreading, but its reason is empty and the check 'Reasons fit the evidence' fails for it.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "The check 'Reasons fit the evidence' failed: the published reason for Camera trajectory goes beyond the evidence.",
-    "serious": true
-   },
-   {
-    "agent": "Cross-check",
-    "problem": "'Reasons fit the evidence' also failed in all seven earlier supervisor checks listed today, and none of them restarted an agent.",
+    "problem": "'Reasons fit the evidence' also failed in all seven earlier supervisor checks listed today, from 17:10 to 18:35 UTC, with nothing restarted.",
     "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "The verdicts are inconsistent: Brown dwarf is rejected because survey and data releases such as Gaia explain its surge, while Gaia and Epoch astrometry are accepted as real signals with reasons that cite Gaia data.",
-    "serious": false
-   },
-   {
-    "agent": "Cross-check",
-    "problem": "Gaia is rated 'Emerging', but its own evidence shows company filings using the phrase fell from 11 to 1 against last year, and the reason does not mention this.",
+    "problem": "Brown dwarf is rejected because survey and data releases such as Gaia explain its surge, yet Gaia and Epoch astrometry are accepted as real changes on reasons that cite Gaia data or data releases.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 1",
-    "why": "Recount keywords by field; physics root mean square error shows 23, recount found 27."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -60,7 +45,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Filings",
@@ -78,7 +63,7 @@
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T18:31 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T18:40 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
@@ -102,7 +87,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "39 entries compared with GitHub's record."
+   "detail": "40 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -120,13 +105,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-10-26, picked at random: 9,882 papers stored, 9,882 at arXiv."
+   "detail": "Week of 2026-04-06, picked at random: 6,529 papers stored, 6,529 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: MiniMax-H3 36 shown, 36 found; 3D geometry 83 shown, 83 found; Camera trajectory 62 shown, 62 found; token compression 37 shown, 37 found; Action model 404 shown, 404 found."
+   "detail": "Counted again a second way: Physical plausibility 37 shown, 37 found; reflection symmetry 37 shown, 37 found; Graviton 96 shown, 96 found; Camera trajectory 62 shown, 62 found; MiniMax-H3 36 shown, 36 found."
   },
   {
    "agent": "Layer 1",
@@ -137,8 +122,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "fail",
-   "detail": "42 fields. physics, root mean square error: 23 shown, 27 found."
+   "status": "pass",
+   "detail": "42 fields. cs.CV, spatial localization: 20 shown, 20 found; hep-th, Oscillator: 16 shown, 16 found; math.NA, quadrature rule: 12 shown, 12 found; math, cokernel: 23 shown, 23 found; hep-th, point correlator: 12 shown, 12 found; astro-ph.GA, Absorption line: 15 shown, 15 found."
   },
   {
    "agent": "Cross-check",
@@ -180,7 +165,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -192,7 +177,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-02: 196 stored, 196 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -216,7 +201,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$3.36 recorded, $3.36 shown at the last run, cap $20."
+   "detail": "$3.49 recorded, $3.49 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -225,19 +210,26 @@
    "detail": "$0.64 recorded, $0.64 shown at the last run, cap $20."
   },
   {
-   "agent": "Layer 1",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The check 'Keyword counts by field are right' failed: physics shows 23 papers for root mean square error, but the recount found 27, which is outside the 10% allowance."
-  },
-  {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check 'Reasons fit the evidence' failed: the published reason for Camera trajectory goes beyond the evidence."
+   "detail": "Camera trajectory is published as a real change that is spreading, but its reason is empty and the check 'Reasons fit the evidence' fails for it."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T18:44:34+00:00",
+   "pass": 27,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Reasons fit the evidence",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T18:35:36+00:00",
    "pass": 26,
