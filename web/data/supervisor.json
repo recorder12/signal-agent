@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T19:16:40+00:00",
+ "at": "2026-12-26T19:17:40+00:00",
  "pass": 33,
  "fail": 1,
  "unknown": 0,
@@ -8,21 +8,16 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "No check fails now, and the main counts match outside sources. But the Camera trajectory verdict is published as a spreading signal with no reason given. Layer 1's counts by field also failed in two earlier checks today, so today's pass on a sample does not fully clear them.",
+  "summary": "The numbers for papers, filings, funding, hiring and Census data all pass their checks. One published verdict, Camera trajectory, is called a spreading signal but gives no reason, so do not rely on it yet. Cross-check was also flagged in all seven earlier supervisor checks today, and no agent was restarted.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "Camera trajectory is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" read only 7 reasons for 8 verdicts.",
+    "problem": "The Camera trajectory verdict is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" covered only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "All seven earlier supervisor checks listed today, from 18:35 to 19:10 UTC, reported a problem with Cross-check, and none of them records a restart.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 1",
-    "problem": "\"Keyword counts by field are right\" failed at 18:35 and again at 19:10 UTC, and it passes now although the published Layer 1 run is still the one from 18:50, so the current pass on six listed keywords does not show that the earlier mismatch was fixed.",
+    "problem": "All seven earlier supervisor checks listed today, from 18:44 to 19:16 UTC, recorded a Cross-check problem, and none of them restarted an agent.",
     "serious": false
    }
   ],
@@ -45,13 +40,13 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Funding",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T18:31 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T19:16 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Filings",
@@ -99,7 +94,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "45 entries compared with GitHub's record."
+   "detail": "46 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -117,13 +112,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-12-29, picked at random: 3,709 papers stored, 3,708 at arXiv."
+   "detail": "Week of 2026-09-07, picked at random: 8,089 papers stored, 8,089 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: GPT-6.2 53 shown, 53 found; Dexterous hand 57 shown, 57 found; Visual token 210 shown, 210 found; 3D geometry 83 shown, 83 found; Neon 52 shown, 52 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; GPT-6.2 53 shown, 53 found; Video large language model (Video LLM) 43 shown, 43 found; Epoch astrometry 43 shown, 43 found; Hand object interaction 45 shown, 45 found."
   },
   {
    "agent": "Layer 1",
@@ -135,7 +130,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, rp spectra: 13 shown, 13 found; quant-ph, zero field: 12 shown, 13 found; cs.CL, full duplex: 14 shown, 14 found; math.NA, quadrature rule: 12 shown, 12 found; eess.SY, spacecraft: 13 shown, 13 found; cond-mat.str-el, Hubbard: 70 shown, 71 found."
+   "detail": "42 fields. cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; cs.RO, Tool call: 13 shown, 13 found; cs.CV, Action chunk: 15 shown, 15 found; astro-ph.SR, Astrometry: 47 shown, 47 found; quant-ph, magnet: 17 shown, 17 found; physics, energy dissipation: 17 shown, 17 found."
   },
   {
    "agent": "Cross-check",
@@ -177,7 +172,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -189,7 +184,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-18: 193 stored, 193 at SEC."
+   "detail": "2026-12-01: 203 stored, 204 at SEC."
   },
   {
    "agent": "Funding",
@@ -207,7 +202,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Insurance, Security & Public Safety, Education & Instruction, Mechanical Engineering."
+   "detail": "Counted again from Indeed's file: Personal Care & Home Health, Mechanical Engineering, Security & Public Safety, IT Systems & Solutions."
   },
   {
    "agent": "Hiring",
@@ -231,7 +226,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.26 recorded, $3.90 shown at the last run, cap $20."
+   "detail": "$4.38 recorded, $4.26 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -243,10 +238,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Camera trajectory is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" read only 7 reasons for 8 verdicts."
+   "detail": "The Camera trajectory verdict is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" covered only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T19:17:40+00:00",
+   "pass": 33,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T19:16:40+00:00",
    "pass": 33,
