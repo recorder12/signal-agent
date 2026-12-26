@@ -1,31 +1,72 @@
 {
- "at": "2026-12-26T14:43:01+00:00",
- "pass": 7,
- "fail": 0,
+ "at": "2026-12-26T14:54:51+00:00",
+ "pass": 16,
+ "fail": 9,
  "unknown": 0,
- "waiting": 3,
+ "waiting": 2,
  "restarted": [
-  "Layer 1"
+  "Weekly report"
  ],
  "decision": {
   "by": "claude-opus-5-6",
-  "verdict": "trust",
-  "summary": "The only results published now are Layer 3's Census and Connecticut numbers, and they passed every check. Layer 1 and the Weekly report have not published yet, so there is nothing from them to rely on. Spending is far below the caps, and nothing needs to be run again.",
+  "verdict": "careful",
+  "summary": "Paper totals, Census figures and spending passed their checks. Two keyword counts on the site are proven too low, and several keyword names or verdicts say more than the evidence supports. Do not rely on the keyword lists or the model verdicts until they are redone and checked again.",
   "findings": [
    {
-    "agent": "Layer 3",
-    "problem": "The Connecticut starting figure for Software Publishers is shown as 50, but listing the companies one by one gives 51; this small gap does not change the reported rise to 304.",
+    "agent": "Layer 1",
+    "problem": "The keyword count check failed: Neon is shown with 43 papers, but a second count found 52.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The count by field check failed: 'hubbard model' in cond-mat is shown with 56 papers, but 67 were found.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "Some names say more than the phrase counted: 'jev' is shown as JevRerank, 'weight-space' as Weight-Space Foundation Model, and 'on-policy' as On-policy reinforcement learning.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The phrase 'deepseek-v4 1-flash' is shown as DeepSeek V4 Flash, which drops the '1' and may name a different model from the one counted.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The phrase 'optimal error' is shown as Optimal error bound, which is narrower than what was counted.",
     "serious": false
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "The reasons check failed for Astrometry: its published reason goes beyond the evidence, and it calls output 'consistent' although papers rose 109.4%.",
+    "serious": true
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "Neon is labelled 'fading' although its papers are shown up 258.8% on the month and 109.4% on the year, and the verdict used the wrong count of 43.",
+    "serious": true
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 1",
+    "why": "Recount Neon and hubbard model, and correct names that do not match their phrases."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Layer 1",
    "check": "Ran on time",
-   "status": "waiting",
-   "detail": "It has what it needs, but has not published yet."
+   "status": "pass",
+   "detail": "Last successful run ended 0 hours ago."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "The update time is real",
+   "status": "pass",
+   "detail": "It says it updated at 2026-12-26T14:43 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
@@ -43,13 +84,73 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "waiting",
-   "detail": "It has not published anything yet."
+   "detail": "It has what it needs, but has not published yet."
   },
   {
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "10 entries compared with GitHub's record."
+   "detail": "12 entries compared with GitHub's record."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "The paper count matches arXiv",
+   "status": "pass",
+   "detail": "It counted 11,955 papers for the last week. arXiv's search counts 11,955."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "The database agrees with the site",
+   "status": "pass",
+   "detail": "Database updated 2026-12-26, site 2026-12-26. Papers in the last week: 11,955 stored, 11,955 shown."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Past weeks match arXiv",
+   "status": "pass",
+   "detail": "Week of 2025-05-19, picked at random: 6,833 papers stored, 6,833 at arXiv."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Keyword counts are right",
+   "status": "fail",
+   "detail": "Counted again a second way: Neon 43 shown, 52 found."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Stored papers exist, with the right date",
+   "status": "pass",
+   "detail": "8 stored papers looked up on arXiv. Wrong date: 0. Not found: 0."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Keyword counts by field are right",
+   "status": "fail",
+   "detail": "42 fields. cond-mat, hubbard model: 56 shown, 67 found."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Agreement tags are honest",
+   "status": "pass",
+   "detail": "8 verdicts compared with what each model said."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Quotes are in the sources",
+   "status": "pass",
+   "detail": "8 verdicts searched again."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Both models were really called",
+   "status": "pass",
+   "detail": "Receipts from the model companies in the last 45 days: Gemini 2, Claude 3."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Reasons fit the evidence",
+   "status": "fail",
+   "detail": "Reason goes beyond the evidence: Astrometry."
   },
   {
    "agent": "Layer 3",
@@ -73,16 +174,74 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.16 recorded, $0.09 shown at the last run, cap $20."
+   "detail": "$0.25 recorded, $0.20 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.02 recorded, $0.02 shown at the last run, cap $20."
+   "detail": "$0.17 recorded, $0.08 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The keyword count check failed: Neon is shown with 43 papers, but a second count found 52."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The count by field check failed: 'hubbard model' in cond-mat is shown with 56 papers, but 67 were found."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Some names say more than the phrase counted: 'jev' is shown as JevRerank, 'weight-space' as Weight-Space Foundation Model, and 'on-policy' as On-policy reinforcement learning."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The phrase 'deepseek-v4 1-flash' is shown as DeepSeek V4 Flash, which drops the '1' and may name a different model from the one counted."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The reasons check failed for Astrometry: its published reason goes beyond the evidence, and it calls output 'consistent' although papers rose 109.4%."
+  },
+  {
+   "agent": "Cross-check",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Neon is labelled 'fading' although its papers are shown up 258.8% on the month and 109.4% on the year, and the verdict used the wrong count of 43."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T14:54:51+00:00",
+   "pass": 16,
+   "fail": 9,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [
+    "Layer 1: Keyword counts are right",
+    "Layer 1: Keyword counts by field are right",
+    "Cross-check: Reasons fit the evidence",
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Layer 1: Claude found a problem",
+    "Cross-check: Claude found a problem",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [
+    "Weekly report"
+   ],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T14:43:01+00:00",
    "pass": 7,
@@ -139,5 +298,6 @@
    "problems": [],
    "restarted": []
   }
- ]
+ ],
+ "audited": "2026-12-26T14:43:21+00:00"
 }
