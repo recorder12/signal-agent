@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Warning } from "@/components/Warning";
 import { GapChart } from "@/components/GapChart";
 import { day, layer3, num, pct, periodLabel, sectors, total, type CtRow } from "@/lib/layer3";
 
@@ -23,6 +24,7 @@ export default function Layer3Page() {
   const hasYear = rows.some((r) => r.yoy_12m != null);
   return (
     <>
+      <Warning agents={["Layer 3"]} />
       <section className="lead">
         <h1>Business formation</h1>
         <p>Applications for a US employer ID number, by sector. An application is an intention to start a business, not an open business.</p>

@@ -1,0 +1,313 @@
+"""The supervisor. It does not believe what the other agents say.
+
+Every claim is compared with something the agent could not have written itself: GitHub's own
+record of runs, the database, the original source, or the receipts of the model companies.
+Plain code decides. A model is asked only whether a written reason fits its evidence.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import random
+import re
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from . import layer_3, report, trends
+from .budget import task_name
+from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
+                         same_answer)
+from .web import SourceError, fetch
+
+PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
+# How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
+AGENTS = {"Layer 1": ("layer-1.yml", timedelta(hours=30)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+          "Weekly report": ("report.yml", timedelta(days=8))}
+BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
+SLACK = timedelta(minutes=2)
+
+
+class GitHub:
+    """GitHub's record of what ran. The agents cannot edit it."""
+
+    def __init__(self, token: str, repository: str):
+        self.token, self.base = token, f"https://api.github.com/repos/{repository}/actions/workflows"
+
+    def _call(self, path: str, body: dict | None = None):
+        request = urllib.request.Request(f"{self.base}/{path}", json.dumps(body).encode() if body else None, {
+            "Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json", "User-Agent": "Signal Agent"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as r:
+                text = r.read()
+        except OSError as e:
+            raise SourceError(f"GitHub: {e}") from e
+        return json.loads(text) if text else None
+
+    def runs(self, workflow: str) -> list[dict]:
+        rows = self._call(f"{workflow}/runs?per_page=50")["workflow_runs"]
+        return [{"start": when(r["run_started_at"]), "end": when(r["updated_at"]), "result": r["conclusion"], "state": r["status"],
+                 "url": r["html_url"]} for r in rows]
+
+    def start(self, workflow: str) -> None:
+        self._call(f"{workflow}/dispatches", {"ref": "main"})
+
+
+def when(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def inside(at: datetime, runs: list[dict]) -> dict | None:
+    return next((r for r in runs if r["start"] - SLACK <= at <= r["end"] + SLACK), None)
+
+
+class Notes:
+    def __init__(self):
+        self.rows: list[dict] = []
+
+    def add(self, agent: str, check: str, status: str, detail: str) -> None:
+        self.rows.append({"agent": agent, "check": check, "status": status, "detail": detail})
+
+    def test(self, agent: str, check: str, good: bool, detail: str) -> None:
+        self.add(agent, check, PASS if good else FAIL, detail)
+
+    def attempt(self, agent: str, check: str, job) -> None:
+        """If the supervisor itself cannot look, the answer is "could not check", never "pass"."""
+        try:
+            good, detail = job()
+            self.test(agent, check, good, detail)
+        except (SourceError, OSError, KeyError, ValueError, TypeError, ET.ParseError) as e:
+            self.add(agent, check, UNKNOWN, f"Could not check: {type(e).__name__} {str(e)[:120]}".strip())
+
+
+# ---- did it really run? --------------------------------------------------
+
+def check_runs(notes: Notes, now: datetime, runs: dict[str, list[dict]], claims: dict[str, str | None]) -> list[str]:
+    """Returns the agents that should be started again."""
+    late = []
+    for agent, (_, patience) in AGENTS.items():
+        claim, record = claims.get(agent), runs[agent]
+        if claim is None:
+            notes.add(agent, "Ran on time", WAITING, "It has not published anything yet.")
+            continue
+        busy = any(r["state"] != "completed" for r in record)
+        good = [r for r in record if r["result"] == "success"]
+        age = now - max((r["end"] for r in good), default=datetime.min.replace(tzinfo=timezone.utc))
+        on_time = age <= patience
+        notes.test(agent, "Ran on time", on_time, f"Last successful run ended {age.total_seconds() / 3600:.0f} hours ago." if good else "GitHub has no successful run.")
+        if not on_time and not busy:
+            late.append(agent)
+        run = inside(when(claim), record)
+        notes.test(agent, "The update time is real", run is not None,
+                   f"It says it updated at {claim[:16]} UTC. " + ("GitHub shows a run at that time." if run else "GitHub shows no run at that time."))
+    return late
+
+
+def check_log(notes: Notes, activity: list[dict], runs: dict[str, list[dict]], now: datetime) -> None:
+    recent = [e for e in activity if when(e["at"]) > now - timedelta(days=14) and "by hand" not in e["detail"]]
+    false = [e for e in recent if e["layer"] in BY_LAYER and not inside(when(e["at"]), runs[BY_LAYER[e["layer"]]])]
+    notes.test("Activity log", "Every entry belongs to a real run", not false,
+               f"{len(recent)} entries compared with GitHub's record." if not false else
+               f"{len(false)} of {len(recent)} have no run behind them, first: {false[0]['title'][:80]}")
+
+
+# ---- is Layer 1 right? ---------------------------------------------------
+
+def arxiv_total(start: date, end: date, get=fetch) -> int:
+    """arXiv's search service counts for itself. The agent uses a different service."""
+    query = urllib.parse.urlencode({"search_query": f"submittedDate:[{start:%Y%m%d}0000 TO {end:%Y%m%d}2359]", "max_results": 1})
+    total = ET.fromstring(get(f"https://export.arxiv.org/api/query?{query}")).findtext("{http://a9.com/-/spec/opensearch/1.1/}totalResults")
+    if not total or int(total) == 0:
+        raise SourceError("arXiv search gave no total")
+    return int(total)
+
+
+def arxiv_dates(ids: list[str], get=fetch) -> dict[str, str]:
+    atom = "{http://www.w3.org/2005/Atom}"
+    root = ET.fromstring(get("https://export.arxiv.org/api/query?" + urllib.parse.urlencode({"id_list": ",".join(ids), "max_results": len(ids)})))
+    out = {}
+    for e in root.findall(f"{atom}entry"):
+        found = re.search(r"/abs/(.+?)(?:v\d+)?$", e.findtext(f"{atom}id") or "")
+        if found:
+            out[found[1]] = (e.findtext(f"{atom}published") or "")[:10]
+    if not out:
+        raise SourceError("arXiv search returned none of the sampled papers")
+    return out
+
+
+def recount(phrase: str, papers: list[dict]) -> int:
+    """A second way to count, written apart from the agent's: search the plain text."""
+    *head, last = phrase.split(" ")
+    ending = f"(?:{re.escape(last)}s?|{re.escape(last[:-1])}ies)" if last.endswith("y") else f"{re.escape(last)}s?"
+    pattern = re.compile(r"(?<![a-z0-9+\-])" + r"\s+".join([*map(re.escape, head), ending]) + r"(?![a-z0-9+\-])")
+    return sum(bool(pattern.search(f"{p['title']}. {p['text']}".lower())) for p in papers)
+
+
+def check_layer_1(notes: Notes, data: dict, box: dict | None, get=fetch, pick=random.sample) -> None:
+    name, papers = "Layer 1", data["papers"]
+    end = date.fromisoformat(papers["through"])
+    claimed = next(c for c in papers["categories"] if c["code"] == "ALL")["periods"]["week"]["now"]
+
+    def total():
+        real = arxiv_total(end - timedelta(days=6), end, get)
+        return abs(claimed - real) <= max(20, real * 0.03), f"It counted {claimed:,} papers for the last week. arXiv's search counts {real:,}."
+    notes.attempt(name, "The paper count matches arXiv", total)
+
+    if box is None:
+        notes.add(name, "The database agrees", UNKNOWN, "The database is not connected.")
+        return
+
+    def database():
+        day, state = data["run_at"][:10], box["meta"]["state"]["updated"]
+        stored = box["weeks"][(end - timedelta(days=6)).isoformat()]["papers"]
+        return state >= day and stored == claimed, f"Database updated {state}, site {day}. Papers in the last week: {stored:,} stored, {claimed:,} shown."
+    notes.attempt(name, "The database agrees with the site", database)
+
+    latest = [p for k in trends.weeks_back(end - timedelta(days=6), 0, 4) for p in box["recent"].week(k)]
+
+    def keywords():
+        rows = papers["keywords"]["month"]["rising"]
+        if not rows:
+            return True, "No keyword was reported."
+        sample = pick(rows, min(5, len(rows)))
+        counts = [(r["name"], r["now"], recount(r["phrase"], latest)) for r in sample]
+        wrong = [c for c in counts if abs(c[1] - c[2]) > max(3, c[2] * 0.1)]
+        return not wrong, "Counted again a second way: " + "; ".join(f"{n} {a} shown, {b} found" for n, a, b in (wrong or counts)) + "."
+    notes.attempt(name, "Keyword counts are right", keywords)
+
+    def sampled():
+        sample = pick(latest, min(8, len(latest)))
+        real = arxiv_dates([p["id"] for p in sample], get)
+        wrong = [p["id"] for p in sample if p["id"] in real and real[p["id"]] != p["created"]]
+        missing = [p["id"] for p in sample if p["id"] not in real]
+        return bool(sample) and not wrong and len(missing) <= 1, f"{len(sample)} stored papers looked up on arXiv. Wrong date: {len(wrong)}. Not found: {len(missing)}."
+    notes.attempt(name, "Stored papers exist, with the right date", sampled)
+
+
+# ---- did the models really judge, and honestly? --------------------------
+
+def check_verdicts(notes: Notes, data: dict, calls: list[dict] | None, auditor=None) -> None:
+    name, checked = "Cross-check", data.get("checked") or {}
+    judged = {k: r for k, r in checked.items() if r["tag"] != NO_RESULT}
+    if not checked:
+        notes.add(name, "Two models judged", WAITING, "Nothing has been judged yet.")
+        return
+    if not judged:
+        notes.test(name, "Two models judged", False, "No keyword got a verdict.")
+        return
+    bad_tag, bad_quote = [], []
+    for r in judged.values():
+        said = {k: Verdict(**v) for k, v in r["opinions"].items()}
+        first = {k: Verdict(**v) for k, v in (r.get("blind") or {}).items()}
+        a, b = said.get("primary"), said.get("second")
+        if r["tag"] in (AGREED, AGREED_AFTER_DEBATE):
+            same = bool(a and b) and same_answer(a, b)
+            blind = len(first) == 2 and same_answer(*first.values()) and all(v.quote_verified or not v.is_signal for v in first.values())
+            if not same or blind != (r["tag"] == AGREED):
+                bad_tag.append(r["name"])
+        elif r["tag"] == DISPUTED and a and b and same_answer(a, b) and not r["note"]:
+            bad_tag.append(r["name"])
+        candidate = Candidate("", r["name"], r["evidence"])
+        if any(v.quote_verified and not quote_exists(v.quote, candidate) for v in said.values()):
+            bad_quote.append(r["name"])
+    notes.test(name, "Agreement tags are honest", not bad_tag, f"{len(judged)} verdicts compared with what each model said." if not bad_tag else f"Wrong tag: {', '.join(bad_tag)}.")
+    notes.test(name, "Quotes are in the sources", not bad_quote, f"{len(judged)} verdicts searched again." if not bad_quote else f"Quote not found: {', '.join(bad_quote)}.")
+
+    if calls is None:
+        notes.add(name, "Both models were really called", UNKNOWN, "The database is not connected.")
+    else:
+        # Verdicts on unchanged evidence are reused, so the receipts can be older than the last run.
+        task = task_name(load_prompt("analyst"))
+        kept = [c for c in calls if c.get("receipt") and c.get("task") == task]
+        made = {p: sum(c["provider"] == p for c in kept) for p in ("gemini", "claude")}
+        notes.test(name, "Both models were really called", all(made.values()),
+                   f"Receipts from the model companies in the last 45 days: Gemini {made['gemini']}, Claude {made['claude']}.")
+
+    if auditor is not None:
+        def audit():
+            rows = [{"n": i, "text": r["final"]["reason"], "evidence": [e["text"] for e in r["evidence"]]}
+                    for i, r in enumerate(judged.values()) if r["final"]]
+            if not rows:
+                return True, "No keyword had a final verdict."
+            text = json.dumps(rows, ensure_ascii=False)
+            reply = auditor.ask(load_prompt("supervisor"), f"<reasons>\n{text}\n</reasons>", 2048).text
+            listed = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip()))["unsupported"]
+            names = [r["name"] for r in judged.values()]
+            wrong = [names[u["n"]] for u in listed if isinstance(u.get("n"), int) and 0 <= u["n"] < len(names)]
+            return not wrong, f"A larger model read {len(rows)} reasons next to their evidence." if not wrong else f"Reason goes beyond the evidence: {', '.join(wrong)}."
+        try:
+            notes.attempt(name, "Reasons fit the evidence", audit)
+        except Exception as e:  # budget or model trouble is not the agent's fault
+            notes.add(name, "Reasons fit the evidence", UNKNOWN, f"Could not check: {type(e).__name__}")
+
+
+def check_spending(notes: Notes, usage: dict, ledger, month: str) -> None:
+    for provider in ("claude", "gemini"):
+        real, shown = ledger.spent(f"{provider}:{month}"), usage[provider]["spent"] if usage["month"] == month else 0
+        notes.test("Budget", f"{provider.title()} spending is true and under the cap", real <= usage[provider]["cap"] and shown <= real + 0.001,
+                   f"${real:.2f} recorded, ${shown:.2f} shown at the last run, cap ${usage[provider]['cap']:.0f}.")
+
+
+# ---- Layer 3 and the report ----------------------------------------------
+
+def check_layer_3(notes: Notes, data: dict, get=layer_3.fetch, pick=random.sample) -> None:
+    def census():
+        rows = {(r["naics_sector"], r["year"]): r for r in csv.DictReader(io.StringIO(get(layer_3.BFS_URL).decode("utf-8-sig")))
+                if (r["sa"], r["geo"], r["series"]) == ("U", "US", "BA_BA")}
+        y, m = map(int, data["census"]["latest_month"].split("-"))
+        months = [(y - (m - i <= 0), (m - i - 1) % 12) for i in range(3)]
+        sample = pick(data["census"]["sectors"], 4)
+        wrong = []
+        for s in sample:
+            real = sum(int(rows[s["code"], str(yy)][layer_3.MONTHS[mm]]) for yy, mm in months)
+            if abs(real - s["applications_3m"]) > real * 0.01:
+                wrong.append(f"{s['name']} {s['applications_3m']:,} shown, {real:,} at Census")
+        return not wrong, f"{len(sample)} sectors added up again from the Census file." if not wrong else "; ".join(wrong) + "."
+    if data.get("census"):
+        notes.attempt("Layer 3", "Numbers match the Census file", census)
+
+
+def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Path | None) -> None:
+    if latest is None:
+        notes.add("Weekly report", "Numbers come from the data", WAITING, "No report has been written yet.")
+        return
+    ok = pdf is not None and pdf.exists() and pdf.read_bytes()[:4] == b"%PDF" and pdf.stat().st_size > 5000
+    notes.test("Weekly report", "The PDF is a real file", ok, f"{pdf.stat().st_size // 1024} KB." if ok else "The PDF is missing or broken.")
+    if facts and facts["week_through"] == latest["through"]:
+        allowed = report._numbers(json.dumps(facts, ensure_ascii=False))
+        extra = {n for s in [latest["headline"], *report._all(latest)] for n in report._numbers(s)} - allowed
+        notes.test("Weekly report", "Numbers come from the data", not extra, "Every number was found in the data." if not extra else f"Not in the data: {', '.join(sorted(extra)[:6])}.")
+
+
+def summary(notes: Notes, now: datetime, previous: dict | None, restarted: list[str]) -> dict:
+    count = {s: sum(r["status"] == s for r in notes.rows) for s in (PASS, FAIL, UNKNOWN, WAITING)}
+    at = now.isoformat(timespec="seconds")
+    problems = [f"{r['agent']}: {r['check']}" for r in notes.rows if r["status"] == FAIL]
+    day = {"at": at, **count, "problems": problems, "restarted": restarted}
+    return {"at": at, **count, "restarted": restarted, "checks": notes.rows, "history": [day, *(previous or {}).get("history", [])][:90]}
+
+
+def restart(late: list[str], github, previous: dict | None, now: datetime) -> list[str]:
+    """Starts a missed agent again, at most once a day each, so a broken agent cannot loop."""
+    done = {a for h in (previous or {}).get("history", []) if when(h["at"]) > now - timedelta(hours=20) for a in h["restarted"]}
+    started = []
+    for agent in late:
+        if agent in done:
+            continue
+        try:
+            github.start(AGENTS[agent][0])
+            started.append(agent)
+        except SourceError as e:
+            print(f"Could not start {agent}: {e}")
+    return started
+
+
+def from_environment() -> GitHub:
+    token, repository = os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_REPOSITORY", "")
+    if not token or not repository:
+        raise SystemExit("The supervisor runs on GitHub, because it needs GitHub's record of runs")
+    return GitHub(token, repository)

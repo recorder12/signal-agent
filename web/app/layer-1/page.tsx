@@ -1,3 +1,4 @@
+import { Warning } from "@/components/Warning";
 import { Planned } from "@/components/Planned";
 import { Trends } from "@/components/Trends";
 import { layer1, type Checked } from "@/lib/layer1";
@@ -39,6 +40,7 @@ export default function Page() {
   const judged = Object.values(checked).sort((a, b) => rank(a) - rank(b));
   return (
     <>
+      <Warning agents={["Layer 1", "Cross-check"]} />
       <section className="lead">
         <h1>Technology</h1>
         <p>Every new paper on arXiv is read, sorted by field and counted. No topic is chosen in advance.</p>

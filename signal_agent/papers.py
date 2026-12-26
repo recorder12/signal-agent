@@ -90,13 +90,20 @@ def _count(job: tuple[Path, frozenset]) -> tuple[str, dict]:
     return path.name.split(".")[0], phrases.week_stats(list(_read_lines(path)), vocabulary)
 
 
-def load_history(today: date, folder: Path, recent, weeks, meta, hours: float = 5.0, read=arxiv.changed, workers: int = 4) -> bool:
-    """Returns False if time ran out. Finished months stay in `folder`, so the next run continues."""
+def load_history(today: date, folder: Path, recent, weeks, meta, hours: float = 5.0, read=arxiv.changed, workers: int = 4,
+                 years: int = 3) -> bool:
+    """Returns False if time ran out. Finished months stay in `folder`, so the next run continues.
+
+    `years` below 3 only downloads that many years. The database is filled when all three are there.
+    """
     began, first = time.time(), monday(today) - timedelta(weeks=YEARS_BACK)
     raw, by_week = folder / "raw", folder / "weeks"
     raw.mkdir(parents=True, exist_ok=True)
     by_week.mkdir(exist_ok=True)
     for a, b in _months(first, today):
+        if years < 3 and a >= first + timedelta(days=365 * years):
+            print(f"Year {years} of 3 is downloaded")
+            return True
         path = raw / f"{a:%Y-%m}.jsonl.gz"
         if path.exists() and b < today - timedelta(days=40):
             continue

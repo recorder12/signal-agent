@@ -75,6 +75,7 @@ class Gemini:
         tokens_out = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
         cost = cost_usd(self.model, tokens_in, tokens_out)
         self.budget.settle(reservation, cost)
+        self.budget.receipt(self.model, str(data.get("responseId") or ""), instructions, cost)
         try:
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -115,6 +116,7 @@ class Claude:
             raise ModelError("Claude reply had no usage data")
         cost = cost_usd(self.model, fresh, tokens_out, written, read)
         self.budget.settle(reservation, cost)
+        self.budget.receipt(self.model, str(data.get("id") or ""), instructions, cost)
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         if not text:
             raise ModelError("Claude returned no text")

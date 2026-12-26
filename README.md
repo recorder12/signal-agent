@@ -22,6 +22,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
 - **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
+- **Supervisor.** After every run it compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. It starts a missed agent again.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
 ## Run it
@@ -29,7 +30,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 ```bash
 python -m unittest discover -s tests
 pip install -r requirements.txt
-python -m signal_agent.run load-history   # once, about two hours
+python -m signal_agent.run load-history   # once, a year at a time
 python -m signal_agent.run layer-1
 python -m signal_agent.run report
 python -m signal_agent.run layer-3

@@ -1,14 +1,14 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | report | load-history"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | report | load-history | supervise"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, layer_1, layer_3, papers, report, store
+from . import activity, arxiv, layer_1, layer_3, papers, report, store, supervisor
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini
@@ -112,11 +112,58 @@ def run_report() -> int:
 def run_load_history() -> int:
     box = paper_store(need_database())
     box["meta"]["categories"] = arxiv.category_names()
-    done = papers.load_history(datetime.now(timezone.utc).date(), Path(os.environ.get("RAW_DIR", "/tmp/arxiv")), **box)
+    done = papers.load_history(datetime.now(timezone.utc).date(), Path(os.environ.get("RAW_DIR", "/tmp/arxiv")), **box,
+                               years=int(os.environ.get("YEARS", "3")))
     return 0 if done else 1
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "load-history": run_load_history}
+def run_supervisor() -> int:
+    now, github, db = datetime.now(timezone.utc), supervisor.from_environment(), store.connect()
+    models, notes, previous = Models(db), supervisor.Notes(), read("supervisor.json")
+    first, third, log = read("layer_1.json"), read("layer_3.json"), read("activity.json") or []
+    files = sorted((DATA / "reports").glob("*.json"))
+    latest = json.loads(files[-1].read_text()) if files else None
+    claims = {"Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}
+
+    restarted: list[str] = []
+    try:
+        runs = {agent: github.runs(workflow) for agent, (workflow, _) in supervisor.AGENTS.items()}
+    except supervisor.SourceError as e:
+        notes.add("GitHub", "Record of runs", supervisor.UNKNOWN, str(e)[:160])
+    else:
+        restarted = supervisor.restart(supervisor.check_runs(notes, now, runs, claims), github, previous, now)
+        supervisor.check_log(notes, log, runs, now)
+
+    if first and first.get("papers"):
+        supervisor.check_layer_1(notes, first, paper_store(db) if db is not None else None)
+        calls = None
+        if db is not None:
+            since = (now - timedelta(days=45)).isoformat(timespec="seconds")
+            calls = list(db.calls.find({"at": {"$gte": since}}, {"_id": 0}))
+        # The model audit costs money, so each set of verdicts is audited once.
+        audited = (previous or {}).get("audited") == first["checked_at"]
+        supervisor.check_verdicts(notes, first, calls, models.sonnet if models.ready and models.full and not audited else None)
+        if audited:
+            notes.rows += [r for r in previous["checks"] if r["check"] == "Reasons fit the evidence"]
+    if third:
+        supervisor.check_layer_3(notes, third)
+    facts = report.facts(first, third) if first and first.get("papers") else None
+    supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None)
+    if db is not None and read("usage.json"):
+        supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
+
+    result = supervisor.summary(notes, now, previous, restarted)
+    if any(r["check"] == "Reasons fit the evidence" and r["status"] in (supervisor.PASS, supervisor.FAIL) for r in notes.rows):
+        result["audited"] = first["checked_at"]
+    write("supervisor.json", result)
+    for r in notes.rows:
+        line = f"{r['agent']} | {r['check']} | {r['detail']}"
+        print(f"::error title=Supervisor::{line}" if r["status"] == supervisor.FAIL else f"{r['status']:8}{line}")
+    print(f"::notice title=Supervisor::{result['pass']} passed, {result['fail']} failed, {result['unknown']} could not be checked, {result['waiting']} waiting. Restarted: {restarted}")
+    return 0
+
+
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "report": run_report, "load-history": run_load_history, "supervise": run_supervisor}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

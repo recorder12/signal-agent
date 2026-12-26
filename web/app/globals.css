@@ -52,3 +52,7 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .stack h3 { margin-top:6px; } .stack .scroll { margin-bottom:26px; } .sort { font-size:.93rem; color:var(--soft); } .sort select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
 .reports { list-style:none; margin:20px 0 0; padding:0; } .reports li { padding:14px 0; border-top:1px solid var(--line); } .reports li > a { display:block; font-weight:700; font-size:1.1rem; } .reports span { color:var(--soft); font-size:.92rem; }
 .report > div { margin-bottom:26px; } .report li { max-width:66ch; margin-bottom:6px; } .lead .summary { font-size:1.12rem; color:var(--ink); }
+.checks { list-style:none; margin:0; padding:0; } .checks li { display:grid; grid-template-columns:130px minmax(0,1fr); gap:4px 16px; padding:11px 0; border-top:1px solid var(--line); } .checks li:first-child { border:0; } .checks p { margin:0; color:var(--soft); overflow-wrap:anywhere; } .checks li > span { color:var(--soft); font-weight:600; }
+.checks .pass > span { color:#1d7a4f; } .checks .fail > span { color:#b3261e; } @media (prefers-color-scheme:dark) { .checks .pass > span { color:#6fd0a0; } .checks .fail > span { color:#ff9a92; } } @media (max-width:560px) { .checks li { grid-template-columns:1fr; } }
+.warning { border:1.5px solid #b3261e; border-radius:8px; padding:10px 14px; margin:20px 0 0; max-width:none; }
+.top a:nth-last-child(3) { color:var(--soft); }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Warning } from "@/components/Warning";
 import { notFound } from "next/navigation";
 import { num, pct } from "@/lib/layer3";
 import { reports } from "@/lib/reports";
@@ -25,6 +26,7 @@ export default async function Page({ params }: Props) {
   const words = (rows: typeof r.tables.rising) => rows.map((x) => ({ name: x.name, n: x.now, change: x.change, yoy: x.yoy }));
   return (
     <>
+      <Warning agents={["Weekly report"]} />
       <section className="lead">
         <p><Link href="/reports">All reports</Link> · {r.id}, data through {r.through}</p>
         <h1>{r.headline}</h1>

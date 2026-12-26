@@ -14,7 +14,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <header className="top">
           <Link href="/" className="brand">Signal Agent</Link>
-          <Link href="/reports">Weekly reports</Link><Link href="/trust">How it checks itself</Link>
+          <Link href="/reports">Weekly reports</Link><Link href="/supervisor">Supervisor</Link><Link href="/trust">How it checks itself</Link>
         </header>
         <div className="board"><Tabs /><main>{children}</main></div>
         <footer>Built by Byeonggeon Kim. Research tool, not investment advice.</footer>

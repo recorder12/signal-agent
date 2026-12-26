@@ -25,6 +25,10 @@ def month_key(now: datetime | None = None) -> str:
     return (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m")
 
 
+def task_name(instructions: str) -> str:
+    return instructions.strip().split("\n")[0][:80]
+
+
 class Ledger(Protocol):
     def try_add(self, month: str, amount: float, cap: float) -> bool: ...
     def adjust(self, month: str, amount: float) -> None: ...
@@ -84,6 +88,9 @@ class MongoLedger:
         doc = self.c.find_one({"_id": month})
         return float(doc["spent"]) if doc else 0.0
 
+    def log(self, call: dict) -> None:
+        self.c.database.calls.insert_one(call)
+
 
 class Budget:
     def __init__(self, ledger: Ledger, cap: float = MONTHLY_CAP_USD,
@@ -101,6 +108,13 @@ class Budget:
     def settle(self, reservation: tuple[str, float], actual: float) -> None:
         month, reserved = reservation
         self.ledger.adjust(month, actual - reserved)
+
+    def receipt(self, model: str, number: str, instructions: str, cost: float) -> None:
+        """Keeps the id the provider gave this call. The supervisor counts these, not what an agent says."""
+        log = getattr(self.ledger, "log", None)
+        if log:
+            log({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "provider": self.provider, "model": model,
+                 "receipt": number, "task": task_name(instructions), "cost_usd": cost})
 
     def release(self, reservation: tuple[str, float]) -> None:
         self.settle(reservation, 0.0)
