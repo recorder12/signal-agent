@@ -49,29 +49,27 @@ def layer_1_events(before: dict | None, after: dict) -> list[dict]:
     def add(kind: str, title: str, detail: str = "") -> None:
         events.append({"at": at, "layer": 1, "kind": kind, "title": title, "detail": detail})
 
-    names = {"papers": "arXiv", "filings": "SEC filings", "discovery": "arXiv phrase search"}
-    for source, state in after["sources"].items():
-        if state["status"] != "ok":
-            add("error", f"{names[source]} could not be read", "Last good data is still shown.")
-    if after.get("checked_at") != at:
+    if after["sources"]["papers"]["status"] != "ok":
+        add("error", "arXiv could not be read", "Last good data is still shown.")
         return events
-    theme = {t["id"]: t["name"] for t in after["themes"]}
-    old = {k: (v["tag"], v["level"]) for k, v in before.get("checked", {}).items()}
-    checked = after["checked"]
-    for cid, r in checked.items():
-        if r["final"] and r["final"]["is_signal"] and old.get(cid) != (r["tag"], r["level"]):
-            add("change", f"{theme[cid]}: {r['level'].lower()} signal", f"{r['tag']}. {r['final']['reason']}")
-    failed = sum(r["tag"] == "No result" for r in checked.values())
-    if failed:
-        add("error", f"{failed} themes could not be judged", "The counts are still shown.")
-    signals = sum(bool(r["final"] and r["final"]["is_signal"]) for r in checked.values())
-    add("check", f"Checked {len(theme)} technology themes",
-        f"{len(checked)} moved enough to be judged. {signals} judged to be a real change.")
-    unproven = sum(r["tag"] == "No verified quote" for r in checked.values())
-    if unproven:
-        add("check", f"{unproven} themes had no verified quote", "They are not shown as signals.")
-    new = [p["phrase"] for p in (after.get("discovery") or {}).get("phrases", [])]
-    seen = {p["phrase"] for p in (before.get("discovery") or {}).get("phrases", [])}
-    if after["sources"].get("discovery", {}).get("status") == "ok" and set(new) - seen:
-        add("change", "New phrases are rising in papers", ", ".join([p for p in new if p not in seen][:5]) + ".")
+    papers = after["papers"]
+    if (before.get("papers") or {}).get("through") != papers["through"]:
+        top = [r["name"] for r in papers["keywords"]["week"]["rising"][:5]]
+        total = next(c for c in papers["categories"] if c["code"] == "ALL")["periods"]["week"]["now"]
+        add("change", f"New week of papers, through {papers['through']}",
+            f"{total:,} papers. Rising: {', '.join(top)}." if top else f"{total:,} papers. No keyword rose more than chance explains.")
+    else:
+        add("check", "Checked arXiv", f"{after['added']:,} papers read. The open week is counted when it ends.")
+    if after["checked_at"] == at:
+        tags: dict[str, int] = {}
+        for r in after["checked"].values():
+            tags[r["tag"]] = tags.get(r["tag"], 0) + 1
+        real = sum(bool(r["final"] and r["final"]["is_signal"]) for r in after["checked"].values())
+        add("error" if set(tags) == {"No result"} else "check", f"Two models judged {len(after['checked'])} rising keywords",
+            f"{real} judged a real change. " + ", ".join(f"{k}: {n}" for k, n in tags.items()) + ".")
     return events
+
+
+def report_events(report: dict) -> list[dict]:
+    return [{"at": report["written_at"], "layer": 0, "kind": "change", "title": f"Weekly report: {report['headline']}",
+             "detail": f"Week through {report['through']}."}]

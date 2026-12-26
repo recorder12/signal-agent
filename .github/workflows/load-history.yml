@@ -1,0 +1,29 @@
+name: Load history
+# Run once by hand. If time runs out it keeps what it has read, and the next run continues.
+on: workflow_dispatch
+concurrency: { group: agents }
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v6
+        with:
+          path: /tmp/arxiv/raw
+          key: arxiv-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: arxiv-raw-
+      - run: python -u -m signal_agent.run load-history
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          RAW_DIR: /tmp/arxiv
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: /tmp/arxiv/raw
+          key: arxiv-raw-${{ github.run_id }}-${{ github.run_attempt }}

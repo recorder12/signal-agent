@@ -44,3 +44,11 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .themes { display:grid; gap:0; } .theme { padding:18px 0; border-top:1px solid var(--line); } .theme:first-child { border:0; padding-top:4px; } .theme h3 { font-size:1.1rem; } .theme p { margin-bottom:8px; }
 .verdict { color:var(--soft); } .verdict b { color:var(--ink); } blockquote { margin:0 0 10px; padding-left:14px; border-left:2px solid var(--line); max-width:66ch; overflow-wrap:anywhere; }
 .counts { list-style:none; margin:0 0 8px; padding:0; color:var(--soft); font-size:.92rem; } details { font-size:.93rem; } summary { cursor:pointer; } details ul { margin-top:10px; } td a { display:inline-block; min-width:220px; }
+.top a:nth-last-child(2) { color:var(--soft); }
+.periods { display:flex; flex-wrap:wrap; gap:6px; } .periods button,.more,.download { font:inherit; color:inherit; background:none; border:1.5px solid var(--line); border-radius:7px; padding:7px 16px; cursor:pointer; } .periods button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--panel); font-weight:600; } .more { margin-top:14px; } .download { display:inline-block; text-decoration:none; border-color:var(--ink); }
+.up { color:#1d7a4f; } .down { color:#b3261e; } @media (prefers-color-scheme:dark) { .up { color:#6fd0a0; } .down { color:#ff9a92; } }
+.line { display:block; margin-left:auto; } .line polyline { fill:none; stroke:var(--soft); stroke-width:1.5; stroke-linejoin:round; }
+.words td:first-child { min-width:260px; max-width:440px; } .words b,.words td span,.words td a { display:block; } .words td span { color:var(--soft); } .words td a { font-size:.86rem; color:var(--soft); min-width:0; }
+.stack h3 { margin-top:6px; } .stack .scroll { margin-bottom:26px; } .sort { font-size:.93rem; color:var(--soft); } .sort select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+.reports { list-style:none; margin:20px 0 0; padding:0; } .reports li { padding:14px 0; border-top:1px solid var(--line); } .reports li > a { display:block; font-weight:700; font-size:1.1rem; } .reports span { color:var(--soft); font-size:.92rem; }
+.report > div { margin-bottom:26px; } .report li { max-width:66ch; margin-bottom:6px; } .lead .summary { font-size:1.12rem; color:var(--ink); }

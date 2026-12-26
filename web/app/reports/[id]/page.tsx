@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { num, pct } from "@/lib/layer3";
+import { reports } from "@/lib/reports";
+
+type Props = { params: Promise<{ id: string }> };
+export const dynamicParams = false;
+export const generateStaticParams = () => (reports.length ? reports.map((r) => ({ id: r.id })) : [{ id: "none" }]);
+export async function generateMetadata({ params }: Props) { return { title: `Weekly report ${(await params).id}` }; }
+
+function Table({ title, count, rows }: { title: string; count: string; rows: { name: string; n: number; change: number | null; yoy?: number | null }[] }) {
+  if (!rows.length) return null;
+  return (
+    <section><h2>{title}</h2><div className="scroll"><table>
+      <thead><tr><th></th><th>{count}</th><th>Change</th><th>Year on year</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{num(r.n)}</td><td>{pct(r.change)}</td><td>{pct(r.yoy)}</td></tr>)}</tbody>
+    </table></div></section>
+  );
+}
+
+export default async function Page({ params }: Props) {
+  const { id } = await params;
+  const r = reports.find((x) => x.id === id);
+  if (!r) notFound();
+  const words = (rows: typeof r.tables.rising) => rows.map((x) => ({ name: x.name, n: x.now, change: x.change, yoy: x.yoy }));
+  return (
+    <>
+      <section className="lead">
+        <p><Link href="/reports">All reports</Link> · {r.id}, data through {r.through}</p>
+        <h1>{r.headline}</h1>
+        <p className="summary">{r.summary.join(" ")}</p>
+        <a className="download" href={`/reports/signal-agent-${r.id}.pdf`} download>Download PDF</a>
+      </section>
+      <section className="report">
+        {r.sections.map((s) => <div key={s.title}><h2>{s.title}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>)}
+        {r.doubts.length > 0 && <div><h2>What could make this wrong</h2><ul>{r.doubts.map((d) => <li key={d}>{d}</li>)}</ul></div>}
+        {r.watch.length > 0 && <div><h2>What to check next</h2><ul>{r.watch.map((d) => <li key={d}>{d}</li>)}</ul></div>}
+      </section>
+      <Table title="Keywords rising" count="Papers, 4 weeks" rows={words(r.tables.rising)} />
+      <Table title="Keywords falling" count="Papers, 4 weeks" rows={words(r.tables.falling)} />
+      <Table title="Research fields" count="Papers, 4 weeks" rows={r.tables.categories.map((c) => ({ name: c.name, n: c.papers_in_4_weeks, change: c.change, yoy: c.yoy }))} />
+      <section><p className="note">Code checked every number. {r.check.second_model ? "Gemini checked every sentence." : "The second model was unavailable, so sentences were not cross-checked."} Sentences removed by these checks: {r.check.removed}. This is not investment advice.</p></section>
+    </>
+  );
+}

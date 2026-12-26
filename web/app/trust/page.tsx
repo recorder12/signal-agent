@@ -24,6 +24,7 @@ export default function Trust() {
         <ul className="plain">
           <li><b>Quotes.</b> A quote must appear in the source text. If it does not, the claim loses its support.</li>
           <li><b>Confirmation.</b> A signal is Confirmed only when both models agree and at least three different kinds of source show it.</li>
+          <li><b>Reports.</b> Every number in a weekly report must be in the data. A sentence with any other number is removed. Gemini then checks what Claude wrote, sentence by sentence.</li>
           <li><b>Failures.</b> A source that cannot be reached is reported as an error. It is never read as a rise or a fall.</li>
           <li><b>Spending.</b> The highest possible price of each call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged Not cross-checked.</li>
         </ul>

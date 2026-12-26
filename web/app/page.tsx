@@ -3,6 +3,7 @@ import activity from "@/data/activity.json";
 import usage from "@/data/usage.json";
 import { day, layer3 } from "@/lib/layer3";
 import { layer1 } from "@/lib/layer1";
+import { reports } from "@/lib/reports";
 import { LAYERS } from "@/lib/layers";
 
 const MODES: Record<string, string> = {
@@ -24,13 +25,16 @@ export default function Home() {
         <ol className="log">
           {activity.map((e, i) => (
             <li key={`${e.at}-${i}`} className={`l${e.layer} ${e.kind}`}>
-              <Link href={`/layer-${e.layer}`} className="who">Layer {e.layer}</Link>
+              <Link href={e.layer ? `/layer-${e.layer}` : "/reports"} className="who">{e.layer ? `Layer ${e.layer}` : "Report"}</Link>
               <div><strong>{e.title}</strong>{e.detail && <p>{e.detail}</p>}<time dateTime={e.at}>{when(e.at)}</time></div>
             </li>
           ))}
         </ol>
       </section>
       <aside>
+        <div><h2>Weekly report</h2>
+          {reports[0] ? <><Link href={`/reports/${reports[0].id}`}>{reports[0].headline}</Link><br /><a href={`/reports/signal-agent-${reports[0].id}.pdf`} download>Download PDF</a></> : "The first report is not written yet."}
+        </div>
         <div><h2>Layers</h2>
           <ul className="state">{LAYERS.map((l) => (
             <li key={l.n}><span>{l.n}. {l.name}</span><span>{CHECKED[l.n] ? day(CHECKED[l.n]!) : "Not running yet"}</span></li>

@@ -1,0 +1,29 @@
+name: Weekly report
+on:
+  schedule:
+    - cron: "7 13 * * 3" # Wednesdays 13:07 UTC, after the paper week closes
+  workflow_dispatch:
+# One agent writes at a time, so two runs never edit the activity log together.
+concurrency: { group: agents }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: sudo apt-get install -y -qq fonts-dejavu-core && pip install -q -r requirements.txt
+      - run: python -m signal_agent.run report
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: |
+          git config user.name "signal-agent"
+          git config user.email "signal-agent@users.noreply.github.com"
+          git add web/data web/public
+          git diff --cached --quiet || git commit -m "Weekly report $(date -u +%F)"
+          git pull --rebase && git push

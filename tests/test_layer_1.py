@@ -1,56 +1,158 @@
-import json, unittest
-from datetime import date, datetime, timezone
+import json, tempfile, unittest
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
-from signal_agent import activity, arxiv, layer_1, sec
+from signal_agent import activity, arxiv, layer_1, papers, phrases, report, sec, trends
 from signal_agent import crosscheck as cc
 from signal_agent.models import ModelError, Reply
 from signal_agent.web import SourceError
 
-FEED = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
-<opensearch:totalResults>%d</opensearch:totalResults>%s</feed>"""
-ENTRY = "<entry><id>http://arxiv.org/abs/%s</id><title>%s</title><summary>%s</summary><published>2026-12-20T01:00:00Z</published></entry>"
+TODAY = date(2026, 12, 26)
 NOW = datetime(2026, 12, 26, 11, tzinfo=timezone.utc)
 quiet = lambda s: None
+RECORD = """<record><header><identifier>oai:arXiv.org:{id}</identifier><datestamp>2026-12-24</datestamp></header><metadata>
+<arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/"><id>{id}</id>
+<version version="v1"><date>{v1}</date></version><version version="v2"><date>Thu, 24 Dec 2026 10:00:00 GMT</date></version>
+<title>World  models</title><categories>cs.RO cs.CV</categories><abstract> Text. </abstract></arXivRaw></metadata></record>"""
+
+
+def feed(body, token=""):
+    return f"""<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><ListRecords>{body}<resumptionToken>{token}</resumptionToken></ListRecords></OAI-PMH>""".encode()
+
+
+class Recent:
+    def __init__(self):
+        self.p = {}
+
+    def add(self, rows):
+        for r in rows:
+            self.p.setdefault(r["id"], r)
+
+    def week(self, w):
+        return [p for p in self.p.values() if trends.monday(date.fromisoformat(p["created"])).isoformat() == w]
+
+    def forget_before(self, w):
+        self.p = {k: p for k, p in self.p.items() if p["created"] >= w}
 
 
 class ArxivTests(unittest.TestCase):
-    def test_reads_a_feed_and_the_query_is_complete(self):
-        urls = []
-        def get(url):
-            urls.append(url)
-            return (FEED % (7, ENTRY % ("1", "Silicon  photonics\n link", "Fast."))).encode()
-        total, rows = arxiv.query("x", 0, 3, get, quiet)
-        self.assertEqual((total, rows[0]["title"], rows[0]["url"]), (7, "Silicon photonics link", "https://arxiv.org/abs/1"))
-        self.assertIn("sortBy=submittedDate", urls[0])
+    def test_first_version_date_counts_not_the_edit(self):
+        old = RECORD.format(id="1703.10053", v1="Wed, 29 Mar 2017 14:10:01 GMT")
+        page = next(arxiv.changed(TODAY, get=lambda u: feed(old), sleep=quiet))
+        self.assertEqual(page[0], {"id": "1703.10053", "created": "2017-03-29", "category": "cs.RO", "title": "World models", "text": "Text."})
 
-    def test_empty_page_with_results_is_retried_then_an_error(self):
-        pages = [FEED % (5, ""), FEED % (5, ENTRY % ("1", "t", "s"))]
-        self.assertEqual(arxiv.query("x", 0, 1, lambda u: pages.pop(0).encode(), quiet)[0], 5)
-        with self.assertRaises(SourceError):
-            arxiv.query("x", 0, 1, lambda u: (FEED % (5, "")).encode(), quiet)
+    def test_pages_are_followed_and_deleted_records_skipped(self):
+        r = RECORD.format(id="1", v1="Tue, 1 Dec 2026 00:00:00 GMT")
+        gone = '<record><header status="deleted"><identifier>x</identifier></header></record>'
+        urls, replies = [], [feed(r + gone, "abc"), feed(r)]
+        pages = list(arxiv.changed(TODAY, get=lambda u: urls.append(u) or replies.pop(0), sleep=quiet))
+        self.assertEqual([len(p) for p in pages], [1, 1])
+        self.assertIn("resumptionToken=abc", urls[1])
 
-    def test_no_results_is_zero_not_an_error(self):
-        self.assertEqual(arxiv.query("x", 0, 1, lambda u: (FEED % (0, "")).encode(), quiet), (0, []))
-
-    def test_error_page_and_html_are_errors(self):
-        for page in ("<html>busy", (FEED % (1, ENTRY % ("x", "Error", "bad"))).replace("arxiv.org/abs/x", "arxiv.org/api/errors#x")):
+    def test_no_new_papers_is_not_an_error_but_a_bad_reply_is(self):
+        wrap = lambda e: f'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">{e}</OAI-PMH>'.encode()
+        self.assertEqual(list(arxiv.changed(TODAY, get=lambda u: wrap('<error code="noRecordsMatch"/>'), sleep=quiet)), [])
+        for bad in (wrap('<error code="badArgument">x</error>'), wrap(""), b"<html>busy"):
             with self.assertRaises(SourceError):
-                arxiv.query("x", 0, 1, lambda u: page.encode(), quiet)
+                list(arxiv.changed(TODAY, get=lambda u: bad, sleep=quiet))
 
-    def test_missing_papers_are_an_error(self):
+
+class PhraseTests(unittest.TestCase):
+    def test_extract(self):
+        found = phrases.extract("World Models for Robots", "We use $x^2$ KV caches and the Internet of Things. See https://github.com/a.")
+        self.assertLessEqual({"world model", "kv cache", "internet of thing"}, found)
+        self.assertFalse({"models for robot", "github", "the internet"} & found)
+        self.assertEqual([phrases.singular(w) for w in ("llms", "physics", "analysis", "batteries", "lens", "glass")],
+                         ["llm", "physics", "analysis", "battery", "lens", "glass"])
+
+    def test_a_paper_counts_a_phrase_once(self):
+        s = phrases.week_stats([{"title": "Lidar", "text": "Lidar lidar.", "category": "cs.RO"}] * 3)
+        self.assertEqual((s["counts"]["lidar"], s["by_category"]), (3, {"cs.RO": 3}))
+
+
+def history(end, weeks=trends.NEEDED, now_boost=1):
+    out = {}
+    for i in range(weeks):
+        k = (end - timedelta(weeks=i)).isoformat()
+        out[k] = {"papers": 1000, "by_category": {"cs.RO": 100, "cs.CV": 200 if i < 4 else 100},
+                  "counts": {"steady thing": 100, "world model": 60 if i < 4 else 20, "old idea": 10 if i < 4 else 40}}
+    return out
+
+
+class TrendTests(unittest.TestCase):
+    end = trends.last_full_week(TODAY)
+
+    def test_periods_are_complete_weeks(self):
+        self.assertEqual(self.end, date(2026, 12, 14))
+        self.assertEqual(trends.last_full_week(date(2026, 12, 30)), date(2026, 12, 21))
+        s = trends.spans(self.end)
+        self.assertEqual({p: (len(v["now"]), len(v["before"])) for p, v in s.items()}, {"week": (1, 4), "month": (4, 4), "quarter": (13, 13), "year": (52, 52)})
+        self.assertEqual(s["month"]["year_ago"][0], "2025-12-15")
+        self.assertFalse(set(s["year"]["now"]) & set(s["year"]["before"]))
+        self.assertLessEqual({w for p in s.values() for v in p.values() for w in v}, set(trends.weeks_back(self.end, 0, trends.NEEDED)))
+
+    def test_rise_fall_and_steady(self):
+        k = trends.keywords(history(self.end), self.end)["month"]
+        self.assertEqual([(r["phrase"], r["change"], r["yoy"]) for r in k["rising"]], [("world model", 200.0, 200.0)])
+        self.assertEqual([r["phrase"] for r in k["falling"]], ["old idea"])
+
+    def test_fewer_papers_everywhere_is_not_a_fall(self):
+        h = history(self.end)
+        for i in range(4):
+            w = h[(self.end - timedelta(weeks=i)).isoformat()]
+            w["papers"], w["counts"] = 500, {"steady thing": 50, "world model": 10, "old idea": 20}
+        k = trends.keywords(h, self.end)["month"]
+        self.assertEqual((k["rising"], k["falling"]), ([], []))
+
+    def test_categories(self):
+        rows = {c["code"]: c for c in trends.categories(history(self.end), self.end, {"cs.CV": "Computer Vision"})}
+        self.assertEqual(rows["cs.CV"]["periods"]["month"], {"now": 800, "before": 400.0, "change": 100.0, "year_ago": 400, "yoy": 100.0})
+        self.assertEqual((rows["cs.CV"]["name"], rows["ALL"]["periods"]["year"]["now"]), ("Computer Vision", 52000))
+
+    def test_parts_of_a_name_are_one_row(self):
+        row = lambda p, n: {"phrase": p, "now": n, "before": 1}
+        rows = [row("gaussian splatting", 90), row("splatting", 100), row("3d gaussian splatting", 40), row("lidar", 5)]
+        self.assertEqual([r["phrase"] for r in trends.distinct(rows, 9)], ["gaussian splatting", "lidar"])
+
+
+class PaperStoreTests(unittest.TestCase):
+    def paper(self, i, day):
+        return {"id": str(i), "created": day, "category": "cs.RO", "title": "Lidar", "text": "Lidar."}
+
+    def test_update_recounts_without_double_counting(self):
+        recent, weeks = Recent(), {}
+        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16"}, "vocabulary": ["lidar"]}
+        page = [self.paper(i, "2026-12-21") for i in range(5)] + [self.paper(99, "2017-03-29")]
+        read = lambda start: [page]
+        papers.update(TODAY, recent, weeks, meta, read)
+        papers.update(TODAY, recent, weeks, meta, read)
+        self.assertEqual({k: v["papers"] for k, v in weeks.items()}, {"2026-12-21": 5})
+        self.assertEqual(meta["state"]["updated"], "2026-12-26")
+
+    def test_update_needs_history(self):
         with self.assertRaises(SourceError):
-            arxiv.all_papers((date(2026, 1, 1), date(2026, 1, 7)),
-                             lambda s, start, n: (100, [{"url": "same"}] * 50))
+            papers.update(TODAY, Recent(), {}, {}, lambda s: [])
 
-    def test_rising_phrase_is_found_and_known_ones_are_not(self):
-        def make(text, n, tag):
-            return [{"title": "Paper", "text": text, "url": f"{tag}{i}"} for i in range(n)]
-        common = make("Neural network training.", 400, "c")
-        base = arxiv.phrase_counts(common)
-        latest = common + make("Tactile glove sensing, and world model.", 20, "n")
-        found = [r["phrase"] for r in arxiv.rising(arxiv.phrase_counts(latest), [base] * 3, ["world model"], latest)]
-        self.assertTrue(any("tactile glove" in p for p in found))
-        self.assertFalse(any("world model" in p or "neural" in p for p in found))
+    def test_history_load_dedupes_and_resumes(self):
+        folder, calls = Path(tempfile.mkdtemp()), []
+        first = trends.monday(TODAY) - timedelta(weeks=papers.YEARS_BACK)
+        rows = [self.paper(n, (first + timedelta(days=n * 7 // 3)).isoformat()) for n in range((papers.YEARS_BACK + 1) * 3 - 1)]
+        rows = [r for r in rows if r["created"] <= TODAY.isoformat()]
+
+        def read(a, b):
+            calls.append((a, b))
+            # An edited paper comes back in the last month too.
+            return [[r for r in rows if a.isoformat() <= r["created"] <= (b or TODAY).isoformat()] + ([rows[0]] if b is None else [])]
+        box = lambda: {"recent": Recent(), "weeks": {}, "meta": {}}
+        self.assertFalse(papers.load_history(TODAY, folder, **box(), hours=-1, read=read))
+        self.assertEqual(calls, [])
+        out = box()
+        self.assertTrue(papers.load_history(TODAY, folder, **out, read=read, workers=1))
+        self.assertEqual(sum(w["papers"] for w in out["weeks"].values()), len(rows))
+        self.assertIsNone(calls[-1][1])
+        done = len(calls)
+        papers.load_history(TODAY, folder, **box(), read=read, workers=1)
+        self.assertLessEqual(len(calls) - done, 3)
 
 
 class SecTests(unittest.TestCase):
@@ -59,116 +161,116 @@ class SecTests(unittest.TestCase):
 
     def test_search_reads_hits(self):
         reply = json.dumps({"hits": {"total": {"value": 9}, "hits": [self.HIT, {"_id": "broken"}]}}).encode()
-        total, rows = sec.search("x", (date(2026, 1, 1), date(2026, 1, 2)), lambda u: reply, quiet)
+        total, rows = sec.search("x", (TODAY, TODAY), lambda u: reply, quiet)
         self.assertEqual((total, len(rows), rows[0]["company"]), (9, 1, "ACME PHOTONICS INC."))
-        self.assertEqual(rows[0]["url"], "https://www.sec.gov/Archives/edgar/data/12345/000126000001/doc.htm")
-
-    def test_unknown_layout_is_an_error(self):
         with self.assertRaises(SourceError):
-            sec.search("x", (date(2026, 1, 1),) * 2, lambda u: b"{}", quiet)
+            sec.search("x", (TODAY, TODAY), lambda u: b"{}", quiet)
 
     def test_passage_is_real_text(self):
-        doc = "<p>" + "word " * 200 + "our co&#8209;x <b>Co-Packaged</b> optics line grew " + "tail " * 200 + "</p>"
-        text = sec.passage(doc, "co-packaged optics")
-        self.assertIn("Co-Packaged optics line grew", text)
-        self.assertLess(len(text), 600)
+        doc = "<p>" + "word " * 200 + "our <b>Co-Packaged</b> optics line grew " + "tail " * 200 + "</p>"
+        self.assertIn("Co-Packaged optics line grew", sec.passage(doc, "co-packaged optics"))
         self.assertIsNone(sec.passage(doc, "liquid cooling"))
-
-    def test_one_passage_per_company(self):
-        f = {"company": "A", "cik": "1", "form": "8-K", "date": "d", "url": "https://x/a.htm"}
-        found = sec.evidence([f, f, {**f, "cik": "2"}], "lidar", 3, lambda u: b"we sell lidar units", quiet)
-        self.assertEqual(len(found), 2)
 
 
 class Model:
-    def __init__(self, name, signal=True, error=None):
-        self.model, self.signal, self.error, self.calls = name, signal, error, 0
+    def __init__(self, name, error=None):
+        self.model, self.error, self.calls = name, error, 0
 
     def ask(self, instructions, content, max_output_tokens=4096):
         self.calls += 1
         if self.error:
             raise self.error
+        if "<phrases>" in content:
+            rows = json.loads(content.split("<phrases>\n")[1].split("\n</phrases>")[0])
+            return Reply(json.dumps({"rows": [{"phrase": r["phrase"], "keep": True, "name": r["phrase"].title(), "kind": "method", "plain": "A thing."} for r in rows]}), self.model)
         rows = json.loads(content.split("<evidence>\n")[1].split("\n</evidence>")[0])
-        return Reply(json.dumps({"verdicts": [
-            {"id": r["id"], "is_signal": self.signal, "stage": "early", "reason": "Grew.",
-             "quote": next(e["text"][:40] for e in r["evidence"] if e["kind"] != "count")} for r in rows]}), self.model)
+        return Reply(json.dumps({"verdicts": [{"id": r["id"], "is_signal": True, "stage": "early", "reason": "Grew.",
+                                               "quote": r["evidence"][0]["text"][:40]} for r in rows]}), self.model)
+
+
+def run_layer(previous=None, model=None, checker=None, now=NOW, update=lambda *a: 7):
+    end, recent = trends.last_full_week(now.date()), Recent()
+    recent.add([{"id": "2612.1", "created": "2026-12-15", "category": "cs.RO", "title": "World models at home", "text": "A world model for a house."}])
+    model = model or Model("g")
+    checker = checker or cc.CrossChecker(Model("g"), Model("c"))
+    collect = lambda row, today, ex: layer_1.gather(row, today, ex, lambda p, s: (3, []), lambda h, p: [
+        {"kind": "filing", "title": "A", "text": "we build a world model", "url": "u"}])
+    return layer_1.run(previous, recent=recent, weeks=history(end), meta={}, names={}, model=model, cache={}, checker=checker, now=now, update=update, collect=collect)
 
 
 class LayerTests(unittest.TestCase):
-    themes = layer_1.THEMES
-
-    def rows(self, up="lidar"):
-        return {t["id"]: layer_1.movement(80 if t["id"] == up else 40, 120, 1 / 3) for t in self.themes}
-
-    def run_layer(self, checker, previous=None, now=NOW, **broken):
-        steps = {"papers": lambda: {"themes": self.rows()},
-                 "filings": lambda: {"themes": {}, "hits": {}},
-                 "discovery": lambda: {"phrases": []}} | broken
-        original = arxiv.query
-        gather = layer_1.gather.__defaults__
-        layer_1.gather.__defaults__ = (lambda *a: (1, [{"title": "Lidar on a chip that works", "text": "Text of it.", "url": "u"}]), lambda h, p: [])
-        try:
-            return layer_1.run(previous, checker, now=now, steps=steps)
-        finally:
-            layer_1.gather.__defaults__ = gather
-            arxiv.query = original
-
-    def test_themes_file_is_sound(self):
-        self.assertEqual(len({t["id"] for t in self.themes}), len(self.themes))
-        self.assertEqual(len({t["domain"] for t in self.themes}), 6)
-
-    def test_holiday_drop_is_not_a_fall(self):
-        # Half the papers everywhere, so half in this theme too.
-        count = lambda terms, span: {28: (5000, 10), 84: (30000, 60)}[(span[1] - span[0]).days + 1][terms is not None]
-        r = layer_1.papers(NOW.date(), self.themes[:1], count)["themes"][self.themes[0]["id"]]
-        self.assertEqual((r["change_pct"], layer_1.moved(r, 10)), (0.0, False))
-
-    def test_only_real_moves_are_judged(self):
-        self.assertEqual([t["id"] for t in layer_1.pick(self.themes, self.rows(), {})], ["lidar"])
-        self.assertFalse(layer_1.moved(layer_1.movement(4, 0, 1), 5))
-        self.assertTrue(layer_1.moved(layer_1.movement(8, 0, 1), 5))
-
-    def test_two_models_judge_and_one_source_kind_is_unconfirmed(self):
-        out = self.run_layer(cc.CrossChecker(Model("g"), Model("c")))
-        r = out["checked"]["lidar"]
-        self.assertEqual((r["tag"], r["level"]), (cc.AGREED, "Unconfirmed"))
+    def test_whole_run(self):
+        out = run_layer()
+        top = out["papers"]["keywords"]["month"]["rising"][0]
+        self.assertEqual((top["name"], top["example"]["url"], len(top["weekly"])), ("World Model", "https://arxiv.org/abs/2612.1", 104))
+        self.assertEqual((out["checked"]["world-model"]["tag"], out["checked"]["world-model"]["level"]), (cc.AGREED, "Emerging"))
         json.dumps(out)
+        self.assertEqual([e["kind"] for e in activity.layer_1_events(None, out)], ["change", "check"])
 
-    def test_models_down_keeps_the_counts(self):
-        out = self.run_layer(cc.CrossChecker(Model("g", error=ModelError("503")), Model("c")))
-        self.assertEqual(out["checked"]["lidar"]["tag"], cc.NO_RESULT)
-        self.assertEqual(out["papers"]["themes"]["lidar"]["now"], 80)
-        titles = [e["title"] for e in activity.layer_1_events(None, out)]
-        self.assertIn("1 themes could not be judged", titles)
+    def test_same_week_is_not_judged_or_announced_again(self):
+        first, checker = run_layer(), cc.CrossChecker(Model("g"), Model("c"))
+        again = run_layer(first, checker=checker, now=NOW.replace(hour=15))
+        self.assertEqual((checker.primary.calls, again["checked"]), (0, first["checked"]))
+        self.assertEqual([e["kind"] for e in activity.layer_1_events(first, again)], ["check"])
 
-    def test_failed_source_keeps_old_data_and_judges_nothing_old(self):
-        def fail():
-            raise SourceError("down")
-        first = self.run_layer(cc.CrossChecker(Model("g"), Model("c")))
-        model = Model("g")
-        again = self.run_layer(cc.CrossChecker(model, Model("c")), first, NOW.replace(hour=15), papers=fail, filings=fail)
-        self.assertEqual((model.calls, again["checked"], again["papers"]), (0, first["checked"], first["papers"]))
-        self.assertEqual(again["sources"]["papers"]["status"], "source_error")
-        self.assertEqual([e["kind"] for e in activity.layer_1_events(first, again)], ["error", "error"])
+    def test_source_down_keeps_the_last_data(self):
+        def down(*a):
+            raise SourceError("503")
+        first = run_layer()
+        out = run_layer(first, update=down, now=NOW.replace(hour=15))
+        self.assertEqual((out["papers"], out["sources"]["papers"]["status"]), (first["papers"], "source_error"))
+        self.assertEqual([e["kind"] for e in activity.layer_1_events(first, out)], ["error"])
 
-    def test_same_result_is_not_announced_twice(self):
-        checker = cc.CrossChecker(Model("g"), Model("c"))
-        first = self.run_layer(checker)
-        self.assertEqual([e["kind"] for e in activity.layer_1_events(None, first)], ["change", "check"])
-        self.assertEqual([e["kind"] for e in activity.layer_1_events(first, self.run_layer(checker, first))], ["check"])
+    def test_models_down_keeps_the_counts_and_says_so(self):
+        bad = Model("g", ModelError("503"))
+        out = run_layer(model=bad, checker=cc.CrossChecker(bad, bad))
+        self.assertIn("not cleaned", out["papers"]["note"])
+        self.assertEqual(out["papers"]["keywords"]["month"]["rising"][0]["now"], 240)
+        self.assertEqual(out["checked"]["world-model"]["tag"], cc.NO_RESULT)
 
-    def test_count_is_neither_a_quote_nor_a_source_kind(self):
-        c = cc.Candidate("a", "A", [{"kind": "count", "text": "Papers: 80 in the last 28 days"}])
-        self.assertFalse(cc.quote_exists("Papers: 80 in the last 28 days", c))
+    def test_two_spellings_are_one_keyword(self):
+        rows = [{"phrase": "llm", "now": 90, "before": 1}, {"phrase": "large language model", "now": 70, "before": 1}, {"phrase": "better", "now": 9, "before": 1}]
+        name = {"keep": True, "name": "LLM", "kind": "model", "plain": ""}
+        out = layer_1.merge(rows, {"llm": name, "large language model": name, "better": name | {"keep": False, "name": "better"}}, 9)
+        self.assertEqual([(r["now"], r["also"]) for r in out], [(90, ["large language model"])])
 
-    def test_baseline_weeks_are_read_once(self):
-        store, reads = {}, []
-        def read(span):
-            reads.append(span)
-            return [{"title": "Paper", "text": "Some words.", "url": str(i)} for i in range(20)]
-        layer_1.discover(NOW.date(), store, self.themes, read)
-        layer_1.discover(NOW.date(), store, self.themes, read)
-        self.assertEqual((len(store), len(reads)), (3, 5))
+
+class Say:
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def ask(self, instructions, content, max_output_tokens=0):
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return Reply(json.dumps(r), "m")
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.facts = report.facts(run_layer(), None)
+        self.draft = {"headline": "World models rose", "summary": ["World models rose 200%.", "It is early."],
+                      "sections": [{"title": "Robots", "paragraphs": ["World Model reached 240 papers. It grew 999% in Asia. Sales doubled."]}],
+                      "doubts": ["One source only."], "watch": ["Check filings."]}
+
+    def test_wrong_numbers_and_unsupported_sentences_are_removed(self):
+        r = report.write(self.facts, Say(self.draft), Say({"unsupported": [{"n": 4, "why": "no sales data"}]}), NOW)
+        self.assertEqual(r["sections"][0]["paragraphs"], ["World Model reached 240 papers."])
+        self.assertEqual((r["id"], r["check"]["removed"]), ("2026-W51", 2))
+
+    def test_second_model_down_is_said(self):
+        self.assertFalse(report.write(self.facts, Say(self.draft), Say(ModelError("x")), NOW)["check"]["second_model"])
+
+    def test_wrong_headline_stops_the_report(self):
+        with self.assertRaises(ModelError):
+            report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}), Say({"unsupported": []}), NOW)
+        with self.assertRaises(ModelError):
+            report.write(self.facts, Say(self.draft), Say({"unsupported": [{"n": 0}]}), NOW)
+
+    def test_pdf(self):
+        path = Path(tempfile.mkdtemp()) / "r.pdf"
+        report.pdf(report.write(self.facts, Say(self.draft), Say({"unsupported": []}), NOW), path)
+        self.assertTrue(path.read_bytes().startswith(b"%PDF"))
 
 
 if __name__ == "__main__":

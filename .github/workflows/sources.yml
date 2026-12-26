@@ -1,7 +1,7 @@
 name: Check sources
 on:
   push:
-    paths: ["signal_agent/arxiv.py", "signal_agent/sec.py", "signal_agent/web.py", "signal_agent/collect_check.py", ".github/workflows/sources.yml"]
+    paths: ["signal_agent/arxiv.py", "signal_agent/web.py", "signal_agent/collect_check.py", ".github/workflows/sources.yml"]
   workflow_dispatch:
 jobs:
   check:

@@ -1,116 +1,119 @@
-"""Layer 1: which technologies are moving, from papers and company filings.
+"""Layer 1: what is rising in research. Everything new is counted; nothing is picked in advance.
 
-Code counts and picks what moved. The two models only judge what the code picked.
+Code finds what rose or fell. A model only cleans names. Two models then judge the largest rises.
 """
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
-from . import arxiv, sec
-from .crosscheck import NO_RESULT, Candidate, CrossChecker, signal_level
+from . import papers, phrases, sec, trends
+from .budget import BudgetExceeded
+from .crosscheck import NO_RESULT, Candidate, CrossChecker, load_prompt, signal_level
 from .models import ModelError
 from .web import SourceError
 
-THEMES = json.loads((Path(__file__).parent / "themes.json").read_text())
-RECENT, BEFORE = 28, 84
-LAG = 2          # arXiv lists papers one or two days after they are submitted
-MAX_CHECKED = 10
-BATCH = 5
+JUDGED, BATCH = 8, 4
+SHOWN = {"rising": 25, "falling": 12}
+KINDS = ("method", "model", "material", "device", "system", "application", "problem", "dataset")
 
 
-def movement(now: int, before: int, scale: float) -> dict:
-    """Change against what `before` predicts, and how unlikely it is to be chance."""
-    expected = before * scale
-    if expected <= 0:
-        return {"now": now, "expected": 0, "change_pct": None, "z": round(now ** 0.5, 2)}
-    z = (now - expected) / (expected * (1 + scale)) ** 0.5
-    return {"now": now, "expected": round(expected, 1), "change_pct": round((now / expected - 1) * 100, 1), "z": round(z, 2)}
+def find_examples(wanted: set[str], recent: list[dict], limit: int = 6) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for p in sorted(recent, key=lambda p: p["created"], reverse=True):
+        for phrase in phrases.extract(p["title"], p["text"]) & wanted:
+            if len(out.setdefault(phrase, [])) < limit:
+                out[phrase].append(p)
+    return out
 
 
-def papers(today: date, themes=THEMES, count=arxiv.count) -> dict:
-    """Last 28 days against the 84 days before, corrected for arXiv's total volume.
-
-    The correction matters: submissions drop in holiday weeks and grow every year.
-    """
-    recent = arxiv.window(today - timedelta(days=LAG), RECENT)
-    before = arxiv.window(recent[0] - timedelta(days=1), BEFORE)
-    total_now, total_before = count(None, recent), count(None, before)
-    if not total_now or not total_before:
-        raise SourceError("arXiv returned no papers at all")
-    scale = total_now / total_before
-    return {"from": recent[0].isoformat(), "to": recent[1].isoformat(), "total": total_now,
-            "themes": {t["id"]: movement(count(t["papers"], recent), count(t["papers"], before), scale) for t in themes}}
-
-
-def filings(today: date, themes=THEMES, search=sec.search) -> dict:
-    """Last 28 days against the same days a year earlier, because filings are seasonal."""
-    recent = arxiv.window(today - timedelta(days=1), RECENT)
-    before = (recent[0] - timedelta(days=364), recent[1] - timedelta(days=364))
-    rows, hits = {}, {}
-    for t in themes:
-        now, hits[t["id"]] = search(t["filings"], recent)
-        rows[t["id"]] = movement(now, search(t["filings"], before)[0], 1.0)
-    if not any(r["now"] for r in rows.values()):
-        raise SourceError("SEC search returned nothing for every theme")
-    return {"from": recent[0].isoformat(), "to": recent[1].isoformat(), "themes": rows, "hits": hits}
-
-
-def discover(today: date, store: dict, themes=THEMES, read=arxiv.all_papers) -> dict:
-    """Phrases outside the themes that rose this week. `store` keeps finished baseline weeks."""
-    span = arxiv.window(today - timedelta(days=LAG), 7)
-    monday = today - timedelta(days=today.weekday())
-    base = []
-    for weeks in (4, 8, 12):
-        start = monday - timedelta(weeks=weeks)
-        key = start.isoformat()
-        if key not in store:
-            store[key] = arxiv.phrase_counts(read((start, start + timedelta(days=6))))
-        base.append(store[key])
-    latest = read(span)
-    known = [p for t in themes for p in t["papers"]]
-    return {"from": span[0].isoformat(), "to": span[1].isoformat(), "papers": len(latest),
-            "phrases": arxiv.rising(arxiv.phrase_counts(latest), base, known, latest)}
-
-
-def moved(m: dict | None, minimum: int) -> bool:
-    if not m or max(m["now"], m["expected"]) < minimum:
-        return False
-    if m["change_pct"] is None:
-        return True  # nothing before, and enough now
-    return abs(m["z"]) >= 2 and abs(m["change_pct"]) >= 20
-
-
-def pick(themes: list[dict], paper_rows: dict, filing_rows: dict) -> list[dict]:
-    picked = [t for t in themes if moved(paper_rows.get(t["id"]), 10) or moved(filing_rows.get(t["id"]), 5)]
-    strength = lambda t: max(abs((r.get(t["id"]) or {"z": 0})["z"]) for r in (paper_rows, filing_rows))
-    return sorted(picked, key=strength, reverse=True)[:MAX_CHECKED]
-
-
-def _count_text(name: str, m: dict | None, basis: str) -> list[dict]:
-    if not m:
-        return []
-    change = "none before" if m["change_pct"] is None else f"{m['change_pct']:+}%"
-    return [{"kind": "count", "url": "",
-             "text": f"{name}: {m['now']} in the last {RECENT} days, {m['expected']} expected {basis} ({change})."}]
-
-
-def gather(theme: dict, today: date, paper_rows: dict, filing_rows: dict, hits: dict,
-           ask=arxiv.query, read_filings=sec.evidence) -> Candidate:
-    items = _count_text("Papers", paper_rows.get(theme["id"]), "from the 84 days before")
-    items += _count_text("Filings", filing_rows.get(theme["id"]), "from the same days last year")
-    if theme["id"] in paper_rows:
-        span = arxiv.window(today - timedelta(days=LAG), RECENT)
+def clean_names(items: list[tuple[str, str]], model, cache, size: int = 40) -> dict[str, dict]:
+    """{phrase: {keep, name, kind, plain}}. A phrase is only ever sent once."""
+    known = {p: cache[p] for p, _ in items if p in cache}
+    todo, prompt = [i for i in items if i[0] not in known], load_prompt("keywords")
+    for i in range(0, len(todo), size):
+        batch = dict(todo[i:i + size])
+        content = json.dumps([{"phrase": p, "example_title": t} for p, t in batch.items()], ensure_ascii=False)
         try:
-            _, found = ask(f"{arxiv.phrases(theme['papers'])} AND {arxiv.dates(*span)}", 0, 6)
-        except SourceError:
-            found = []
-        items += [{"kind": "paper", "title": p["title"], "text": f"{p['title']}. {p['text'][:600]}", "url": p["url"]}
-                  for p in found]
-    if hits.get(theme["id"]):
-        items += read_filings(hits[theme["id"]], theme["filings"])
-    return Candidate(theme["id"], theme["name"], items)
+            text = model.ask(prompt, f"<phrases>\n{content}\n</phrases>", 8192).text
+            rows = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))["rows"]
+        except (ValueError, KeyError, TypeError) as e:
+            raise ModelError("Name cleaning reply was not valid JSON") from e
+        for r in rows:
+            if isinstance(r, dict) and r.get("phrase") in batch and isinstance(r.get("keep"), bool):
+                row = {"keep": r["keep"], "name": str(r.get("name") or r["phrase"])[:80],
+                       "kind": r.get("kind") if r.get("kind") in KINDS else "", "plain": str(r.get("plain") or "")[:120]}
+                known[r["phrase"]] = cache[r["phrase"]] = row
+    return known
+
+
+def merge(rows: list[dict], names: dict[str, dict], limit: int) -> list[dict]:
+    """Drops ordinary words and joins spellings of one thing. The most used spelling keeps its own numbers."""
+    out: dict[str, dict] = {}
+    for r in rows:
+        n = names.get(r["phrase"])
+        if n is None or not n["keep"]:
+            continue
+        key = n["name"].casefold()
+        if key not in out:
+            out[key] = r | {"name": n["name"], "kind": n["kind"], "plain": n["plain"], "also": []}
+            continue
+        old = out[key]
+        if max(r["now"], r["before"]) > max(old["now"], old["before"]):
+            out[key] = r | {k: old[k] for k in ("name", "kind", "plain")} | {"also": old["also"] + [old["phrase"]]}
+        else:
+            old["also"].append(r["phrase"])
+    return list(out.values())[:limit]
+
+
+def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -> tuple[dict, dict]:
+    end = trends.last_full_week(today)
+    keys = trends.weeks_back(end, 0, trends.NEEDED)
+    missing = [k for k in keys if k not in weeks]
+    if missing:
+        raise SourceError(f"{len(missing)} weeks are missing from the paper database, first {missing[-1]}")
+    data = {k: weeks[k] for k in keys}
+    found = trends.keywords(data, end)
+    wanted = {r["phrase"] for p in found.values() for rows in p.values() for r in rows}
+    latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
+    examples = find_examples(wanted, latest)
+    note = ""
+    try:
+        if model is None:
+            raise ModelError("no model is configured")
+        labels = clean_names([(p, examples[p][0]["title"] if p in examples else "") for p in sorted(wanted)], model, cache)
+    except (ModelError, BudgetExceeded) as e:
+        note = f"Names were not cleaned: {str(e)[:120]}"
+        labels = {p: {"keep": " " in p or "-" in p, "name": p, "kind": "", "plain": ""} for p in wanted}
+    result = {p: {side: merge(rows, labels, SHOWN[side]) for side, rows in sides.items()} for p, sides in found.items()}
+    ordered = sorted(keys)
+    for sides in result.values():
+        for rows in sides.values():
+            for r in rows:
+                # Papers per 10,000, so growth of arXiv itself does not look like a trend.
+                r["weekly"] = [round(data[k]["counts"].get(r["phrase"], 0) / data[k]["papers"] * 10000, 1) for k in ordered]
+                e = examples.get(r["phrase"])
+                r["example"] = {"title": e[0]["title"], "url": f"https://arxiv.org/abs/{e[0]['id']}"} if e else None
+    return {"through": (end + timedelta(days=6)).isoformat(), "weeks": ordered, "categories": trends.categories(data, end, names),
+            "keywords": result, "note": note}, examples
+
+
+def gather(row: dict, today: date, examples: dict, search=sec.search, read=sec.evidence) -> Candidate:
+    """Evidence for one rising keyword: its counts, papers that use it, and filings that use it."""
+    items = [{"kind": "count", "url": "", "text": f"Papers in the last 4 weeks: {row['now']}. Expected from the 4 weeks before: "
+              f"{row['before']} ({row['change']}%). Against the same weeks last year: {row.get('yoy')}%."}]
+    for p in examples.get(row["phrase"], [])[:5]:
+        items.append({"kind": "paper", "title": p["title"], "text": f"{p['title']}. {p['text'][:600]}", "url": f"https://arxiv.org/abs/{p['id']}"})
+    span = (today - timedelta(days=28), today - timedelta(days=1))
+    try:
+        now, hits = search(row["phrase"], span)
+        ago, _ = search(row["phrase"], tuple(d - timedelta(days=364) for d in span))
+        items.append({"kind": "count", "url": "", "text": f"Company filings that use the phrase in the last 28 days: {now}. Same days last year: {ago}."})
+        items += read(hits, row["phrase"])
+    except SourceError as e:
+        items.append({"kind": "count", "url": "", "text": f"Company filings could not be read ({str(e)[:60]})."})
+    return Candidate(re.sub(r"[^a-z0-9]+", "-", row["phrase"]).strip("-"), row["name"], items)
 
 
 def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str, dict]:
@@ -121,43 +124,36 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
             if checker is None:
                 raise ModelError("Models are not configured")
             results = {r.id: r for r in checker.run(batch)}
-        except Exception as e:  # one failed batch must not lose the collected data
+        except Exception as e:  # one failed batch must not lose the counted data
             note = str(e)[:160] if isinstance(e, ModelError) else type(e).__name__
-            out.update({c.id: {"tag": NO_RESULT, "level": "Unconfirmed", "final": None, "opinions": {}, "note": note,
-                               "evidence": c.evidence} for c in batch})
+            out.update({c.id: {"name": c.theme, "tag": NO_RESULT, "level": "Unconfirmed", "final": None, "opinions": {},
+                               "blind": {}, "note": note, "evidence": c.evidence} for c in batch})
             continue
         for c in batch:
             r = results[c.id].to_dict()
-            out[c.id] = {k: r[k] for k in ("tag", "final", "opinions", "note", "blind")} | {
+            out[c.id] = {"name": c.theme} | {k: r[k] for k in ("tag", "final", "opinions", "note", "blind")} | {
                 "level": signal_level(results[c.id], c), "evidence": c.evidence}
     return out
 
 
-def run(previous: dict | None = None, checker: CrossChecker | None = None, store: dict | None = None,
-        now: datetime | None = None, steps: dict | None = None) -> dict:
-    now, previous = now or datetime.now(timezone.utc), previous or {}
-    today = now.date()
-    out: dict = {"layer": 1, "run_at": now.isoformat(timespec="seconds"), "sources": {}}
-    store = {} if store is None else store
-    steps = steps or {"papers": lambda: papers(today), "filings": lambda: filings(today),
-                      "discovery": lambda: discover(today, store)}
-    fresh = {}
-    for name, step in steps.items():
-        try:
-            out[name] = fresh[name] = step()
-            out["sources"][name] = {"status": "ok", "checked_at": out["run_at"]}
-        except (SourceError, ValueError, KeyError) as e:
-            out[name] = previous.get(name)
-            out["sources"][name] = {"status": "source_error", "message": str(e)[:200],
-                                    "checked_at": previous.get("sources", {}).get(name, {}).get("checked_at")}
-    hits = (fresh.get("filings") or {}).pop("hits", {})
-    # Only data read today can make a theme a candidate. Old data is shown, not judged again.
-    rows = [(fresh.get(n) or {}).get("themes", {}) for n in ("papers", "filings")]
-    if any(rows):
-        chosen = pick(THEMES, *rows)
-        out["checked"] = judge([gather(t, today, *rows, hits) for t in chosen], checker)
-        out["checked_at"] = out["run_at"]
-    else:
-        out["checked"], out["checked_at"] = previous.get("checked", {}), previous.get("checked_at")
-    out["themes"] = [{k: t[k] for k in ("id", "name", "domain")} for t in THEMES]
+def run(previous: dict | None, *, recent, weeks, meta, names, model=None, cache=None, checker=None, now: datetime | None = None,
+        update=papers.update, collect=gather) -> dict:
+    now = now or datetime.now(timezone.utc)
+    previous = previous if previous and previous.get("version") == 2 else {}
+    today, at = now.date(), now.isoformat(timespec="seconds")
+    out = {"layer": 1, "version": 2, "run_at": at, "sources": {}, "papers": previous.get("papers"),
+           "checked": previous.get("checked", {}), "checked_at": previous.get("checked_at"), "added": 0}
+    try:
+        out["added"] = update(today, recent, weeks, meta)
+        out["papers"], examples = summarize(today, recent, weeks, names, model, {} if cache is None else cache)
+        out["sources"]["papers"] = {"status": "ok", "checked_at": at}
+    except SourceError as e:
+        out["sources"]["papers"] = {"status": "source_error", "message": str(e)[:200],
+                                    "checked_at": previous.get("sources", {}).get("papers", {}).get("checked_at")}
+        return out
+    # Verdicts change only when a new week closes.
+    unfinished = not out["checked"] or any(r["tag"] == NO_RESULT for r in out["checked"].values())
+    if (previous.get("papers") or {}).get("through") != out["papers"]["through"] or unfinished:
+        top = out["papers"]["keywords"]["month"]["rising"][:JUDGED]
+        out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
     return out

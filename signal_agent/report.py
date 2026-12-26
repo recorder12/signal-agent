@@ -1,0 +1,189 @@
+"""The weekly report. Claude writes it from the numbers, code checks every number, Gemini checks every sentence.
+
+A sentence that fails a check is removed, not repaired by guessing.
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from .budget import BudgetExceeded
+from .crosscheck import load_prompt
+from .models import ModelError
+
+ROW = ("name", "plain", "now", "before", "change", "yoy")
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def facts(layer_1: dict, layer_3: dict | None) -> dict:
+    papers = layer_1["papers"]
+    pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
+    total = next(c for c in papers["categories"] if c["code"] == "ALL")
+    big = [c for c in papers["categories"] if "." in c["code"] and c["periods"]["month"]["before"] >= 100]
+    big.sort(key=lambda c: c["periods"]["month"]["change"] or 0)
+    category = lambda c: {"name": c["name"], "papers_in_4_weeks": c["periods"]["month"]["now"],
+                          "change": c["periods"]["month"]["change"], "yoy": c["periods"]["month"]["yoy"]}
+    out = {
+        "week_through": papers["through"],
+        "all_papers": {p: total["periods"][p] for p in ("week", "month")},
+        "keywords_rising_this_week": pick(papers["keywords"]["week"]["rising"], 8),
+        "keywords_rising_in_4_weeks": pick(papers["keywords"]["month"]["rising"], 12),
+        "keywords_rising_in_13_weeks": pick(papers["keywords"]["quarter"]["rising"], 6),
+        "keywords_falling_in_4_weeks": pick(papers["keywords"]["month"]["falling"], 6),
+        "categories_rising_in_4_weeks": [category(c) for c in reversed(big[-5:])],
+        "categories_falling_in_4_weeks": [category(c) for c in big[:5]],
+        "verdicts_of_two_models": [{
+            "keyword": r["name"], "tag": r["tag"], "level": r["level"],
+            "real_change": r["final"]["is_signal"] if r["final"] else None, "stage": r["final"]["stage"] if r["final"] else None,
+            "reasons": {("Gemini", "Claude", "Third opinion")[("primary", "second", "judge").index(k)]: v["reason"] for k, v in r["opinions"].items()},
+            "counts": [e["text"] for e in r["evidence"] if e["kind"] == "count"]} for r in layer_1["checked"].values()],
+        "failed_sources": [n for l in (layer_1, layer_3 or {"sources": {}}) for n, s in l["sources"].items() if s["status"] != "ok"],
+    }
+    if layer_3 and layer_3.get("census"):
+        out["business_applications"] = {
+            "latest_month": layer_3["census"]["latest_month"],
+            "sectors": [{"name": s["name"], "applications_in_3_months": s["applications_3m"], "yoy": s["yoy_3m"],
+                         "likely_employers_yoy": s["employer_yoy_3m"], "direction_changed": s["direction_changed"]}
+                        for s in layer_3["census"]["sectors"] if s["code"] != "NONAICS"]}
+    return out
+
+
+def _numbers(text: str) -> set[str]:
+    # 1,200 and 1200 are one number, and so are 30.0 and 30.
+    return {f"{float(n.replace(',', '')):g}" for n in NUMBER.findall(text)}
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\d\"“])", text.strip()) if s]
+
+
+def _json(text: str) -> dict:
+    try:
+        data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))
+    except ValueError as e:
+        raise ModelError("Reply was not valid JSON") from e
+    if not isinstance(data, dict):
+        raise ModelError("Reply was not a JSON object")
+    return data
+
+
+def _draft(raw: dict) -> dict:
+    try:
+        texts = lambda v: [str(x).strip() for x in v if str(x).strip()]
+        out = {"headline": str(raw["headline"]).strip(), "summary": texts(raw["summary"]),
+               "sections": [{"title": str(s["title"]).strip(), "paragraphs": texts(s["paragraphs"])} for s in raw["sections"]],
+               "doubts": texts(raw["doubts"]), "watch": texts(raw["watch"])}
+    except (KeyError, TypeError) as e:
+        raise ModelError("The report had missing parts") from e
+    if not out["headline"] or not out["sections"]:
+        raise ModelError("The report was empty")
+    return out
+
+
+def _map(report: dict, keep) -> dict:
+    """Rebuilds the report with only the sentences for which keep(sentence) is true."""
+    clean = lambda texts: [t for t in (" ".join(s for s in sentences(p) if keep(s)) for p in texts) if t]
+    sections = [{"title": s["title"], "paragraphs": clean(s["paragraphs"])} for s in report["sections"]]
+    return report | {"summary": clean(report["summary"]), "sections": [s for s in sections if s["paragraphs"]],
+                     "doubts": clean(report["doubts"]), "watch": clean(report["watch"])}
+
+
+def _all(report: dict) -> list[str]:
+    texts = report["summary"] + [p for s in report["sections"] for p in s["paragraphs"]] + report["doubts"] + report["watch"]
+    return [s for t in texts for s in sentences(t)]
+
+
+def write(data: dict, writer, checker, now: datetime | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    source = json.dumps(data, ensure_ascii=False)
+    allowed = _numbers(source)
+    draft = _draft(_json(writer.ask(load_prompt("report"), f"<facts>\n{source}\n</facts>", 6000).text))
+    if not _numbers(draft["headline"]) <= allowed:
+        raise ModelError("The headline has a number that is not in the data")
+    removed = [s for s in _all(draft) if not _numbers(s) <= allowed]
+    draft = _map(draft, lambda s: _numbers(s) <= allowed)
+    rows = [draft["headline"]] + _all(draft)
+    checked = True
+    try:
+        listed = json.dumps([{"n": i, "text": s} for i, s in enumerate(rows)], ensure_ascii=False)
+        reply = _json(checker.ask(load_prompt("report_check"), f"<facts>\n{source}\n</facts>\n<sentences>\n{listed}\n</sentences>", 4096).text)
+        bad = {r["n"] for r in reply["unsupported"] if isinstance(r, dict) and isinstance(r.get("n"), int)}
+    except (ModelError, BudgetExceeded, KeyError, TypeError):
+        bad, checked = set(), False
+    if 0 in bad:
+        raise ModelError("The headline is not supported by the data")
+    wrong = {rows[i] for i in bad if 0 < i < len(rows)}
+    draft = _map(draft, lambda s: s not in wrong)
+    if not draft["summary"] or not draft["sections"]:
+        raise ModelError("Too little of the report passed the checks")
+    end = date.fromisoformat(data["week_through"])
+    year, week, _ = end.isocalendar()
+    return {"id": f"{year}-W{week:02d}", "through": data["week_through"], "written_at": now.isoformat(timespec="seconds"), **draft,
+            "check": {"second_model": checked, "sentences": len(rows) - 1, "removed": len(removed) + len(wrong)},
+            "tables": {"rising": data["keywords_rising_in_4_weeks"], "falling": data["keywords_falling_in_4_weeks"],
+                       "categories": data["categories_rising_in_4_weeks"] + data["categories_falling_in_4_weeks"][::-1]}}
+
+
+def pdf(report: dict, path: Path) -> None:
+    from html import escape
+
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    # DejaVu has the Greek letters and signs that turn up in names of research topics.
+    font, bold = "Helvetica", "Helvetica-Bold"
+    folder = Path("/usr/share/fonts/truetype/dejavu")
+    if (folder / "DejaVuSans.ttf").exists():
+        pdfmetrics.registerFont(TTFont("Body", folder / "DejaVuSans.ttf"))
+        pdfmetrics.registerFont(TTFont("BodyBold", folder / "DejaVuSans-Bold.ttf"))
+        font, bold = "Body", "BodyBold"
+    ink, soft, line = colors.HexColor("#14212b"), colors.HexColor("#566672"), colors.HexColor("#d5dde2")
+    style = lambda name, size, lead, **k: ParagraphStyle(name, fontName=k.pop("fontName", font), fontSize=size, leading=lead, textColor=k.pop("textColor", ink), **k)
+    body, small = style("b", 10, 15, spaceAfter=7), style("s", 8, 11.5, textColor=soft)
+    h1, h2 = style("h1", 20, 25, fontName=bold, spaceAfter=8), style("h2", 12.5, 16, fontName=bold, spaceBefore=12, spaceAfter=5)
+    cell, head = style("c", 8.3, 11), style("ch", 8, 10.5, textColor=soft, alignment=2)
+    right = style("cr", 8.3, 11, alignment=2)
+    P = lambda t, s=body: Paragraph(escape(str(t)), s)
+    sign = lambda v: "–" if v is None else f"{v:+,.1f}%"
+
+    def table(title: str, rows: list[dict], columns: list[tuple[str, str]]) -> list:
+        if not rows:
+            return []
+        data = [[P("", head)] + [P(label, head) for label, _ in columns]]
+        for r in rows:
+            data.append([P(r["name"], cell)] + [P(sign(r.get(k)) if k in ("change", "yoy") else f"{r[k]:,}", right) for _, k in columns])
+        t = Table(data, colWidths=[3.05 * inch] + [1.15 * inch] * 3, repeatRows=1, hAlign="LEFT")
+        t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.5, line), ("LEFTPADDING", (0, 0), (0, -1), 0), ("RIGHTPADDING", (-1, 0), (-1, -1), 0), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+        return [KeepTogether([P(title, h2), t])]
+
+    bullets = lambda items: ListFlowable([ListItem(P(i), leftIndent=14) for i in items], bulletType="bullet", bulletFontSize=6, leftIndent=14)
+    story = [P(f"Signal Agent weekly report, {report['id']}. Data through {report['through']}.", small), Spacer(1, 6), P(report["headline"], h1)]
+    story += [P(" ".join(report["summary"]))]
+    for s in report["sections"]:
+        story += [KeepTogether([P(s["title"], h2), P(s["paragraphs"][0])])] + [P(p) for p in s["paragraphs"][1:]]
+    for title, key in (("What could make this wrong", "doubts"), ("What to check next", "watch")):
+        if report[key]:
+            story.append(KeepTogether([P(title, h2), bullets(report[key])]))
+    counted = [("Papers, 4 weeks", "now"), ("Change", "change"), ("Year on year", "yoy")]
+    story += table("Keywords rising", report["tables"]["rising"], counted) + table("Keywords falling", report["tables"]["falling"], counted)
+    story += table("Research fields", report["tables"]["categories"], [("Papers, 4 weeks", "papers_in_4_weeks"), ("Change", "change"), ("Year on year", "yoy")])
+    c = report["check"]
+    second = "Gemini checked every sentence" if c["second_model"] else "The second model was unavailable, so sentences were not cross-checked"
+    story += [Spacer(1, 14), P(f"Written by Claude from counts made by code. Code checked every number. {second}. Sentences removed by these checks: {c['removed']}. "
+                               "Research counts come from arXiv. This is not investment advice.", small)]
+
+    def footer(canvas, doc):
+        canvas.setFont(font, 8)
+        canvas.setFillColor(soft)
+        canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, str(doc.page))
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    SimpleDocTemplate(str(path), pagesize=letter, leftMargin=0.9 * inch, rightMargin=0.9 * inch, topMargin=0.85 * inch, bottomMargin=0.9 * inch,
+                      title=f"Signal Agent weekly report {report['id']}", author="Signal Agent").build(story, onFirstPage=footer, onLaterPages=footer)

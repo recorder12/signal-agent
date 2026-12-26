@@ -4,7 +4,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 
 | Layer | Question | Status |
 | --- | --- | --- |
-| 1 | Which technologies are emerging? | Built: papers and filings, daily |
+| 1 | Which technologies are emerging? | Built: every new arXiv paper, by week, month, quarter and year |
 | 2 | How is a topic spreading between communities? | Planned |
 | 3 | Where are people starting companies? | Built |
 | 4 | Where is supply running short? | Planned |
@@ -20,6 +20,8 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Cross-check.** Gemini and Claude judge the same evidence separately. Code compares the answers and checks that each quote exists in the source.
 - **Budget.** The highest possible price of a call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged `Not cross-checked`.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
+- **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising.
+- **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
 ## Run it
@@ -27,10 +29,12 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 ```bash
 python -m unittest discover -s tests
 pip install -r requirements.txt
+python -m signal_agent.run load-history   # once, about two hours
 python -m signal_agent.run layer-1
+python -m signal_agent.run report
 python -m signal_agent.run layer-3
 
 cd web && npm install && npm run dev
 ```
 
-Layer 1 calls the models only when `MONGODB_URI`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` are all set, because the spending cap is kept in the database. Without them it only collects and counts. `CONTACT_EMAIL` is required to read SEC filings: SEC asks automated readers for a contact address.
+Layer 1 and the report need `MONGODB_URI`, which holds the counts and the spending cap, and `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`. `CONTACT_EMAIL` is required to read SEC filings: SEC asks automated readers for a contact address.
