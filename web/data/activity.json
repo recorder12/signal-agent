@@ -1,5 +1,37 @@
 [
  {
+  "at": "2026-12-26T20:07:50+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "Center cooling system rises in patent applications",
+  "detail": "34 in four weeks, 9 expected."
+ },
+ {
+  "at": "2026-12-26T20:07:50+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "Integrated circuit structure rises in patent applications",
+  "detail": "36 in four weeks, 10 expected."
+ },
+ {
+  "at": "2026-12-26T20:07:50+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "Nanowire rises in patent applications",
+  "detail": "35 in four weeks, 10 expected."
+ },
+ {
+  "at": "2026-12-26T20:07:50+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "check",
+  "title": "Counted 9,016 new patent applications",
+  "detail": "Published 2026-12-24."
+ },
+ {
   "at": "2026-12-26T19:42:30+00:00",
   "layer": 1,
   "kind": "check",
