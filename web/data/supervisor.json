@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T19:42:29+00:00",
+ "at": "2026-12-26T19:43:30+00:00",
  "pass": 33,
  "fail": 1,
  "unknown": 0,
@@ -8,26 +8,21 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Every measured check that could run passed, and the counts match their outside sources. The cross-check verdicts need care: \"Camera trajectory\" is published as a signal with no reason. The last seven supervisor checks all flagged a Cross-check problem, and no agent was restarted.",
+  "summary": "No check failed today, and the paper, filing, funding and hiring numbers match outside records. The weak spot is the Cross-check: one published verdict has no reason, and similar cases are judged differently. Use the counts, but do not rely on the Camera trajectory verdict until it is redone.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "\"Camera trajectory\" is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the reasons check covered only 7 reasons for 8 verdicts.",
+    "problem": "Camera trajectory is published as a spreading signal, tagged 'Agreed after debate', but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "All seven earlier supervisor checks listed, from 18:50 to 19:17 UTC, report \"Cross-check: Claude found a problem\", and none restarted an agent.",
+    "problem": "Brown dwarf is rejected because data releases such as Gaia explain its surge, yet Gaia and Epoch astrometry are accepted as spreading signals with reasons that also rest on Gaia data releases.",
     "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "\"Brown dwarf\" is rejected because new survey and data releases explain its surge, yet \"Gaia\" and \"Epoch astrometry\" are accepted as signals with reasons that also rest on Gaia data releases.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 1",
-    "problem": "Funding highlights Tractian Inc. as \"young\", founded 2025, while its own sources describe a $130M Series D at a $1.4B valuation, so the \"young\" label is doubtful.",
+    "problem": "All seven earlier supervisor checks listed today reported a Cross-check problem, and none of them records a restart.",
     "serious": false
    }
   ],
@@ -128,13 +123,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-30, picked at random: 5,174 papers stored, 5,174 at arXiv."
+   "detail": "Week of 2025-12-29, picked at random: 3,709 papers stored, 3,708 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Linear Gaussian 32 shown, 32 found; Camera trajectory 62 shown, 62 found; Physical plausibility 37 shown, 37 found; Keyframe 107 shown, 107 found; Video large language model (Video LLM) 43 shown, 43 found."
+   "detail": "Counted again a second way: Video large language model (Video LLM) 43 shown, 43 found; Action model 404 shown, 404 found; Neon 52 shown, 52 found; 3D geometry 83 shown, 83 found; postprocessing 31 shown, 31 found."
   },
   {
    "agent": "Layer 1",
@@ -146,7 +141,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, dormant black hole: 16 shown, 16 found; quant-ph, postprocessing: 12 shown, 12 found; astro-ph, Gaia: 334 shown, 337 found; astro-ph.HE, maximum mass: 14 shown, 13 found; cs.AI, Error propagation: 12 shown, 12 found; cond-mat.str-el, Hubbard: 70 shown, 71 found."
+   "detail": "42 fields. eess, anatomical structure: 12 shown, 12 found; cond-mat.mes-hall, Excitonic: 14 shown, 14 found; cs, target frame: 20 shown, 20 found; astro-ph.SR, Gaia: 146 shown, 147 found; astro-ph, Nancy Grace Roman: 21 shown, 21 found; math.NA, quadrature rule: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -188,7 +183,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -200,7 +195,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-11-30: 137 stored, 134 at SEC."
+   "detail": "2026-12-01: 203 stored, 204 at SEC."
   },
   {
    "agent": "Funding",
@@ -218,7 +213,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Installation & Maintenance, Security & Public Safety, Medical Technician, Pharmacy."
+   "detail": "Counted again from Indeed's file: Project Management, IT Systems & Solutions, Human Resources, Hospitality & Tourism."
   },
   {
    "agent": "Hiring",
@@ -248,7 +243,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.48 recorded, $4.26 shown at the last run, cap $20."
+   "detail": "$4.60 recorded, $4.26 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -260,10 +255,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "\"Camera trajectory\" is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the reasons check covered only 7 reasons for 8 verdicts."
+   "detail": "Camera trajectory is published as a spreading signal, tagged 'Agreed after debate', but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T19:43:30+00:00",
+   "pass": 33,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 4,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T19:42:29+00:00",
    "pass": 33,
