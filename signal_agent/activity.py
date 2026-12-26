@@ -92,3 +92,22 @@ def filing_events(before: dict | None, after: dict) -> list[dict]:
     if j["failed"] or j["left"]:
         add("error" if j["failed"] else "check", f"{j['failed'] + j['left']:,} filings are still waiting to be judged", "They are next in line.")
     return events
+
+
+def funding_events(before: dict | None, after: dict) -> list[dict]:
+    at, events = after["run_at"], []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 1, "agent": "Funding", "kind": kind, "title": title, "detail": detail})
+
+    if after["sources"]["raises"]["status"] != "ok":
+        add("error", "SEC raises could not be read", "Last good data is still shown.")
+        return events
+    seen = {h["id"] for h in (before or {}).get("highlights", [])}
+    new = [h for h in after["highlights"] if h["id"] not in seen]
+    for h in new[:4]:
+        does = f" {h['note']['does']}" if h["note"] and h["note"]["found"] else ""
+        add("change", f"{h['name']} raised ${h['sold'] / 1e6:,.1f} million", f"{h['industry']}, filed {h['date']}.{does}")
+    left = after["collected"]["left"]
+    add("check", f"Read {after['collected']['new']:,} new private raises", f"{len(new)} are unusual for their industry." + (f" {left} days are left to read." if left else ""))
+    return events

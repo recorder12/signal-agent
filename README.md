@@ -4,7 +4,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 
 | Layer | Question | Status |
 | --- | --- | --- |
-| 1 | Which technologies are emerging? | Built: every new arXiv paper by week, month, quarter and year, and notable company filings |
+| 1 | Which technologies are emerging? | Built: every new arXiv paper by week, month, quarter and year, notable company filings, and private raises |
 | 2 | How is a topic spreading between communities? | Planned |
 | 3 | Where are people starting companies? | Built |
 | 4 | Where is supply running short? | Planned |
@@ -22,6 +22,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
 - **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising, in all of arXiv and inside each larger field.
 - **Company filings.** Every new 8-K, 10-Q, 10-K and S-1 is searched for keyword groups. Gemini and Claude must both see a real event, and the quote must be in the filing. The owner changes the keywords with the "Filing keywords" workflow.
+- **Funding.** Every new SEC Form D is stored and counted by industry. A raise is listed when it is unusual against a year of raises in the same industry. Claude searches the web for what the listed companies do and shows its sources.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. GitHub can drop scheduled runs, so a watcher looks eight times a day and starts a missed agent.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
@@ -34,6 +35,7 @@ pip install -r requirements.txt
 python -m signal_agent.run load-history   # once, a year at a time
 python -m signal_agent.run layer-1
 python -m signal_agent.run filings
+python -m signal_agent.run funding
 python -m signal_agent.run report
 python -m signal_agent.run layer-3
 

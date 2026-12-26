@@ -10,6 +10,7 @@ from __future__ import annotations
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-6"
 OPUS = "claude-opus-5-6"
+WEB_SEARCH_USD = 0.01  # for each search Claude makes
 GEMINI_LITE = "gemini-3.5-flash-lite"
 GEMINI_FLASH = "gemini-3.8-flash"
 

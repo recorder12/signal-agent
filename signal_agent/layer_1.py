@@ -226,13 +226,30 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
     return out
 
 
+def drop_unsupported(checked: dict[str, dict], auditor) -> str:
+    """A larger model reads each reason next to its evidence. A reason that says more is removed before anyone sees it."""
+    rows = [(k, r) for k, r in checked.items() if r["final"] and r["final"]["reason"]]
+    if not rows or auditor is None:
+        return ""
+    content = json.dumps([{"n": i, "text": r["final"]["reason"], "evidence": [e["text"] for e in r["evidence"]]} for i, (_, r) in enumerate(rows)], ensure_ascii=False)
+    try:
+        reply = auditor.ask(load_prompt("supervisor"), f"<reasons>\n{content}\n</reasons>", 2048).text
+        bad = {u["n"] for u in json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip()))["unsupported"] if isinstance(u.get("n"), int)}
+    except (ModelError, BudgetExceeded, ValueError, KeyError, TypeError):
+        return "The reasons were not checked."
+    for i, (_, r) in enumerate(rows):
+        if i in bad:
+            r["final"] = r["final"] | {"reason": ""}
+    return f"{len(bad)} reasons were removed because they said more than the evidence." if bad else ""
+
+
 def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model=None, cache=None, checker=None, now: datetime | None = None,
-        update=papers.update, collect=gather, save_fields=None) -> dict:
+        update=papers.update, collect=gather, save_fields=None, auditor=None) -> dict:
     now = now or datetime.now(timezone.utc)
     previous = previous if previous and previous.get("version") == 2 else {}
     today, at = now.date(), now.isoformat(timespec="seconds")
     out = {"layer": 1, "version": 2, "run_at": at, "sources": {}, "papers": previous.get("papers"),
-           "checked": previous.get("checked", {}), "checked_at": previous.get("checked_at"), "added": 0}
+           "checked": previous.get("checked", {}), "checked_at": previous.get("checked_at"), "audit": previous.get("audit", ""), "added": 0}
     try:
         out["added"] = update(today, recent, weeks, meta, fields)
         out["papers"], examples, whole = summarize(today, recent, weeks, names, model, {} if cache is None else cache)
@@ -258,4 +275,5 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
     if new_week or unfinished or previous.get("judged_with") != out["judged_with"]:
         top = [r for r in out["papers"]["keywords"]["month"]["rising"] if r["kind"] not in NAMED][:JUDGED]
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
+        out["audit"] = drop_unsupported(out["checked"], auditor)
     return out

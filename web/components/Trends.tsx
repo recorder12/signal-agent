@@ -9,11 +9,11 @@ const PERIODS: { id: Period; label: string; span: string; before: string }[] = [
   { id: "quarter", label: "Quarter", span: "last 13 weeks", before: "the 13 weeks before" },
   { id: "year", label: "Year", span: "last 52 weeks", before: "the 52 weeks before" },
 ];
-const pct = (v?: number | null) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
-const num = (v: number) => v.toLocaleString("en-US");
-const tone = (v?: number | null) => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
+export const pct = (v?: number | null) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
+export const num = (v: number) => v.toLocaleString("en-US");
+export const tone = (v?: number | null) => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
 
-function Line({ values }: { values: number[] }) {
+export function Line({ values }: { values: number[] }) {
   // Four-week averages: single weeks jump around holidays.
   const points = values.map((_, i) => { const w = values.slice(Math.max(0, i - 3), i + 1); return w.reduce((a, b) => a + b, 0) / w.length; });
   const top = Math.max(...points, 0.0001);
@@ -39,14 +39,14 @@ function Keywords({ title, rows, year, field }: { title: string; rows: Keyword[]
   );
 }
 
-function Periods({ period, set }: { period: Period; set: (p: Period) => void }) {
+export function Periods({ period, set, what = "Papers sent to arXiv" }: { period: Period; set: (p: Period) => void; what?: string }) {
   const p = PERIODS.find((x) => x.id === period)!;
   return (
     <section>
       <div className="periods" role="group" aria-label="Period">
         {PERIODS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === period} onClick={() => set(x.id)}>{x.label}</button>)}
       </div>
-      <p className="note">Papers sent to arXiv in the {p.span}, compared with {p.before}{period !== "year" ? " and with the same weeks a year earlier" : ""}.</p>
+      <p className="note">{what} in the {p.span}, compared with {p.before}{period !== "year" ? " and with the same weeks a year earlier" : ""}.</p>
     </section>
   );
 }

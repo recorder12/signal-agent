@@ -17,7 +17,7 @@ ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None) -> dict:
+def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None) -> dict:
     papers = layer_1["papers"]
     pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
     total = next(c for c in papers["categories"] if c["code"] == "ALL")
@@ -45,6 +45,13 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None) -> dic
         start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
         out["company_filings"] = [{"company": h["company"], "date": h["date"], "importance": h["importance"], "what_the_company_reports": h["what"]}
                                   for h in filed["highlights"] if h["date"] >= start][:12]
+    if raised and raised.get("industries"):
+        start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
+        out["private_raises"] = {
+            "industries_in_13_weeks": [{"industry": i["name"], "raises": i["periods"]["quarter"]["count"]["now"], "change": i["periods"]["quarter"]["count"]["change"],
+                                        "yoy": i["periods"]["quarter"]["count"].get("yoy")} for i in raised["industries"][:12]],
+            "unusual_raises": [{"company": h["name"], "industry": h["industry"], "dollars": f"{h['sold']:,}", "million_dollars": round(h["sold"] / 1e6, 1), "founded": h["founded"] or None,
+                                "why": h["why"], "from_the_web": h["note"]["does"] if h["note"] and h["note"]["found"] else None} for h in raised["highlights"] if h["date"] >= start][:10]}
     if layer_3 and layer_3.get("census"):
         out["business_applications"] = {
             "latest_month": layer_3["census"]["latest_month"],

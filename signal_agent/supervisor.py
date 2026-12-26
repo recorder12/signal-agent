@@ -29,7 +29,7 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
@@ -269,6 +269,40 @@ def check_filings(notes: Notes, data: dict | None, get=fetch, read=fetch_start, 
     notes.attempt(name, "Highlights are in the filings", quotes)
 
 
+def check_funding(notes: Notes, data: dict | None, weeks, get=fetch, read=fetch_start, pick=random.sample) -> None:
+    name = "Funding"
+    if not data or not data.get("industries"):
+        notes.add(name, "Raises match SEC", WAITING, "No raises have been published yet.")
+        return
+    if weeks is None:
+        notes.add(name, "Every raise was read", UNKNOWN, "The database is not connected.")
+    else:
+        def complete():
+            end = date.fromisoformat(data["through"])
+            days = filings.listed_days(end - timedelta(days=20), end, get)
+            d = pick(days, 1)[0]
+            lines = get(f"{filings.quarter(d)}/form.{d:%Y%m%d}.idx").decode("latin-1").splitlines()
+            real = {l.split()[-1] for l in lines if re.match(r"D\s{2,}", l) and l.strip().endswith(".txt")}
+            real = {r.rsplit("/", 1)[-1] for r in real}
+            ours = sum(r["date"] == d.isoformat() for r in weeks[trends.monday(d).isoformat()])
+            return bool(real) and abs(len(real) - ours) <= max(2, len(real) * 0.03), f"{d}: {ours} stored, {len(real)} at SEC."
+        notes.attempt(name, "Every raise was read", complete)
+
+    def amounts():
+        rows = data["highlights"]
+        if not rows:
+            return True, "No raise is highlighted."
+        sample, wrong = pick(rows, min(5, len(rows))), []
+        for h in sample:
+            text = read(f"{h['url'].rsplit('/', 1)[0]}/{h['id']}.txt", 2_000_000).decode("utf-8", "replace")
+            real = ET.fromstring(text[text.index("<edgarSubmission"):text.index("</edgarSubmission>") + 18])
+            sold = float(real.findtext(".//totalAmountSold") or 0)
+            if sold != h["sold"] or (real.findtext(".//primaryIssuer/entityName") or "").strip() != h["name"]:
+                wrong.append(f"{h['name']} {h['sold']:,} shown, {sold:,.0f} at SEC")
+        return not wrong, f"{len(sample)} forms opened again at SEC." if not wrong else "; ".join(wrong) + "."
+    notes.attempt(name, "Amounts match the forms", amounts)
+
+
 SPACE_MB = 512  # MongoDB's free cluster
 
 
@@ -323,7 +357,7 @@ def check_verdicts(notes: Notes, data: dict, calls: list[dict] | None, auditor=N
     if auditor is not None:
         def audit():
             rows = [{"n": i, "text": r["final"]["reason"], "evidence": [e["text"] for e in r["evidence"]]}
-                    for i, r in enumerate(judged.values()) if r["final"]]
+                    for i, r in enumerate(judged.values()) if r["final"] and r["final"]["reason"]]
             if not rows:
                 return True, "No keyword had a final verdict."
             text = json.dumps(rows, ensure_ascii=False)
@@ -403,7 +437,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -420,6 +454,10 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if filed:
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
+    if raised and raised.get("industries"):
+        out["Funding"] = {"run_at": raised["run_at"], "sources": raised["sources"], "collected": raised["collected"], "looked_up": raised["looked_up"], "through": raised["through"],
+                          "all_companies": next((i["periods"] for i in raised["industries"] if i["name"] == "All companies"), None),
+                          "highlights": [{k: h[k] for k in ("name", "state", "industry", "founded", "date", "sold", "why", "usual", "note")} for h in raised["highlights"][:15]]}
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
     if latest:
