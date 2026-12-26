@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T21:35:16+00:00",
+ "at": "2026-12-26T21:42:24+00:00",
  "pass": 42,
  "fail": 0,
  "unknown": 0,
@@ -7,12 +7,17 @@
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
-  "verdict": "careful",
-  "summary": "Every measured check passed today, and the published counts match their outside sources. One published verdict, Camera trajectory, is called a spreading signal but gives no reason. Do not rely on that verdict until a reason is shown.",
+  "verdict": "trust",
+  "summary": "Every check passed, and the figures I compared across agents agree with each other. Nothing published today looks wrong. Two items need more context: the Gaia verdict and three patent rises driven mostly by single companies.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The Camera trajectory verdict says it is a signal and spreading, but its reason is empty, and the check \"Reasons fit the evidence\" passed on only 7 reasons for 8 verdicts without reporting the gap.",
+    "problem": "Gaia is rated a real change at level Emerging, but its reason does not mention that company filings using the word fell from 11 to 1, and Brown dwarf was rejected because its surge came from data releases, including Gaia's.",
+    "serious": false
+   },
+   {
+    "agent": "Activity log",
+    "problem": "The patent entries report rises for Center cooling system, Integrated circuit structure and Nanowire without saying that one company accounts for most of each: Tyco 34 of 34, Intel 28 of 36 and Intel 20 of 35.",
     "serious": false
    }
   ],
@@ -35,7 +40,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Hiring",
@@ -71,13 +76,13 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T20:14 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-26T21:33 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
@@ -107,7 +112,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "57 entries compared with GitHub's record."
+   "detail": "59 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -125,13 +130,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-05-18, picked at random: 7,571 papers stored, 7,571 at arXiv."
+   "detail": "Week of 2025-06-02, picked at random: 6,023 papers stored, 6,023 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: segmentation model 91 shown, 91 found; Video large language model (Video LLM) 43 shown, 43 found; GPT-6.2 53 shown, 53 found; Epoch astrometry 43 shown, 43 found; Physical plausibility 37 shown, 37 found."
+   "detail": "Counted again a second way: Linear Gaussian 32 shown, 32 found; Gaia 342 shown, 345 found; reflection symmetry 37 shown, 37 found; Keyframe 107 shown, 107 found; Epoch astrometry 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -143,7 +148,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, Gaia: 334 shown, 337 found; astro-ph.SR, Gaia: 146 shown, 147 found; astro-ph.HE, maximum mass: 14 shown, 13 found; gr-qc, waveform model: 26 shown, 26 found; math, positive borel measure: 15 shown, 15 found; astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found."
+   "detail": "42 fields. cs, Neon: 36 shown, 36 found; cs.AI, visual question answering: 12 shown, 12 found; cs.CV, Evidence selection: 13 shown, 13 found; astro-ph.SR, Gaia DR4 epoch: 16 shown, 16 found; astro-ph, dark companion: 18 shown, 18 found; cs.RO, Tool call: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -167,7 +172,7 @@
    "agent": "Cross-check",
    "check": "Reasons fit the evidence",
    "status": "pass",
-   "detail": "A larger model read 7 reasons next to their evidence."
+   "detail": "A larger model read 8 reasons next to their evidence."
   },
   {
    "agent": "Layer 3",
@@ -197,7 +202,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-16: 194 stored, 194 at SEC."
+   "detail": "2026-12-15: 184 stored, 184 at SEC."
   },
   {
    "agent": "Funding",
@@ -215,7 +220,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Mechanical Engineering, Personal Care & Home Health, Human Resources, Administrative Assistance."
+   "detail": "Counted again from Indeed's file: Medical Information, Loading & Stocking, Marketing, Insurance."
   },
   {
    "agent": "Hiring",
@@ -233,13 +238,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-11-05, picked at random: 9,631 stored, 9,631 in USPTO's search."
+   "detail": "2026-04-16, picked at random: 6,004 stored, 6,004 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Integrated circuit structure 36 shown, 36 found."
+   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Center cooling system 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; potassium 63 shown, 63 found; Client device 217 shown, 217 found."
   },
   {
    "agent": "Database",
@@ -263,7 +268,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$6.42 recorded, $6.42 shown at the last run, cap $20."
+   "detail": "$6.64 recorded, $6.58 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -273,6 +278,16 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T21:42:24+00:00",
+   "pass": 42,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust"
+  },
   {
    "at": "2026-12-26T21:35:16+00:00",
    "pass": 42,
@@ -922,7 +937,7 @@
    "restarted": []
   }
  ],
- "audited": "e157ff03b52cad50",
+ "audited": "41f397d8eaf99337",
  "space": {
   "used_mb": 216.2,
   "limit_mb": 512,
@@ -940,8 +955,8 @@
    "keyword_names": 0.7,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
-   "layer_runs": 0.1,
    "calls": 0.1,
+   "layer_runs": 0.1,
    "hiring": 0.1,
    "verdicts": 0.1,
    "raise_notes": 0.0,
