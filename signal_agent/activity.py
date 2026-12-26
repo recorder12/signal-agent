@@ -89,8 +89,10 @@ def filing_events(before: dict | None, after: dict) -> list[dict]:
         add("change", f"{h['company']}: {h['what']}", f"{h['form']} filed {h['date']}.")
     c, j = after["collected"], after["judged"]
     add("check", f"Read {c['new']:,} new company filings", f"{j['read']:,} had a keyword and were judged. {len(new)} new highlights.")
-    if j["failed"] or j["left"]:
-        add("error" if j["failed"] else "check", f"{j['failed'] + j['left']:,} filings are still waiting to be judged", "They are next in line.")
+    if j["failed"]:
+        add("error", f"{j['failed']:,} filings could not be judged", "The next run tries them again.")
+    if j["left"]:
+        add("check", f"{j['left']:,} filings are still waiting to be judged", "They are next in line.")
     return events
 
 

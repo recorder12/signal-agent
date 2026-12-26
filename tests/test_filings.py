@@ -91,6 +91,21 @@ def go(first=GOOD, second=GOOD, store=None, previous=None):
     return f.run(previous, store, a, b, NOW, get, read, quiet), store, b
 
 
+REAL = f.TOPICS
+
+
+def setUpModule():  # BK edits the real keyword list from GitHub, so tests use their own
+    f.TOPICS = Path(tempfile.mkdtemp()) / "topics.json"
+    f.TOPICS.write_text(json.dumps([
+        {"id": "new-business", "name": "New business", "phrases": ["new business line"]},
+        {"id": "capital-investment", "name": "Factory or equipment investment", "phrases": ["new manufacturing facility", "break ground"]},
+        {"id": "acquisition", "name": "Merger or acquisition", "phrases": ["agreement and plan of merger", "definitive agreement to acquire"]}]))
+
+
+def tearDownModule():
+    f.TOPICS = REAL
+
+
 class FilingTests(unittest.TestCase):
     def test_whole_run(self):
         out, store, second = go()
