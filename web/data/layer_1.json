@@ -1,17 +1,19 @@
 {
  "layer": 1,
- "run_at": "2026-12-26T02:53:00+00:00",
+ "run_at": "2026-12-26T04:29:06+00:00",
  "sources": {
   "papers": {
-   "status": "ok",
+   "status": "source_error",
+   "message": "export.arxiv.org: HTTP 429 Rate exceeded.",
    "checked_at": "2026-12-26T02:53:00+00:00"
   },
   "filings": {
    "status": "ok",
-   "checked_at": "2026-12-26T02:53:00+00:00"
+   "checked_at": "2026-12-26T04:29:06+00:00"
   },
   "discovery": {
-   "status": "ok",
+   "status": "source_error",
+   "message": "export.arxiv.org: HTTP 429 Rate exceeded.",
    "checked_at": "2026-12-26T02:53:00+00:00"
   }
  },
@@ -261,10 +263,10 @@
     "z": 2.04
    },
    "kv-cache": {
-    "now": 17,
-    "expected": 2.0,
-    "change_pct": 750.0,
-    "z": 7.5
+    "now": 1,
+    "expected": 0,
+    "change_pct": null,
+    "z": 1.0
    },
    "data-center-cooling": {
     "now": 18,
@@ -427,79 +429,53 @@
  },
  "checked": {
   "vla": {
-   "tag": "Disputed",
-   "final": null,
+   "tag": "Agreed after debate",
+   "final": {
+    "is_signal": true,
+    "stage": "early",
+    "quote": "FF OmniMind™, FFR’s proprietary Physical AI Brain, ranked No. 1 overall in RoboColiseum Season II",
+    "reason": "Filings show significant activity in physical AI and robotic models despite the varied nature of the reporting companies.",
+    "quote_verified": true
+   },
    "opinions": {
     "primary": {
      "is_signal": true,
-     "stage": "spreading",
-     "quote": "Filings: 31 in the last 28 days, 4.0 expected from the same days last year (+675.0%).",
-     "reason": "Filings jumped sharply across several separate companies, and papers from distinct groups are also rising (+28%), so interest is spreading beyond one source, though the filing base is still small.",
-     "quote_verified": false
+     "stage": "early",
+     "quote": "FF OmniMind™, FFR’s proprietary Physical AI Brain, ranked No. 1 overall in RoboColiseum Season II",
+     "reason": "Filings show significant activity in physical AI and robotic models despite the varied nature of the reporting companies.",
+     "quote_verified": true
     },
     "second": {
      "is_signal": true,
-     "stage": "spreading",
-     "quote": "Filings: 31 in the last 28 days, 4.0 expected from the same days last year (+675.0%).",
-     "reason": "Filings from several distinct companies jumped sharply and papers rose 28%, so interest is spreading beyond a single source, though the filing base is small.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Vision-language-action (VLA) models have recently achieved remarkable progress through large-scale pretraining followed by supervised fine-tuning and reinforcement learning",
-     "reason": "Research volume is up materially and filing mentions are up sharply, though the sampled filings are promotional, concern physical AI more broadly (two from apparently related Faraday entities), and one paper reports world action models beating VLAs on most tasks, so the architecture is still contested.",
+     "stage": "early",
+     "quote": "a data engineering company focused on physical AI and embodied intelligence",
+     "reason": "The filings come from several unrelated companies, including an automaker pivoting toward physical AI and a robotics firm, so the 675% jump looks like a broadening theme rather than a single promotional source, though the evidence is still mostly microcap press releases.",
      "quote_verified": true
     }
    },
    "note": "",
+   "blind": {
+    "primary": {
+     "is_signal": true,
+     "stage": "early",
+     "quote": "FF OmniMind™, FFR’s proprietary Physical AI Brain, ranked No. 1 overall in RoboColiseum Season II",
+     "reason": "Filing data shows a notable increase in public company filings concerning physical AI and robotic models.",
+     "quote_verified": true
+    },
+    "second": {
+     "is_signal": false,
+     "stage": "early",
+     "quote": "a data engineering company focused on physical AI and embodied intelligence",
+     "reason": "The 675% filing spike rests mostly on self-promoting press releases from microcaps and a company exiting its core business, with little independent corroboration of a real market shift.",
+     "quote_verified": true
+    }
+   },
    "level": "Unconfirmed",
    "evidence": [
     {
      "kind": "count",
      "url": "",
-     "text": "Papers: 472 in the last 28 days, 368.6 expected from the 84 days before (+28.0%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
      "text": "Filings: 31 in the last 28 days, 4.0 expected from the same days last year (+675.0%)."
-    },
-    {
-     "kind": "paper",
-     "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
-     "text": "WAM Beats VLA on Most Tasks in a Controlled Comparison. Comparisons between vision-language-action models (VLAs) and world action models (WAMs) usually conflate differences in pretrained backbones, action experts, and training data. We present a controlled comparison built on two pretrained backbones of comparable scale: Qwen3-VL-8B, and Wan2.2-TI2V-5B with its frozen 5.7B UMT5-XXL text encoder. We pair each backbone with an independently trained 638M-parameter flow-matching action expert of identical design, and train the resulting policies, Q-VLA and W-WAM, on the same robot demonstrations and training schedules. Following Fast-WAM, W-WAM predict",
-     "url": "https://arxiv.org/abs/2612.41454v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Self-Evolving Agentic Verification of Driving VLAs via Action-Level Prior Corrections",
-     "text": "Self-Evolving Agentic Verification of Driving VLAs via Action-Level Prior Corrections. Evaluating driving vision-language-action (VLA) policies across diverse traffic conditions requires costly closed-loop simulation. We study budgeted agentic verification, where an agent adaptively selects experiments to answer behavioral questions and accumulates experience across sessions. Although failure rates vary across conditions, discrepancies between prior estimates and observations may recur across related maneuvers. Building on this insight, we introduce TestDrive, a self-evolving verification agent that utilizes observed driving outcomes to learn action-level corrections to priors e",
-     "url": "https://arxiv.org/abs/2612.41273v1"
-    },
-    {
-     "kind": "paper",
-     "title": "MF-OPD: On-Policy Distillation for Multi-Task Flow VLAs",
-     "text": "MF-OPD: On-Policy Distillation for Multi-Task Flow VLAs. Vision-language-action (VLA) models have recently achieved remarkable progress through large-scale pretraining followed by supervised fine-tuning and reinforcement learning, particularly with the emergence of flow-based policies. However, existing post-training methods primarily optimize individual manipulation tasks and struggle to extend to multi-task settings. A promising direction is On-Policy Distillation (OPD), which enables continual policy improvement from student-generated trajectories, but adapting OPD to flow-based VLA models remains an open challenge. In this paper, we propose MF-O",
-     "url": "https://arxiv.org/abs/2612.41128v1"
-    },
-    {
-     "kind": "paper",
-     "title": "WSP4VLA: Cross-Task Generalization in Weight Space Programming for Vision-Language-Action Models",
-     "text": "WSP4VLA: Cross-Task Generalization in Weight Space Programming for Vision-Language-Action Models. In Weight Space Programming, a large language model writes a program that computes a weight update. To assess the potential of this approach for efficient and stable robot learning, we test how well edits transfer across tasks and which skills the robot retains. We study a program that edits one visual projection in a vision-language-action policy. It uses the projection's original output on a clean image as the target for a perturbed image of the same state. Our experiments with SmolVLA and X-VLA on LIBERO and Meta-World distinguish reuse of the editing rule from reuse of the update itself. U",
-     "url": "https://arxiv.org/abs/2612.41035v1"
-    },
-    {
-     "kind": "paper",
-     "title": "$η_0$: On the Emergence of Robot Use Capabilities in Agentic Models",
-     "text": "$η_0$: On the Emergence of Robot Use Capabilities in Agentic Models. We introduce $η_0$ (ETA0), a 27B agentic model for robot use. In the ETA System, $η_0$ controls simulated and physical robots through a shared interface called OpenETA. Given a goal, the model decides what to measure and how to move the robot, then uses the result of each motion to revise its plan. To study which capabilities emerge from simulated experience alone, we fine-tune the base model directly on 2,083 successful trajectories from 38 LIBERO tasks. This raises success on 24 RoboCasa kitchen tasks from 25.0% to 50.4%. On a physical Franka arm, the simulation-only variant finds a block mo",
-     "url": "https://arxiv.org/abs/2612.40976v1"
-    },
-    {
-     "kind": "paper",
-     "title": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation",
-     "text": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation. Vision-language-action (VLA) models and visuomotor policies have advanced robot manipulation, yet their generalization to unseen environments remains limited by the lack of environment diversity in training data. Real-world data collection is costly, while existing synthetic data generation approaches often struggle to simultaneously achieve environment diversity, visual realism, scalability, and efficiency. We introduce SplatWorlds, a generative robot data engine built on 3D Gaussian Splatting (3DGS) world model that efficiently scales visual environment diversity. Our key insight is to decou",
-     "url": "https://arxiv.org/abs/2612.40948v1"
     },
     {
      "kind": "filing",
@@ -521,335 +497,54 @@
     }
    ]
   },
-  "kv-cache": {
-   "tag": "Disputed",
-   "final": null,
-   "opinions": {
-    "primary": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models.",
-     "reason": "Independent paper groups are working on KV-cache efficiency (+25.8% papers) and several inference companies filed about inference businesses, though the filings speak to inference services more than KV-cache memory specifically.",
-     "quote_verified": true
-    },
-    "second": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 315 in the last 28 days, 250.4 expected from the 84 days before (+25.8%).",
-     "reason": "Paper output on KV-cache and inference memory rose 25.8% across varied groups and applications, though the filings concern inference services more than KV-cache memory itself.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "full KV caching reduces computation at the cost of a prohibitive cache footprint and expensive remote KV accesses",
-     "reason": "Rising paper volume and distinct work on KV cache reuse, probing and serving costs point to a real technical constraint, but the sampled filings concern AI inference generally and do not show a market for KV cache memory itself.",
-     "quote_verified": true
-    }
-   },
-   "note": "",
-   "level": "Unconfirmed",
-   "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 315 in the last 28 days, 250.4 expected from the 84 days before (+25.8%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 17 in the last 28 days, 2.0 expected from the same days last year (+750.0%)."
-    },
-    {
-     "kind": "paper",
-     "title": "HyLin: Modality-Aware Hybrid Attention for Efficient Long-Context Vision-Language Models",
-     "text": "HyLin: Modality-Aware Hybrid Attention for Efficient Long-Context Vision-Language Models. While large vision-language models scale to ultra-long sequences, the quadratic complexity of softmax attention becomes a severe bottleneck for both multimodal understanding and video generation. Existing inter-layer hybrids retain expensive full-attention layers, uniform intra-layer hybrids ignore modality-specific structure, and sparse video methods often preserve the full KV cache. We argue that efficient attention must combine global context compression with exact token-level retrieval. Our analysis reveals substantial heterogeneity across modalities, heads, and depth: visual rows are ofte",
-     "url": "https://arxiv.org/abs/2612.41283v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models",
-     "text": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models. A looped Transformer reuses its layers across $R$ passes per token, writing new keys and values (KV) each pass. As each pass reads earlier KV and forwards its hidden state, even a discarded pass reshapes later writes, coupling how well a policy reads a cache with the cache it builds. Separating roles on frozen Ouro and ARLoop shows strong readers can be poor writers: on Ouro-1.4B (1,280 MMLU-Pro items), half-KV policy 1133 leads 1222 by 4.4 points on Ouro's cache yet trails by 8.0 when each builds its own; on ARLoop, pairing one policy's writes with another's reads beats both, and changes prop",
-     "url": "https://arxiv.org/abs/2612.41143v1"
-    },
-    {
-     "kind": "paper",
-     "title": "DualGate: Early Stopping for Reasoning Language Models via Selective KV Cache Probing",
-     "text": "DualGate: Early Stopping for Reasoning Language Models via Selective KV Cache Probing. Reasoning language models often continue thinking after their answers have stabilized, yet convergence does not guarantee correctness, and generating trial answers to check whether to stop adds decoding overhead and complicates state restoration in hybrid recurrent architectures. We present \\textbf{DualGate}, an adaptive early-stopping framework that separates redundancy detection from correctness prediction through selective key-value (KV) cache probing. The first gate monitors representation drift, relative KV norm, and page-level cache similarity for sustained signs of redundancy; only then",
-     "url": "https://arxiv.org/abs/2612.41054v1"
-    },
-    {
-     "kind": "paper",
-     "title": "REFORGE: \\underline{Re}thinking KV Management \\underline{for} Efficient \\underline{Ge}nerative Recommendation Serving",
-     "text": "REFORGE: \\underline{Re}thinking KV Management \\underline{for} Efficient \\underline{Ge}nerative Recommendation Serving. Generative recommendation (GR) has emerged as a promising paradigm for ranking over long user interaction histories, but efficient serving still remains challenging. Existing systems mainly follow two paradigms: full recomputation incurs excessive online NPU computation, while full KV caching reduces computation at the cost of a prohibitive cache footprint and expensive remote KV accesses. Moreover, KV cache optimizations from LLM serving rely on shared or similar content across requests and do not capture the heterogeneous structure of the GR history KV cache. To enable efficient long-history",
-     "url": "https://arxiv.org/abs/2612.40988v1"
-    },
-    {
-     "kind": "paper",
-     "title": "SURCO: Survivor Compensation for Recurrent State Pruning of State Space Models",
-     "text": "SURCO: Survivor Compensation for Recurrent State Pruning of State Space Models. State-space language models replace a growing KV cache with a fixed-size recurrent state, but this state can still become a substantial inference cost at scale. Recent state-pruning methods show that the recurrent state dimension can be reduced considerably while retaining useful model quality, making state pruning a direct lever for reducing inference cost. We study an orthogonal question: once a pruning mask and state budget are fixed, can the surviving states be re-optimized to im- prove accuracy? We introduce SURCO, a training-free framework that augments recurrent-state pruning with survi",
-     "url": "https://arxiv.org/abs/2612.40980v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Compact and Unified Feed-Forward 4D Gaussian Splatting",
-     "text": "Compact and Unified Feed-Forward 4D Gaussian Splatting. 4D Gaussian Splatting (4DGS) enables high-fidelity reconstruction and real-time rendering of dynamic scenes. Despite advances in feed-forward methods that avoid costly per-scene optimization, producing compact, spatiotemporally consistent representations of long multi-view sequences remains challenging. We present a pose-free, feed-forward framework that reconstructs a unified, compact 4D Gaussian representation from unposed videos captured by static, synchronized cameras. First, we introduce an autoregressive reconstruction scheme that combines efficient chunk-wise processing with reference a",
-     "url": "https://arxiv.org/abs/2612.40687v1"
-    },
-    {
-     "kind": "filing",
-     "title": "Goodvision AI Holding Ltd, 8-K, 2026-12-16",
-     "text": "an increase of approximately 416% over the prior year, and recognized a net loss of $797,523, compared to net income of $80,700 for the fiscal year ended September 30, 2025. Of total revenue for the year, approximately $23.1 million was attributable to AI Inference Services, approximately $3.7 million to our AI Factory Computing Service and approximately $13.1 million to managed cloud services. The significant growth in revenue was driven by (i) the continued expansion of our managed cloud customer base, (ii) our AI",
-     "url": "https://www.sec.gov/Archives/edgar/data/2026767/000149315226057073/ex99-3.htm"
-    },
-    {
-     "kind": "filing",
-     "title": "Exascale Labs Holdings Inc., 8-K, 2026-12-14",
-     "text": "a next-generation AI infrastructure provider operating a software-defined compute platform and related AI infrastructure solutions, today announced two three-year compute service agreements with Fluxion AI, Inc. (“Fluxion”), a Mountain View, California-based AI inference company, with a combined total contract value of approximately $59 million. The combined total contract value represents approximately four times Exascale’s revenue of $14.8 million for the fiscal year ended June 30, 2026. On an average annual basis, the",
-     "url": "https://www.sec.gov/Archives/edgar/data/2109869/000118518526005997/exascaleex99-1.htm"
-    },
-    {
-     "kind": "filing",
-     "title": "Blaize Holdings, Inc., 8-K, 2026-12-02",
-     "text": "The Company was given until March 29, 2027 to regain compliance with the Minimum Bid Price Requirement. The Notice described above does not affect that separate compliance period. About Blaize Blaize delivers a programmable AI platform, purpose-built for AI inference workloads in real-world environments. Its Hybrid AI architecture combines the Blaize GSP (Graph Streaming Processor) with GPU-based infrastructure, enabling AI inference workloads to run across edge, cloud, and data center. Blaize solutions support computer",
-     "url": "https://www.sec.gov/Archives/edgar/data/1871638/000187163826000095/ex991-blaizexpressreleases.htm"
-    }
-   ]
-  },
-  "video-generation": {
-   "tag": "Disputed",
-   "final": null,
-   "opinions": {
-    "primary": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 457 in the last 28 days, 328.2 expected from the 84 days before (+39.3%).",
-     "reason": "Paper growth of +39% spans robotics, editing, and efficiency work from different groups, and several unrelated companies now describe video generation products in filings, though the filing count is small.",
-     "quote_verified": false
-    },
-    "second": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 457 in the last 28 days, 328.2 expected from the 84 days before (+39.3%).",
-     "reason": "Paper growth of 39% spans robotics, editing, and efficiency work from different groups, and several unrelated companies now describe video generation products in filings.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Video generation and editing models now take text, reference images, and source videos as input",
-     "reason": "The strong rise in research, spanning efficiency, evaluation and robot control, is a real technical change, while commercial evidence remains weak, with few filings from a very small base that include a shell-company transaction and a risk-factor mention of tool use.",
-     "quote_verified": true
-    }
-   },
-   "note": "",
-   "level": "Unconfirmed",
-   "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 457 in the last 28 days, 328.2 expected from the 84 days before (+39.3%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 5 in the last 28 days, 1.0 expected from the same days last year (+400.0%)."
-    },
-    {
-     "kind": "paper",
-     "title": "Motion World Models for Robot Control",
-     "text": "Motion World Models for Robot Control. We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth with RGB-only visual conditioning. MWMs adapt a pretrained image-text-to-video diffusion model into a Motion Dreamer. Given the current RGB observation and a language instruction, the Motion Dreamer predicts a video using view tiling to combine camera views and all three modalities in each frame. The predicted motion and geometry make future scene changes explicit, providing richer cues for robot control than RGB alone. Then",
-     "url": "https://arxiv.org/abs/2612.41448v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Strongly Language-Centric Causal World Models",
-     "text": "Strongly Language-Centric Causal World Models. World models predict how a scene progresses given actions, instructions, or goals. Much of this progression can be effectively modeled in text, yet today's video world models mostly use language as a shallow prompt or a plan written once per clip. We define language centricity along two dimensions: language granularity, measured by text tokens per frame and text update frequency, and language integration, how closely the language model and video generator work together. Arguing that language is a more effective way than pixels for a world model to handle cause and effect, we push language cent",
-     "url": "https://arxiv.org/abs/2612.41447v1"
-    },
-    {
-     "kind": "paper",
-     "title": "VideoGEAR: Do Video Generation and Editing Models Obey the Algebra of Their Instructions?",
-     "text": "VideoGEAR: Do Video Generation and Editing Models Obey the Algebra of Their Instructions?. Video generation and editing models now take text, reference images, and source videos as input, yet benchmarks still judge each output in isolation. Many instructions instead define a relation: a no-op should change nothing, a repeated edit should add nothing, an undo should restore the start, and edits to different objects should commute. We introduce VideoGEAR, which tests six algebraic laws (Identity, Idempotence, Inverse, Commutativity, Non-commutativity, and Last-write-wins) across six task families, from text-to-video generation to temporal action editing. Its 1,080 human-curated items ",
-     "url": "https://arxiv.org/abs/2612.41416v1"
-    },
-    {
-     "kind": "paper",
-     "title": "AXEL: Axial Attention with Centered Linear Compensation for Efficient Video Diffusion",
-     "text": "AXEL: Axial Attention with Centered Linear Compensation for Efficient Video Diffusion. Sparse attention reduces diffusion latency in long-sequence generation, but existing methods often cannot achieve very high sparsity at practical video sequence lengths, while their computational cost still scales quadratically. Some approaches further reduce computation by restricting attention to local windows, but the resulting artificial boundaries introduce visible grid-like artifacts and substantially degrade generation quality under resolution extrapolation. In this paper, we present AXEL, a lightweight dual-branch attention mechanism that achieves near-linear computational cost while p",
-     "url": "https://arxiv.org/abs/2612.41284v1"
-    },
-    {
-     "kind": "paper",
-     "title": "HyLin: Modality-Aware Hybrid Attention for Efficient Long-Context Vision-Language Models",
-     "text": "HyLin: Modality-Aware Hybrid Attention for Efficient Long-Context Vision-Language Models. While large vision-language models scale to ultra-long sequences, the quadratic complexity of softmax attention becomes a severe bottleneck for both multimodal understanding and video generation. Existing inter-layer hybrids retain expensive full-attention layers, uniform intra-layer hybrids ignore modality-specific structure, and sparse video methods often preserve the full KV cache. We argue that efficient attention must combine global context compression with exact token-level retrieval. Our analysis reveals substantial heterogeneity across modalities, heads, and depth: visual rows are ofte",
-     "url": "https://arxiv.org/abs/2612.41283v1"
-    },
-    {
-     "kind": "paper",
-     "title": "EcoVideo++: Characterizing and Exploiting Tri-dimensional Capability Boundaries for Collaborative Video Diffusion",
-     "text": "EcoVideo++: Characterizing and Exploiting Tri-dimensional Capability Boundaries for Collaborative Video Diffusion. Diffusion Transformers (DiTs) achieve strong video generation quality but incur substantial inference costs due to repeated processing of dense spatiotemporal tokens. Existing large--small model collaboration methods reduce this cost by assigning different denoising stages to models of different capacities, while still treating the entire video uniformly at each step. We observe that the capability difference between large and small DiTs is highly non-uniform not only along the denoising trajectory, but also across temporal segments and spatial regions. Based on this observation, we propose Ec",
-     "url": "https://arxiv.org/abs/2612.41193v1"
-    },
-    {
-     "kind": "filing",
-     "title": "Future Money Acquisition Corp, 8-K, 2026-12-22",
-     "text": "customers such as content creators, film production teams, brands, and enterprises worldwide. By integrating multiple generative AI models, Lumina’s platform facilitates various stages of visual content creation, offering capabilities such as storyboarding, video generation, cinematic camera movements, character consistency, visual effects, and AI-powered editing. It supports a wide range of applications across filmmaking, commercial advertising, e-commerce marketing, and social media content production. Lumina leverages AI",
-     "url": "https://www.sec.gov/Archives/edgar/data/2099232/000149315226057781/ex99-1.htm"
-    },
-    {
-     "kind": "filing",
-     "title": "Change Agents Corporation., S-1, 2026-12-07",
-     "text": "businesses for the benefit of its stockholders. Current Business Operations We currently operate through two business segments: (i) an artificial intelligence software segment, through which we develop and commercialize an AI-driven, short-form agentic video generation platform and an agentic Generative Engine Optimization (GEO) search product operated by Avalon Quantum AI, LLC, our wholly owned subsidiary formed in connection with our acquisition of RPM Interactive, Inc. in December 2025; and (ii) a consumer health",
-     "url": "https://www.sec.gov/Archives/edgar/data/1630212/000121390026127362/ea0314400-s1_change.htm"
-    },
-    {
-     "kind": "filing",
-     "title": "ELT Design Holdings Ltd, S-1/A, 2026-12-18",
-     "text": "of artificial intelligence-based creative tools may expose us to intellectual property, confidentiality, and operational risks. We use Lovart, an artificial intelligence-based creative design platform, in connection with visual content creation, image and video generation and editing, and other digital content production activities. Content generated or modified through artificial intelligence-based tools may contain inaccuracies, resemble third-party materials, or otherwise be unsuitable for a client’s intended use. The",
-     "url": "https://www.sec.gov/Archives/edgar/data/2088223/000208822326000006/elt_s1a1.htm"
-    }
-   ]
-  },
-  "world-model": {
-   "tag": "Disputed",
-   "final": null,
-   "opinions": {
-    "primary": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Learning to Trade Efficiently with Financial World Models",
-     "reason": "Paper volume is up about 30% across robotics, finance, and social simulation, showing spread across domains, but the single filing is weak and mostly unrelated to world models.",
-     "quote_verified": true
-    },
-    "second": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 636 in the last 28 days, 490.9 expected from the 84 days before (+29.6%).",
-     "reason": "Paper volume rose about 30% across robotics, finance, and social simulation, showing cross-domain spread, though the single filing is weak and unrelated.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "World models predict how a scene progresses given actions, instructions, or goals.",
-     "reason": "Paper growth across robotics, interactive environments, finance and social simulation shows broadening research interest, but the term is used loosely and a single filing naming a planned patent family shows almost no market adoption.",
-     "quote_verified": true
-    }
-   },
-   "note": "",
-   "level": "Unconfirmed",
-   "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 636 in the last 28 days, 490.9 expected from the 84 days before (+29.6%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 1 in the last 28 days, 0 expected from the same days last year (none before)."
-    },
-    {
-     "kind": "paper",
-     "title": "WorldShop: Training-Free Scene Editing for Interactive World Models",
-     "text": "WorldShop: Training-Free Scene Editing for Interactive World Models. Autoregressive world models turn a single reference image into an explorable environment, generating unseen content chunk by chunk as the user navigates. However, while these models allow users to control how a world is explored, revising content that has already been generated remains challenging. Existing approaches either require specialized training or rely on offline editing pipelines that disrupt interactive generation. We introduce WorldShop, a training-free framework for in-rollout world editing, enabling persistent modifications to previously generated content during ongoing explorati",
-     "url": "https://arxiv.org/abs/2612.41455v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Motion World Models for Robot Control",
-     "text": "Motion World Models for Robot Control. We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth with RGB-only visual conditioning. MWMs adapt a pretrained image-text-to-video diffusion model into a Motion Dreamer. Given the current RGB observation and a language instruction, the Motion Dreamer predicts a video using view tiling to combine camera views and all three modalities in each frame. The predicted motion and geometry make future scene changes explicit, providing richer cues for robot control than RGB alone. Then",
-     "url": "https://arxiv.org/abs/2612.41448v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Strongly Language-Centric Causal World Models",
-     "text": "Strongly Language-Centric Causal World Models. World models predict how a scene progresses given actions, instructions, or goals. Much of this progression can be effectively modeled in text, yet today's video world models mostly use language as a shallow prompt or a plan written once per clip. We define language centricity along two dimensions: language granularity, measured by text tokens per frame and text update frequency, and language integration, how closely the language model and video generator work together. Arguing that language is a more effective way than pixels for a world model to handle cause and effect, we push language cent",
-     "url": "https://arxiv.org/abs/2612.41447v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Learning to Trade Efficiently with Financial World Models",
-     "text": "Learning to Trade Efficiently with Financial World Models. Given a fixed compute budget, can learning to predict the world outperform directly learning to act in it? We investigate this question in financial markets, where decision-making decomposes into predicting market outcomes and optimizing a portfolio given that knowledge. Despite known downstream objectives and readily available supervision, the signal-to-noise ratio is exceptionally low. We derive an optimal compute allocation between task-agnostic predictive learning and task-specific policy learning under a local gradient-estimation criterion, showing that the separation can be computational",
-     "url": "https://arxiv.org/abs/2612.41421v1"
-    },
-    {
-     "kind": "paper",
-     "title": "GroundedRUA: Local Physical Grounding for Long-Horizon Robot-Use Agents",
-     "text": "GroundedRUA: Local Physical Grounding for Long-Horizon Robot-Use Agents. Long-horizon mobile manipulation requires sustaining physical progress across coupled actions. Existing robot-use agents close the loop over vision and controller status, but these signals alone fail to expose coupled feasibility, realized physical effects, or how local repairs disturb prior progress. Rather than perfecting every motion, reliable long-horizon robot use requires grounding this closed loop in physical execution so recovery targets the missing physical effect. We introduce GroundedRUA, which equips a frozen foundation model with lightweight, deterministic physical computation der",
-     "url": "https://arxiv.org/abs/2612.41331v1"
-    },
-    {
-     "kind": "paper",
-     "title": "SocietyFold: Adaptive Multi-Scale Simulation with a Social World Model",
-     "text": "SocietyFold: Adaptive Multi-Scale Simulation with a Social World Model. Must a large language model (LLM) reason about every individual to simulate a society accurately? We find that learning to predict individual actions can improve collective forecasts, yet accurate social simulation does not require reasoning about every individual. We introduce SocietyFold, which preserves individual interactions while adapting the scale of prediction. We train a unified social world model using Cross-Scale Social Reasoning (CSSR), a bottom-up approach that aggregates individual actions into group and population counts. During top-down inference, collective forecasts guide sel",
-     "url": "https://arxiv.org/abs/2612.41259v1"
-    },
-    {
-     "kind": "filing",
-     "title": "StoneBridge Acquisition II Corp, 8-K, 2026-12-16",
-     "text": "including each minority shareholder of Kruger that becomes a seller under the Kruger Agreement by joinder or under the drag-along right referred to in it. “ Kruger Planned Patent Families ” means the patent families designated KM-1 (Nugget-aware deposit world model), KM-2 (Value-of-information sampling), KM-3 (Vein-following extraction), KM-4 (Closed-loop recovery plant), KM-5 (Pit communications coverage forecasting), KM-6 (Link-loss safety envelope), KM-7 (Autonomous tailings re-mining), KM-8 (Gold balance &",
-     "url": "https://www.sec.gov/Archives/edgar/data/2043630/000143774926040058/ex_1058809.htm"
-    }
-   ]
-  },
   "data-center-cooling": {
-   "tag": "Disputed",
-   "final": null,
+   "tag": "Agreed",
+   "final": {
+    "is_signal": true,
+    "stage": "spreading",
+    "quote": "our innovation around engineered ASME tanks used in liquid cooling systems for data centers is a great example",
+    "reason": "Filing mentions are growing and backed by concrete revenue and backlog figures from industrial players.",
+    "quote_verified": true
+   },
    "opinions": {
     "primary": {
      "is_signal": true,
      "stage": "spreading",
-     "quote": "our innovation around engineered ASME tanks used in liquid cooling systems for data centers is a great example.",
-     "reason": "Filings from several independent companies (up 260%), including one with real $13M product sales, indicate genuine commercial change, even though academic papers fell sharply from a small base.",
+     "quote": "our innovation around engineered ASME tanks used in liquid cooling systems for data centers is a great example",
+     "reason": "Filing mentions are growing and backed by concrete revenue and backlog figures from industrial players.",
      "quote_verified": true
     },
     "second": {
      "is_signal": true,
      "stage": "spreading",
-     "quote": "Filings: 18 in the last 28 days, 5.0 expected from the same days last year (+260.0%).",
-     "reason": "Filings from several independent companies rose 260%, reflecting real commercial activity in liquid cooling, even though academic papers fell sharply from a small base.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "we generated $13 million in sales of these products in fiscal 2026, and we did roughly that much in Q1.",
-     "reason": "Filing mentions are up substantially across unrelated suppliers, including one reporting actual product sales, so this is a market change despite company promotion, and the fall in papers rests on too few items to mean much.",
+     "quote": "we generated $13 million in sales of these products in fiscal 2026",
+     "reason": "Industrial, thermal-management, and manufacturing companies independently report revenue, backlog, and new-market entry in data center liquid cooling, which points to a real and broadening demand shift.",
      "quote_verified": true
     }
    },
    "note": "",
+   "blind": {
+    "primary": {
+     "is_signal": true,
+     "stage": "spreading",
+     "quote": "our innovation around engineered ASME tanks used in liquid cooling systems for data centers is a great example",
+     "reason": "Filing mentions are growing and backed by concrete revenue and backlog figures from industrial players.",
+     "quote_verified": true
+    },
+    "second": {
+     "is_signal": true,
+     "stage": "spreading",
+     "quote": "we generated $13 million in sales of these products in fiscal 2026",
+     "reason": "Industrial, thermal-management, and manufacturing companies independently report revenue, backlog, and new-market entry in data center liquid cooling, which points to a real and broadening demand shift.",
+     "quote_verified": true
+    }
+   },
    "level": "Unconfirmed",
    "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 3 in the last 28 days, 6.0 expected from the 84 days before (-49.6%)."
-    },
     {
      "kind": "count",
      "url": "",
      "text": "Filings: 18 in the last 28 days, 5.0 expected from the same days last year (+260.0%)."
-    },
-    {
-     "kind": "paper",
-     "title": "Neural Networks for the Representation of Physical Systems: What Do They Learn?",
-     "text": "Neural Networks for the Representation of Physical Systems: What Do They Learn?. Neural networks are increasingly used to represent physical systems directly from data, yet the choices that decide whether a network can represent the physics at all, such as the input window, the type of memory, or the spatial coupling, are rarely related to the system that is learned. This study uses the thermal behavior of power semiconductor chips on a liquid-cooled copper heat spreader as a transparent test case, whose three-dimensional heat conduction problem is reduced exactly to a plate, a line, and a single node. Multi-Layer Perceptrons (MLPs), temporal and spatial Convolutional Neur",
-     "url": "https://arxiv.org/abs/2612.17617v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Modeling Macrosegregation in Dissimilar-Metal Welding and Additive Manufacturing with CALPHAD Thermodynamics",
-     "text": "Modeling Macrosegregation in Dissimilar-Metal Welding and Additive Manufacturing with CALPHAD Thermodynamics. Multi-metal additive manufacturing and dissimilar-metal welding join metals such as Cu and steel, where incomplete mixing in the melt pool determines the interface composition. A Cu-steel gas tungsten arc weld showed a Fe-rich peninsula protruding from the steel side and an irregular Cu-rich beach along the Cu side, hypothesised to form because liquid steel carried into cooler weld liquid freezes before it mixes, while weld liquid pushed into an unmixed Cu layer freezes as intrusions. We test this mechanism with a quasi-two-dimensional melt-pool model in our in-house solver PHOENIX, solving he",
-     "url": "https://arxiv.org/abs/2612.06976v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Grid-Aware Scheduling of Data Center Cooling and On-Site Batteries Using an Electro-Thermal Model",
-     "text": "Grid-Aware Scheduling of Data Center Cooling and On-Site Batteries Using an Electro-Thermal Model. As data center demand outpaces distribution grid upgrades, maintaining reliable power delivery to all customers is becoming increasingly challenging. Cooling accounts for a substantial share of data center demand, while behind-the-meter batteries provide additional flexibility to dynamically shift electricity consumption. Together, cooling setpoint adjustments and battery scheduling offer opportunities to adapt data center demand to grid conditions, but exploiting this flexibility requires models that capture the coupled grid, electrical, and thermal dynamics and operating constraints. This pa",
-     "url": "https://arxiv.org/abs/2612.06812v1"
     },
     {
      "kind": "filing",
@@ -871,323 +566,124 @@
     }
    ]
   },
-  "quantum-dot": {
+  "video-generation": {
    "tag": "Disputed",
    "final": null,
    "opinions": {
     "primary": {
      "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 92 in the last 28 days, 56.3 expected from the 84 days before (+63.3%).",
-     "reason": "Quantum dot research volume shows strong growth alongside new filings, indicating spreading activity.",
-     "quote_verified": false
+     "stage": "early",
+     "quote": "an artificial intelligence software segment, through which we develop and commercialize an AI-driven, short-form agentic video generation platform",
+     "reason": "Mentions indicate early-stage platform development and integrations in video generation across reporting entities.",
+     "quote_verified": true
     },
     "second": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Papers: 92 in the last 28 days, 56.3 expected from the 84 days before (+63.3%).",
-     "reason": "Paper volume is up about 63% across several subtopics, and filings went from none expected to three, which points to growth beyond a single group's output.",
-     "quote_verified": false
+     "is_signal": false,
+     "stage": "early",
+     "quote": "integrating multiple generative AI models, Lumina’s platform facilitates various stages of visual content creation",
+     "reason": "Only five filings total, mostly from small companies, a deal announcement, and a risk-factor mention, which is too thin to show a real change despite the high percentage increase.",
+     "quote_verified": true
     },
     "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "Here we send single photons from a telecom quantum dot through deployed fibre to a silicon photonic chip in another building.",
-     "reason": "Research activity rose sharply across varied topics such as photon sources, qubits and thermoelectrics, but the few filings (a merger announcement and a patent list among them) do not yet show a matching market shift.",
-     "quote_verified": false
-    }
-   },
-   "note": "",
-   "level": "Unconfirmed",
-   "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 92 in the last 28 days, 56.3 expected from the 84 days before (+63.3%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 3 in the last 28 days, 0 expected from the same days last year (none before)."
-    },
-    {
-     "kind": "paper",
-     "title": "Pulsed optical gating of a semiconductor quantum dot",
-     "text": "Pulsed optical gating of a semiconductor quantum dot. Controlling the charge state of an individual quantum dot (QD) is essential for realizing bright and coherent single-photon sources. This usually relies on electrical gating, which requires complex device architectures, or on continuous-wave (cw) optical gating, which leads to a continuous background photon emission. Here we stabilize the charge state of a single QD all-optically using pulsed non-resonant excitation in the wetting layer. We show that the QD can be initialized in a charged state that remains stable on a microsecond timescale. By combining this pulsed optical gating technique wi",
-     "url": "https://arxiv.org/abs/2612.41136v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Thermoelectric Transport and Fano Resonance in a Quantum Dot Coupled to Majorana Zero Modes",
-     "text": "Thermoelectric Transport and Fano Resonance in a Quantum Dot Coupled to Majorana Zero Modes. We systematically investigate the charge and thermoelectric transport properties of a single-level quantum dot coupled to Majorana zero modes and a finite Kitaev chain using the nonequilibrium Green's function formalism. By comparing the effective Majorana model with the microscopic Kitaev chain model, we examine the effects of Majorana hybridization, magnetic flux phase, and quantum dot energy level on the conductance and Seebeck coefficient. We find that the coupling of quantum dot and Majorana zero modes gives rise to a pronounced low energy conductance antiresonance and anomalous Seebeck r",
-     "url": "https://arxiv.org/abs/2612.41027v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Progress in Electrically Driven Quantum Dot Photon Sources",
-     "text": "Progress in Electrically Driven Quantum Dot Photon Sources. Electrically driven semiconductor quantum dots are promising sources of nonclassical light, combining scalability, compactness, and on-chip integrability through carrier injection rather than optical excitation. However, electrical operation also introduces fundamental practical challenges that have to date not fully been overcome. In this review, we trace the development of electrically driven quantum dot-based single-photon sources from early proposals to modern cavity-enhanced p-i-n diode architectures. Along the way, we discuss key strategies for improving source performance regarding effi",
-     "url": "https://arxiv.org/abs/2612.40240v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Enhanced photon indistinguishability in nanopost single-photon sources through shape optimization for reduced phonon coupling",
-     "text": "Enhanced photon indistinguishability in nanopost single-photon sources through shape optimization for reduced phonon coupling. Indistinguishable single-photon sources are critical for quantum communication networks. Yet, achieving near-unity indistinguishability in nanopost single-photon sources remains challenging due to thermomechanical decoherence, which persists even at cryogenic temperatures. Indistinguishability is jointly dictated by optical and mechanical properties, with device performance set by the interplay between optical confinement and exciton-phonon coupling. Here, we examine to what extent shape optimization of the nanocavity cross section, targeting the coupling between the quantum dot and the struct",
-     "url": "https://arxiv.org/abs/2612.40051v1"
-    },
-    {
-     "kind": "paper",
-     "title": "How much pure dephasing can a quantum photonic neural network tolerate?",
-     "text": "How much pure dephasing can a quantum photonic neural network tolerate?. Pure dephasing is the decoherence that every solid-state quantum emitter experiences, from quantum dots to color centers. Quantum photonic neural networks (QPNNs) use such emitters as nonlinear nodes between trainable linear meshes, a promising route to deterministic photonic quantum gates, yet no network-level model includes emitter pure dephasing, and whether training can compensate for it has been unknown. We show that it cannot. For two-level emitters chirally coupled to a waveguide, we develop a network-level treatment that includes pure dephasing exactly in the coherent sector and to fir",
-     "url": "https://arxiv.org/abs/2612.39931v1"
-    },
-    {
-     "kind": "paper",
-     "title": "The Andreev Singlet-Triplet Qubit",
-     "text": "The Andreev Singlet-Triplet Qubit. We propose the Andreev singlet-triplet (AST) qubit, in which two quantum dots are connected in series between superconducting leads to form a Josephson junction. As in Andreev spin qubits, the supercurrent through the junction depends on the qubit state. We show that, in the presence of spin-orbit coupling, crossed Andreev reflection via excited dot orbitals gives rise to a phase-dependent effective field that couples the singlet and triplet states. At a fixed phase difference, the AST qubit can be operated as a conventional singlet-triplet qubit, with initialization and readout by Pauli spin ",
-     "url": "https://arxiv.org/abs/2612.39892v1"
-    },
-    {
-     "kind": "filing",
-     "title": "Peace Acquisition Corp., 8-K, 2026-12-04",
-     "text": "supplying specialized optical and functional films for display and consumer electronics applications. Its business combines material sourcing, precision processing and customer-specific technical support across reflection, prism, composite optical and quantum-dot enhancement film products. Lumivance is pursuing additional product qualifications and developing its regional operating capabilities to support evolving display technologies and selected adjacent applications. About Peace Acquisition Corp Peace Acquisition",
-     "url": "https://www.sec.gov/Archives/edgar/data/2088626/000149315226055344/ex99-1.htm"
-    },
-    {
-     "kind": "filing",
-     "title": "Palomino Laboratories Inc., S-1, 2026-12-04",
-     "text": "7/26/2023 18/359,780 Nonprovisional Integrated Ultra-Violet Laser Spectrometer and Method 996RO0004US 2/20/2025 19/058,592 Nonprovisional Resonant Cavity Light Emitting Diode for Data Communication 996RO0005US 3/5/2025 19/071,614 Nonprovisional III-Nitride Quantum Dot MicroLED for Data Communication 996RO0005US1 11/20/2025 19/395,374 CIP III-Nitride Quantum Dot MicroLED for Data Communication 996RO0007US 11/13/2025 19/388,295 Nonprovisional Wavelength Division Multiplexing Communication-Based Micro Light Emitting Diode",
-     "url": "https://www.sec.gov/Archives/edgar/data/1938569/000149315226055394/forms-1.htm"
-    }
-   ]
-  },
-  "gaussian-splatting": {
-   "tag": "Disputed",
-   "final": null,
-   "opinions": {
-    "primary": {
-     "is_signal": true,
-     "stage": "consensus",
-     "quote": "Papers: 227 in the last 28 days, 177.0 expected from the 84 days before (+28.3%).",
-     "reason": "Gaussian splatting is widely adopted across numerous application domains like SLAM and robotics.",
-     "quote_verified": false
-    },
-    "second": {
-     "is_signal": true,
-     "stage": "consensus",
-     "quote": "Papers: 227 in the last 28 days, 177.0 expected from the 84 days before (+28.3%).",
-     "reason": "The growth is modest, but the large volume of independent papers across SLAM, robot data, compression, and segmentation shows the technique is already widely adopted.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
-     "quote": "We introduce SplatWorlds, a generative robot data engine built on 3D Gaussian Splatting (3DGS) world model that efficiently scales visual environment diversity.",
-     "reason": "A moderate rise on an already large paper base, with uses spanning segmentation, compression, SLAM, robotics and UAV mapping, indicates real technical diffusion, though no filings show commercial uptake.",
+     "is_signal": false,
+     "stage": "early",
+     "quote": "We use Lovart, an artificial intelligence-based creative design platform, in connection with visual content creation, image and video generation and editing",
+     "reason": "The rise to 5 filings from an expected 1.0 rests on a very small base, and the three filings shown are thin support (a SPAC filing promoting Lumina, a company describing its own video platform, and a passing risk-factor mention of tool use), so broad technology or market change is not established.",
      "quote_verified": true
     }
    },
    "note": "",
-   "level": "Unconfirmed",
-   "evidence": [
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Papers: 227 in the last 28 days, 177.0 expected from the 84 days before (+28.3%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 0 in the last 28 days, 0 expected from the same days last year (none before)."
-    },
-    {
-     "kind": "paper",
-     "title": "Group-Splat: Ray-Consistently Quantized Gaussian Features for 3D Scene Segmentation",
-     "text": "Group-Splat: Ray-Consistently Quantized Gaussian Features for 3D Scene Segmentation. 3D scene segmentation aims to assign consistent instance labels to each element of a 3D representation, enabling applications like scene editing. Recent approaches built on 3D Gaussian Splatting (3DGS) achieve this by augmenting each Gaussian with a learnable feature vector. Since obtaining consistent instance annotations across multiple views is costly, these approaches commonly rely on 2D pseudo-labels from zero-shot tracking models to supervise Gaussian features and lift 2D instance identities into 3D representations. However, these pseudo-labels are not guaranteed to be consistent across v",
-     "url": "https://arxiv.org/abs/2612.41358v1"
-    },
-    {
-     "kind": "paper",
-     "title": "C$^3$Splat: Causal Cross-View Compression for Feed-Forward 3D Gaussian Splatting",
-     "text": "C$^3$Splat: Causal Cross-View Compression for Feed-Forward 3D Gaussian Splatting. Recent feed-forward 3D Gaussian Splatting (3DGS) compression methods achieve substantial rate-distortion gains over directly compressing large sets of unordered Gaussian primitives by coding multi-view intermediate features. However, these view-wise latent streams are still entropy-coded independently, underexploiting cross-view redundancy and its strong dependence on inter-view geometry. To address this, we introduce C$^3$Splat, a Causal Cross-view Compression framework for feed-forward 3DGS, in which each view's entropy model is conditioned on previously decoded views and decoder-available g",
-     "url": "https://arxiv.org/abs/2612.41138v1"
-    },
-    {
-     "kind": "paper",
-     "title": "HyViGS-SLAM: Hybrid Gaussian Splatting SLAM with Classical Visual-Inertial Estimation and Geometric Foundation Model",
-     "text": "HyViGS-SLAM: Hybrid Gaussian Splatting SLAM with Classical Visual-Inertial Estimation and Geometric Foundation Model. Gaussian Splatting (GS) enables SLAM systems to construct dense maps with high-quality rendering, but balancing localization accuracy, rendering quality, and computational efficiency remains challenging. Classical sparse SLAM provides efficient localization but limited geometric priors for Gaussian mapping, while learning-based dense visual estimation introduces substantial computational costs. Geometric foundation models (GFMs) offer an alternative by providing dense geometric priors through feed-forward inference. Therefore, we propose HyViGS-SLAM, an efficient hybrid GS-SLAM system that com",
-     "url": "https://arxiv.org/abs/2612.41122v1"
-    },
-    {
-     "kind": "paper",
-     "title": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation",
-     "text": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation. Vision-language-action (VLA) models and visuomotor policies have advanced robot manipulation, yet their generalization to unseen environments remains limited by the lack of environment diversity in training data. Real-world data collection is costly, while existing synthetic data generation approaches often struggle to simultaneously achieve environment diversity, visual realism, scalability, and efficiency. We introduce SplatWorlds, a generative robot data engine built on 3D Gaussian Splatting (3DGS) world model that efficiently scales visual environment diversity. Our key insight is to decou",
-     "url": "https://arxiv.org/abs/2612.40948v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Semantic-ATDOM: Open-Vocabulary Semantic Active TDOM Generation from UAV Imagery",
-     "text": "Semantic-ATDOM: Open-Vocabulary Semantic Active TDOM Generation from UAV Imagery. Near real-time semantic TDOM (True Digital Orthophoto Map) generation from UAV imagery is crucial for disaster response, demanding active, low-latency processing during image acquisition. We present Semantic-ATDOM, a novel framework that actively generates semantic 2D panoramic maps via integrating online SfM, incremental 3D Gaussian Splatting (3DGS) optimization, and 2D open-vocabulary segmentation. Specifically, we enhance incremental 3D Gaussian optimization with a hierarchical structure, propagating pixel-wise semantic labels from foundation models to 3D Gaussians via reliability-weighted ",
-     "url": "https://arxiv.org/abs/2612.40864v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Adaptive Multi-Primitive Splatting for 3D Scene Reconstruction",
-     "text": "Adaptive Multi-Primitive Splatting for 3D Scene Reconstruction. 3D Gaussian Splatting (3DGS) enables real-time novel view synthesis with high fidelity, but existing methods commit to a single primitive type uniformly across the scene, paying its representational cost everywhere regardless of whether local content warrants it. We introduce Adaptive Multi-Primitive Splatting (AMPS), a framework to adaptively reassign splatting primitives across heterogeneous types during training within a unified system. AMPS assigns primitives based on local geometry and appearance, guided by scene-specific signals including specular, depth, visibility, and edge information",
-     "url": "https://arxiv.org/abs/2612.40857v1"
-    }
-   ]
-  },
-  "photonic-computing": {
-   "tag": "Disputed",
-   "final": null,
-   "opinions": {
+   "blind": {
     "primary": {
      "is_signal": true,
      "stage": "early",
-     "quote": "Papers: 27 in the last 28 days, 13.9 expected from the 84 days before (+94.4%).",
-     "reason": "Paper counts have nearly doubled from a low base, reflecting an early-stage research push.",
-     "quote_verified": false
+     "quote": "an artificial intelligence software segment, through which we develop and commercialize an AI-driven, short-form agentic video generation platform",
+     "reason": "Mentions remain sparse but point to emerging platform integrations across early-stage or pivoting registrants.",
+     "quote_verified": true
     },
     "second": {
-     "is_signal": true,
+     "is_signal": false,
      "stage": "early",
-     "quote": "Papers: 27 in the last 28 days, 13.9 expected from the 84 days before (+94.4%).",
-     "reason": "Output roughly doubled from a small base, but filings dropped to zero and the absolute numbers are small, so the signal is early and unconfirmed.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "early",
-     "quote": "Here we present a multichip optical computing architecture that uses wavelength-division multiplexing to share input activations across chips.",
-     "reason": "Papers nearly doubled from a small base across several distinct approaches, but this is a research-only signal with no supporting filing activity.",
+     "quote": "integrating multiple generative AI models, Lumina’s platform facilitates various stages of visual content creation",
+     "reason": "Only five filings total, mostly from small companies, a deal announcement, and a risk-factor mention, which is too thin to show a real change despite the high percentage increase.",
      "quote_verified": true
     }
    },
-   "note": "",
    "level": "Unconfirmed",
    "evidence": [
     {
      "kind": "count",
      "url": "",
-     "text": "Papers: 27 in the last 28 days, 13.9 expected from the 84 days before (+94.4%)."
+     "text": "Filings: 5 in the last 28 days, 1.0 expected from the same days last year (+400.0%)."
     },
     {
-     "kind": "count",
-     "url": "",
-     "text": "Filings: 0 in the last 28 days, 1.0 expected from the same days last year (-100.0%)."
+     "kind": "filing",
+     "title": "Future Money Acquisition Corp, 8-K, 2026-12-22",
+     "text": "customers such as content creators, film production teams, brands, and enterprises worldwide. By integrating multiple generative AI models, Lumina’s platform facilitates various stages of visual content creation, offering capabilities such as storyboarding, video generation, cinematic camera movements, character consistency, visual effects, and AI-powered editing. It supports a wide range of applications across filmmaking, commercial advertising, e-commerce marketing, and social media content production. Lumina leverages AI",
+     "url": "https://www.sec.gov/Archives/edgar/data/2099232/000149315226057781/ex99-1.htm"
     },
     {
-     "kind": "paper",
-     "title": "Binarized optical memory on a dyad of polarized non-equilibrium exciton-polariton condensates",
-     "text": "Binarized optical memory on a dyad of polarized non-equilibrium exciton-polariton condensates. Exciton-polaritons in semiconductor microcavities offer a versatile platform for optical computing. Here, we extend the analysis of interacting polarized polariton condensates to the highly non-equilibrium regime, where the coupling between spatially separated condensate droplets is governed by synchronization. The TE-TM splitting pins the linear polarization either perpendicular or parallel to the line connecting the droplets. In the non-equilibrium case, bistability between these two polarization states persists over a wide range of coupling conditions. We propose an all-optical binary memor",
-     "url": "https://arxiv.org/abs/2612.36510v1"
+     "kind": "filing",
+     "title": "Change Agents Corporation., S-1, 2026-12-07",
+     "text": "businesses for the benefit of its stockholders. Current Business Operations We currently operate through two business segments: (i) an artificial intelligence software segment, through which we develop and commercialize an AI-driven, short-form agentic video generation platform and an agentic Generative Engine Optimization (GEO) search product operated by Avalon Quantum AI, LLC, our wholly owned subsidiary formed in connection with our acquisition of RPM Interactive, Inc. in December 2025; and (ii) a consumer health",
+     "url": "https://www.sec.gov/Archives/edgar/data/1630212/000121390026127362/ea0314400-s1_change.htm"
     },
     {
-     "kind": "paper",
-     "title": "Expanding the Expressive Power of Optical Computing For Universal Function Approximation Through Phase-keyed Temporal Processing",
-     "text": "Expanding the Expressive Power of Optical Computing For Universal Function Approximation Through Phase-keyed Temporal Processing. Diffractive optical processors can approximate nonlinear functions without nonlinear optical materials, but their expressive power is constrained by available computational degrees of freedom. Here, we introduce phase-keyed temporal processing to expand the expressive power of optical processors for universal function approximation. Nonlinear input-output mappings arise from phase encoding at the input, while light propagation remains linear. Input-independent phase keys enable distinct spatially varying point-spread function (PSF) sets, with each PSF set assigned to a time slot, while varying",
-     "url": "https://arxiv.org/abs/2612.36455v1"
-    },
-    {
-     "kind": "paper",
-     "title": "A Scalable Optical Computing Architecture for Large Language Model Inference",
-     "text": "A Scalable Optical Computing Architecture for Large Language Model Inference. The high bandwidth and parallelism of light could accelerate large language model inference, provided that optical processors can handle large weight matrices, preserve numerical accuracy and reduce the time per token. Here we present a multichip optical computing architecture that uses wavelength-division multiplexing to share input activations across chips. We encode activation magnitudes once before splitting the light among chips. Each chip then determines the signs of its products independently. This decouples the number of input modulators from the number of output rows computed in paral",
-     "url": "https://arxiv.org/abs/2612.33469v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Photonic Domain Transformation for Photonic In-Sensor Computing",
-     "text": "Photonic Domain Transformation for Photonic In-Sensor Computing. Light carries information in several physical domains, or degrees of freedom: space, time, wavelength, and polarization. Optical sensors encode a measurand in the domains determined by the sensing physics, whereas photonic processors exploit the domains that their hardware can handle most efficiently. These domains rarely coincide, and the mismatch is conventionally resolved through optoelectronic conversion, memory, and re-modulation, which reintroduce the latency, bandwidth, and energy bottlenecks that photonic computing aims to remove. Moreover, the large disparity between optical and elect",
-     "url": "https://arxiv.org/abs/2612.33095v1"
-    },
-    {
-     "kind": "paper",
-     "title": "All-amplitude modulation in a joint Fourier-Spatial optical convolutional neural network for multi-task classification",
-     "text": "All-amplitude modulation in a joint Fourier-Spatial optical convolutional neural network for multi-task classification. Optical convolutional neural networks (OCNNs) have attracted considerable attention due to their advantages in parallel image feature extraction and optical information processing. However, existing optical convolutional architectures primarily focus on single-task operations, limiting the reuse of optical modulation layers across different classification tasks. Here, we propose a joint Fourier-Spatial optical convolutional neural network (FS-OCNN) for multi-task classification by integrating Fourier-domain convolution. The proposed architecture incorporates three cascaded 4f convolutional lay",
-     "url": "https://arxiv.org/abs/2612.33076v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Inverse design of optical neural networks with gate-based quantum computers",
-     "text": "Inverse design of optical neural networks with gate-based quantum computers. Designing optical neural networks requires computationally intensive optimisation, while exploring alternative architectures can demand costly experimental modifications. Here, we introduce a modular, programmable quantum circuit platform for the inverse design of optical neural networks, enabling both the emulation of existing architectures and the discovery of new ones. By mapping optical Fourier transforms and phase modulation onto quantum Fourier transforms and trainable phase gates, we emulate a one-dimensional photonic integrated neural network and demonstrate structured-light classifica",
-     "url": "https://arxiv.org/abs/2612.31518v1"
+     "kind": "filing",
+     "title": "ELT Design Holdings Ltd, S-1/A, 2026-12-18",
+     "text": "of artificial intelligence-based creative tools may expose us to intellectual property, confidentiality, and operational risks. We use Lovart, an artificial intelligence-based creative design platform, in connection with visual content creation, image and video generation and editing, and other digital content production activities. Content generated or modified through artificial intelligence-based tools may contain inaccuracies, resemble third-party materials, or otherwise be unsuitable for a client’s intended use. The",
+     "url": "https://www.sec.gov/Archives/edgar/data/2088223/000208822326000006/elt_s1a1.htm"
     }
    ]
   },
   "silicon-photonics": {
-   "tag": "Disputed",
-   "final": null,
+   "tag": "Agreed after debate",
+   "final": {
+    "is_signal": true,
+    "stage": "spreading",
+    "quote": "Recognized initial revenue from the Allen expansion for silicon photonics and storage applications",
+    "reason": "Activity is growing with clear commercial integration by established component and semiconductor manufacturers.",
+    "quote_verified": true
+   },
    "opinions": {
     "primary": {
      "is_signal": true,
      "stage": "spreading",
-     "quote": "optical components including silicon photonics-based photonic integrated circuits (SiPho PICs) and DSPs",
-     "reason": "Commercial filings and industry adoption for AI data centers demonstrate spreading momentum.",
+     "quote": "Recognized initial revenue from the Allen expansion for silicon photonics and storage applications",
+     "reason": "Activity is growing with clear commercial integration by established component and semiconductor manufacturers.",
      "quote_verified": true
     },
     "second": {
      "is_signal": true,
      "stage": "spreading",
-     "quote": "Filings: 8 in the last 28 days, 3.0 expected from the same days last year (+166.7%).",
-     "reason": "Filings rose sharply from the expected baseline while research papers stayed flat, so the growth is mainly commercial, though some filing mentions are routine product descriptions.",
-     "quote_verified": false
-    },
-    "judge": {
-     "is_signal": true,
-     "stage": "spreading",
      "quote": "Recognized initial revenue from the Allen expansion for silicon photonics and storage applications.",
-     "reason": "Paper volume is flat, but filings rose from a small base and include separate companies describing silicon photonics in manufacturing capacity, revenue and product portfolios, a tentative sign of commercialisation.",
+     "reason": "Established manufacturers such as Photronics, Credo, and Navitas are now recognizing revenue or building product lines around silicon photonics, which indicates the theme is moving beyond its earliest adopters rather than just starting.",
      "quote_verified": true
     }
    },
    "note": "",
+   "blind": {
+    "primary": {
+     "is_signal": true,
+     "stage": "spreading",
+     "quote": "Recognized initial revenue from the Allen expansion for silicon photonics and storage applications",
+     "reason": "Activity is growing with clear commercial integration by established component and semiconductor manufacturers.",
+     "quote_verified": true
+    },
+    "second": {
+     "is_signal": true,
+     "stage": "early",
+     "quote": "Recognized initial revenue from the Allen expansion for silicon photonics and storage applications.",
+     "reason": "Photronics reports first revenue from silicon photonics capacity, a concrete commercial signal, though the other mentions are largely passing references in product lists and the overall count is small.",
+     "quote_verified": true
+    }
+   },
    "level": "Unconfirmed",
    "evidence": [
     {
      "kind": "count",
      "url": "",
-     "text": "Papers: 12 in the last 28 days, 12.3 expected from the 84 days before (-2.4%)."
-    },
-    {
-     "kind": "count",
-     "url": "",
      "text": "Filings: 8 in the last 28 days, 3.0 expected from the same days last year (+166.7%)."
-    },
-    {
-     "kind": "paper",
-     "title": "Smart-PhSoC: An Open-Source Agentic Framework for Photonic Integrated Circuit Automation",
-     "text": "Smart-PhSoC: An Open-Source Agentic Framework for Photonic Integrated Circuit Automation. Electronic-Photonic Design Automation (EPDA) is essential for scaling silicon photonic integrated circuits (PICs), yet workflows remain fragmented across heterogeneous electromagnetic solvers, circuit optimizers, and layout tools. We present Smart-PhSoC, an open-source agentic AI framework for end-to-end silicon photonic design automation. Smart-PhSoC couples cloud-hosted LLM reasoning (Google Gemini 2.5 Pro and Flash) with a 100% open-source local physics stack: femwell and scikit-fem for finite-element modal analysis, MPI-parallel PyMeep for time-domain electromagnetics, SAX and JAX for diff",
-     "url": "https://arxiv.org/abs/2612.33833v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Entangling telecom quantum-dot photons on a silicon chip in a deployed network",
-     "text": "Entangling telecom quantum-dot photons on a silicon chip in a deployed network. Quantum networks promise secure communication and the delegation of computations to remote quantum servers. Their nodes must work with existing fibre infrastructure. Quantum dots emit single photons on demand at telecom wavelengths, and silicon photonic chips process photons in a compact, stable and mass-manufacturable way. However, the two have not yet been combined across a deployed network. Here we send single photons from a telecom quantum dot through deployed fibre to a silicon photonic chip in another building. The photons arrive highly indistinguishable, with a two-photon interference v",
-     "url": "https://arxiv.org/abs/2612.31508v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Information geometry for training-free screening and retraining-free pruning of optical neural networks",
-     "text": "Information geometry for training-free screening and retraining-free pruning of optical neural networks. The performance of an optical neural network (ONN) is set not only by its trained parameters but also by its physical configuration-the number, size, and arrangement of its optical elements. Because the capacity of a configuration becomes known only after costly full-wave training, configurations are still chosen largely by trial and error. Here, we present Information-geometric Design Exploration and Assessment (IDEA), a framework that uses the Fisher information of the ONN output distribution to guide design both before and after training. Before training, the effective dimension of the Fish",
-     "url": "https://arxiv.org/abs/2612.23576v1"
-    },
-    {
-     "kind": "paper",
-     "title": "SI-traceable, packaged photonic thermometer",
-     "text": "SI-traceable, packaged photonic thermometer. Photonic thermometry offers a promising alternative to resistance-based temperature sensing, yet practical implementations capable of SI-traceable measurements with millikelvin-level uncertainties remain limited. Here, we demonstrate a fully packaged silicon photonic thermometer, the Standard Photonic Thermometer (SPoT), designed for compatibility with established resistance thermometry infrastructure. Using four month of side-by-side measurements with a calibrated standard platinum resistance thermometer (SPRT) from 10 °C to 90 °C, we develop SI-traceable SPoT calibration functions relating r",
-     "url": "https://arxiv.org/abs/2612.22784v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Computation-In-Transit with Programmable Integrated Photonics",
-     "text": "Computation-In-Transit with Programmable Integrated Photonics. Computing systems implement communication and computation on separate hardware. As a result, computing on data in transit requires converting optical signals to electrical form and back. These conversions cost 20-30 pJ per bit at every network switch, far more than the arithmetic itself. Here, we show that a programmable silicon photonic mesh can perform arithmetic while routing light, at negligible additional electrical energy. We leverage the balanced Mach-Zehnder interferometer, which outputs the mean intensity of two incoherent inputs, to perform computation-in-transit, averaging $N$ indep",
-     "url": "https://arxiv.org/abs/2612.20444v1"
-    },
-    {
-     "kind": "paper",
-     "title": "Monolithic graphene-silicon photonics for optical neural networks",
-     "text": "Monolithic graphene-silicon photonics for optical neural networks. Monolithic integration remains challenging for optical neural networks, as input encoding, programmable phase control, and nonlinear activation typically rely on distinct device technologies. Here we demonstrate monolithic graphene-silicon photonics integrating electro-absorption modulators, Mach-Zehnder phase shifters, and nonlinear microrings. The modulator exhibits a modulation depth of 8 dB, an electro-optic bandwidth of 33 GHz, and an open eye diagram at 50 Gbit/s, with a capacitive switching energy of 86 fJ/bit. The 50-micrometer-long phase shifter achieves an extrapolated half-wave volt",
-     "url": "https://arxiv.org/abs/2612.20005v1"
     },
     {
      "kind": "filing",
@@ -1210,7 +706,7 @@
    ]
   }
  },
- "checked_at": "2026-12-26T02:53:00+00:00",
+ "checked_at": "2026-12-26T04:29:06+00:00",
  "themes": [
   {
    "id": "gaussian-splatting",
@@ -1254,7 +750,7 @@
   },
   {
    "id": "vla",
-   "name": "Vision-language-action models",
+   "name": "Physical AI (robot models)",
    "domain": "Computer vision"
   },
   {
@@ -1284,7 +780,7 @@
   },
   {
    "id": "kv-cache",
-   "name": "Inference memory (KV cache)",
+   "name": "KV cache",
    "domain": "AI infrastructure"
   },
   {

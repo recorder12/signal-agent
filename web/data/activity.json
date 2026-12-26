@@ -1,5 +1,47 @@
 [
  {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "error",
+  "title": "arXiv could not be read",
+  "detail": "Last good data is still shown."
+ },
+ {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "error",
+  "title": "arXiv phrase search could not be read",
+  "detail": "Last good data is still shown."
+ },
+ {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "Physical AI (robot models): unconfirmed signal",
+  "detail": "Agreed after debate. Filings show significant activity in physical AI and robotic models despite the varied nature of the reporting companies."
+ },
+ {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "Data center liquid cooling: unconfirmed signal",
+  "detail": "Agreed. Filing mentions are growing and backed by concrete revenue and backlog figures from industrial players."
+ },
+ {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "Silicon photonics: unconfirmed signal",
+  "detail": "Agreed after debate. Activity is growing with clear commercial integration by established component and semiconductor manufacturers."
+ },
+ {
+  "at": "2026-12-26T04:29:06+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked 25 technology themes",
+  "detail": "4 moved enough to be judged. 3 judged to be a real change."
+ },
+ {
   "at": "2026-12-26T02:53:00+00:00",
   "layer": 1,
   "kind": "check",
