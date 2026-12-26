@@ -16,6 +16,7 @@ from .web import SourceError
 
 JUDGED, BATCH = 8, 4
 SHOWN = {"rising": 25, "falling": 12}
+FIELD_SHOWN = {"rising": 10, "falling": 5}
 KINDS = ("method", "model", "material", "device", "system", "application", "problem", "dataset")
 
 
@@ -67,14 +68,15 @@ def merge(rows: list[dict], names: dict[str, dict], limit: int) -> list[dict]:
     return list(out.values())[:limit]
 
 
-def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -> tuple[dict, dict]:
+def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -> tuple[dict, dict, dict]:
     end = trends.last_full_week(today)
     keys = trends.weeks_back(end, 0, trends.NEEDED)
     missing = [k for k in keys if k not in weeks]
     if missing:
         raise SourceError(f"{len(missing)} weeks are missing from the paper database, first {missing[-1]}")
     data = {k: weeks[k] for k in keys}
-    found = trends.keywords(data, end)
+    whole = trends.add_up(data, end)[""]
+    found = trends.movers(whole, trends.MINIMUM, 4, 60, 30)
     wanted = {r["phrase"] for p in found.values() for rows in p.values() for r in rows}
     latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
     examples = find_examples(wanted, latest)
@@ -96,7 +98,46 @@ def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -
                 e = examples.get(r["phrase"])
                 r["example"] = {"title": e[0]["title"], "url": f"https://arxiv.org/abs/{e[0]['id']}"} if e else None
     return {"through": (end + timedelta(days=6)).isoformat(), "weeks": ordered, "categories": trends.categories(data, end, names),
-            "keywords": result, "note": note}, examples
+            "keywords": result, "note": note}, examples, whole
+
+
+def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: dict, model, cache) -> dict[str, dict]:
+    """The same ranking inside each field. `everywhere` tells whether the rise is only there."""
+    end = trends.last_full_week(today)
+    ordered = sorted(trends.weeks_back(end, 0, trends.NEEDED))
+    found = {f: trends.movers(s, trends.FIELD_MINIMUM, 3.5, 18, 9, whole)
+             for f, s in trends.add_up(fields, end, lambda w: w).items()}
+    wanted = {f: {r["phrase"] for sides in p.values() for rows in sides.values() for r in rows} for f, p in found.items()}
+    latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
+    examples = {f: find_examples(w, [p for p in latest if f in phrases.fields_of(p["category"])], 1) for f, w in wanted.items()}
+    titles = {phrase: rows[0]["title"] for box in examples.values() for phrase, rows in box.items()}
+    everything = sorted(set().union(*wanted.values())) if wanted else []
+    note = ""
+    try:
+        if model is None:
+            raise ModelError("no model is configured")
+        labels = clean_names([(p, titles.get(p, "")) for p in everything], model, cache)
+    except (ModelError, BudgetExceeded) as e:
+        note = f"Some names were not cleaned: {str(e)[:120]}"
+        labels = {p: cache[p] if p in cache else {"keep": " " in p or "-" in p, "name": p, "kind": "", "plain": ""} for p in everything}
+    weekly = {f: {p: [] for p in w} for f, w in wanted.items()}
+    for k in ordered:
+        week = fields[k]
+        for f, w in weekly.items():
+            s = week.get(f) or {"papers": 0, "counts": {}}
+            for p, values in w.items():
+                values.append(round(s["counts"].get(p, 0) / s["papers"] * 10000, 1) if s["papers"] else 0)
+    out = {}
+    for f, sides in found.items():
+        result = {p: {side: merge(rows, labels, FIELD_SHOWN[side]) for side, rows in s.items()} for p, s in sides.items()}
+        for s in result.values():
+            for rows in s.values():
+                for r in rows:
+                    r["weekly"] = weekly[f][r["phrase"]]
+                    e = examples[f].get(r["phrase"])
+                    r["example"] = {"title": e[0]["title"], "url": f"https://arxiv.org/abs/{e[0]['id']}"} if e else None
+        out[f] = {"code": f, "name": names.get(f, f), "through": (end + timedelta(days=6)).isoformat(), "keywords": result, "note": note}
+    return out
 
 
 def gather(row: dict, today: date, examples: dict, search=sec.search, read=sec.evidence) -> Candidate:
@@ -136,24 +177,34 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
     return out
 
 
-def run(previous: dict | None, *, recent, weeks, meta, names, model=None, cache=None, checker=None, now: datetime | None = None,
-        update=papers.update, collect=gather) -> dict:
+def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model=None, cache=None, checker=None, now: datetime | None = None,
+        update=papers.update, collect=gather, save_fields=None) -> dict:
     now = now or datetime.now(timezone.utc)
     previous = previous if previous and previous.get("version") == 2 else {}
     today, at = now.date(), now.isoformat(timespec="seconds")
     out = {"layer": 1, "version": 2, "run_at": at, "sources": {}, "papers": previous.get("papers"),
            "checked": previous.get("checked", {}), "checked_at": previous.get("checked_at"), "added": 0}
     try:
-        out["added"] = update(today, recent, weeks, meta)
-        out["papers"], examples = summarize(today, recent, weeks, names, model, {} if cache is None else cache)
+        out["added"] = update(today, recent, weeks, meta, fields)
+        out["papers"], examples, whole = summarize(today, recent, weeks, names, model, {} if cache is None else cache)
         out["sources"]["papers"] = {"status": "ok", "checked_at": at}
     except SourceError as e:
         out["sources"]["papers"] = {"status": "source_error", "message": str(e)[:200],
                                     "checked_at": previous.get("sources", {}).get("papers", {}).get("checked_at")}
         return out
+    new_week = (previous.get("papers") or {}).get("through") != out["papers"]["through"]
+    out["fields"] = previous.get("fields", [])
+    if fields is not None and (new_week or not out["fields"]):
+        try:
+            made = summarize_fields(today, recent, fields, names, whole, model, {} if cache is None else cache)
+        except KeyError as e:
+            out["papers"]["note"] = f"{out['papers']['note']} Keywords by field are missing: no counts for week {e}.".strip()
+        else:
+            save_fields(made)
+            out["fields"] = [{"code": f, "name": v["name"]} for f, v in sorted(made.items(), key=lambda i: i[1]["name"])]
     # Verdicts change only when a new week closes.
     unfinished = not out["checked"] or any(r["tag"] == NO_RESULT for r in out["checked"].values())
-    if (previous.get("papers") or {}).get("through") != out["papers"]["through"] or unfinished:
+    if new_week or unfinished:
         top = out["papers"]["keywords"]["month"]["rising"][:JUDGED]
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
     return out

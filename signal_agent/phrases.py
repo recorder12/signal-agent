@@ -55,10 +55,32 @@ def extract(title: str, text: str) -> set[str]:
     return found
 
 
-def week_stats(papers: list[dict], vocabulary: set[str] | frozenset = frozenset(), minimum: int = 3) -> dict:
+def fields_of(category: str) -> list[str]:
+    """"cs.RO" belongs to "cs.RO" and to "cs". "quant-ph" has no parts."""
+    return [category, category.split(".")[0]] if "." in category else [category]
+
+
+def count_week(papers: list[dict], vocabulary: set[str] | frozenset = frozenset(), fields: dict[str, set[str]] | None = None,
+               minimum: int = 3, field_minimum: int = 3) -> tuple[dict, dict]:
+    """Counts for all of arXiv, and the same for each field in `fields` (field -> its known phrases)."""
+    fields = fields or {}
     counts, categories = Counter(), Counter()
+    inside = {f: Counter() for f in fields}
+    sizes: Counter = Counter()
     for p in papers:
-        counts.update(extract(p["title"], p["text"]))
+        found = extract(p["title"], p["text"])
+        counts.update(found)
         categories[p["category"]] += 1
-    return {"papers": len(papers), "by_category": dict(categories),
-            "counts": {k: v for k, v in counts.items() if v >= minimum or k in vocabulary}}
+        for f in fields_of(p["category"]):
+            if f in inside:
+                inside[f].update(found)
+                sizes[f] += 1
+    whole = {"papers": len(papers), "by_category": dict(categories),
+             "counts": {k: v for k, v in counts.items() if v >= minimum or k in vocabulary}}
+    parts = {f: {"papers": sizes[f], "counts": {k: v for k, v in c.items() if v >= field_minimum or k in fields[f]}}
+             for f, c in inside.items()}
+    return whole, parts
+
+
+def week_stats(papers: list[dict], vocabulary: set[str] | frozenset = frozenset(), minimum: int = 3) -> dict:
+    return count_week(papers, vocabulary, None, minimum)[0]

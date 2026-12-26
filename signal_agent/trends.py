@@ -11,6 +11,7 @@ from math import log2
 
 PERIODS = {"week": 1, "month": 4, "quarter": 13, "year": 52}
 MINIMUM = {"week": 15, "month": 30, "quarter": 60, "year": 120}
+FIELD_MINIMUM = {"week": 8, "month": 12, "quarter": 25, "year": 50}
 NEEDED = 104  # weeks
 
 
@@ -65,35 +66,61 @@ def categories(weeks: dict[str, dict], end: date, names: dict[str, str]) -> list
     return sorted(rows, key=lambda r: -r["periods"]["year"]["now"])
 
 
-def keywords(weeks: dict[str, dict], end: date, top: int = 60, bottom: int = 30) -> dict[str, dict[str, list[dict]]]:
-    """Phrases whose share of all papers rose or fell by more than chance explains."""
-    out = {}
-    for name, span in spans(end).items():
-        sums, papers = {}, {}
-        for part, keys in span.items():
-            total: Counter = Counter()
+def add_up(weeks, end: date, part=lambda w: {"": w}) -> dict[str, dict]:
+    """{group: {period: {now/before/year_ago: (counts, papers)}}}. Reads one week at a time to save memory."""
+    where: dict[str, list[tuple[str, str]]] = {}
+    for period, span in spans(end).items():
+        for side, keys in span.items():
             for k in keys:
-                for phrase, n in weeks[k]["counts"].items():
-                    total[phrase] += n
-            sums[part], papers[part] = total, sum(weeks[k]["papers"] for k in keys)
-        scale = papers["now"] / papers["before"]
-        rows = []
-        for phrase in sums["now"].keys() | sums["before"].keys():
-            n, expected = sums["now"][phrase], sums["before"][phrase] * scale
-            if max(n, expected) < MINIMUM[name]:
+                where.setdefault(k, []).append((period, side))
+    out: dict[str, dict] = {}
+    for k, places in where.items():
+        for group, stats in part(weeks[k]).items():
+            for period, side in places:
+                box = out.setdefault(group, {}).setdefault(period, {}).setdefault(side, [Counter(), 0])
+                counts = box[0]
+                for phrase, n in stats["counts"].items():
+                    counts[phrase] += n
+                box[1] += stats["papers"]
+    return out
+
+
+def movers(sums: dict, minimum: dict[str, int], z_least: float, top: int, bottom: int, whole: dict | None = None) -> dict[str, dict[str, list[dict]]]:
+    """Phrases whose share of the papers rose or fell by more than chance explains.
+
+    With `whole`, each row also gets the change of the same phrase in all of arXiv.
+    """
+    out = {}
+    for name in PERIODS:
+        side = sums.get(name, {})
+        if not side.get("now", [0, 0])[1] or not side.get("before", [0, 0])[1]:
+            out[name] = {"rising": [], "falling": []}
+            continue
+        (now, papers_now), (before, papers_before) = side["now"], side["before"]
+        scale, rows = papers_now / papers_before, []
+        for phrase in now.keys() | before.keys():
+            n, expected = now[phrase], before[phrase] * scale
+            if max(n, expected) < minimum[name]:
                 continue
             z = (n - expected) / ((expected + 1) * (1 + scale)) ** 0.5
             # The added 10 keeps tiny counts from looking like the largest changes.
             score = log2((n + 10) / (expected + 10))
-            if z >= 4 and score >= 0.4 and n >= MINIMUM[name] or z <= -4 and score <= -0.4:
+            if z >= z_least and score >= 0.4 and n >= minimum[name] or z <= -z_least and score <= -0.4:
                 row = {"phrase": phrase, "now": n, "before": round(expected, 1), "change": pct(n, expected), "score": round(score, 3)}
-                if "year_ago" in span:
-                    row["yoy"] = pct(n, sums["year_ago"][phrase] * papers["now"] / papers["year_ago"])
+                if "year_ago" in side and side["year_ago"][1]:
+                    row["yoy"] = pct(n, side["year_ago"][0][phrase] * papers_now / side["year_ago"][1])
+                if whole:
+                    w = whole[name]
+                    row["everywhere"] = pct(w["now"][0][phrase], w["before"][0][phrase] * w["now"][1] / w["before"][1])
                 rows.append(row)
         rows.sort(key=lambda r: -r["score"])
         out[name] = {"rising": distinct([r for r in rows if r["score"] > 0], top),
                      "falling": distinct([r for r in reversed(rows) if r["score"] < 0], bottom)}
     return out
+
+
+def keywords(weeks: dict[str, dict], end: date, top: int = 60, bottom: int = 30) -> dict[str, dict[str, list[dict]]]:
+    return movers(add_up(weeks, end)[""], MINIMUM, 4, top, bottom)
 
 
 def distinct(rows: list[dict], limit: int) -> list[dict]:

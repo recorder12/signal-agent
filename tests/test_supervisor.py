@@ -93,6 +93,20 @@ class LayerOneTests(unittest.TestCase):
         s.check_layer_1(n, self.data, self.box, lambda u: b"<html>busy")
         self.assertEqual(status(n)["The paper count matches arXiv"], s.UNKNOWN)
 
+    def test_field_counts(self):
+        saved = {}
+        data = base.run_layer(fields=base.FieldTests().field_weeks(), save_fields=saved.update)
+        recent = base.Recent()
+        recent.add([{"id": str(i), "created": "2026-12-15", "category": "cs.RO" if i < 80 else "cs.CV", "title": "Tactile skins", "text": ""} for i in range(99)])
+        def look(rows):
+            n = s.Notes()
+            s.check_fields(n, data, rows, recent)
+            return n.rows[0]["status"]
+        self.assertEqual(look(list(saved.values())), s.PASS)
+        saved["cs.RO"]["keywords"]["month"]["rising"][0]["now"] = 300
+        self.assertEqual(look(list(saved.values())), s.FAIL)
+        self.assertEqual(look([]), s.FAIL)
+
     def verdicts(self, data, calls=None, auditor=None):
         task = task_name(load_prompt("analyst"))
         calls = [{"provider": p, "receipt": "id", "task": task} for p in ("gemini", "claude")] if calls is None else calls

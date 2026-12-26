@@ -59,7 +59,15 @@ def need_database():
 
 
 def paper_store(db) -> dict:
-    return {"recent": papers.RecentPapers(db.papers), "weeks": store.MongoDict(db.paper_weeks), "meta": store.MongoDict(db.paper_meta)}
+    return {"recent": papers.RecentPapers(db.papers), "weeks": store.MongoDict(db.paper_weeks), "meta": store.MongoDict(db.paper_meta),
+            "fields": store.MongoDict(db.paper_field_weeks)}
+
+
+def save_fields(made: dict[str, dict]) -> None:
+    for old in (DATA / "fields").glob("*.json"):
+        old.unlink()
+    for code, data in made.items():
+        write(f"fields/{code}.json", data, None)
 
 
 def run_layer_1() -> int:
@@ -70,7 +78,7 @@ def run_layer_1() -> int:
     checker = CrossChecker(models.lite, models.haiku, models.sonnet if models.full else None,
                            cache=store.MongoDict(db.verdicts)) if models.ready else None
     result = layer_1.run(previous, **box, names=box["meta"]["categories"], model=models.lite if models.ready else None,
-                         cache=store.MongoDict(db.keyword_names), checker=checker)
+                         cache=store.MongoDict(db.keyword_names), checker=checker, save_fields=save_fields)
     write("layer_1.json", result, None)
     write("activity.json", (activity.layer_1_events(previous, result) + (read("activity.json") or []))[:activity.KEEP])
     models.save_usage()
@@ -137,7 +145,10 @@ def run_supervisor() -> int:
         supervisor.check_log(notes, log, runs, now)
 
     if first and first.get("papers"):
-        supervisor.check_layer_1(notes, first, paper_store(db) if db is not None else None)
+        box = paper_store(db) if db is not None else None
+        supervisor.check_layer_1(notes, first, box)
+        if box:
+            supervisor.check_fields(notes, first, [json.loads(p.read_text()) for p in sorted((DATA / "fields").glob("*.json"))], box["recent"])
         calls = None
         if db is not None:
             since = (now - timedelta(days=45)).isoformat(timespec="seconds")

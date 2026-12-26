@@ -24,6 +24,7 @@ from . import layer_3, report, trends
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
+from .phrases import fields_of
 from .web import SourceError, fetch
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
@@ -188,6 +189,26 @@ def check_layer_1(notes: Notes, data: dict, box: dict | None, get=fetch, pick=ra
         missing = [p["id"] for p in sample if p["id"] not in real]
         return bool(sample) and not wrong and len(missing) <= 1, f"{len(sample)} stored papers looked up on arXiv. Wrong date: {len(wrong)}. Not found: {len(missing)}."
     notes.attempt(name, "Stored papers exist, with the right date", sampled)
+
+
+def check_fields(notes: Notes, data: dict, fields: list[dict], recent, pick=random.sample) -> None:
+    if not data.get("fields"):
+        notes.add("Layer 1", "Keyword counts by field are right", WAITING, "No field has been published yet.")
+        return
+    end = date.fromisoformat(data["papers"]["through"]) - timedelta(days=6)
+
+    def job():
+        stale = [f["code"] for f in fields if f["through"] != data["papers"]["through"]]
+        lost = {f["code"] for f in data["fields"]} - {f["code"] for f in fields}
+        if stale or lost:
+            return False, f"Old data: {', '.join(stale) or 'none'}. Missing files: {', '.join(sorted(lost)) or 'none'}."
+        latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
+        choices = [(f, r) for f in fields for r in f["keywords"]["month"]["rising"]]
+        rows = [(f["code"], r["name"], r["now"], recount(r["phrase"], [p for p in latest if f["code"] in fields_of(p["category"])]))
+                for f, r in pick(choices, min(6, len(choices)))]
+        wrong = [r for r in rows if abs(r[2] - r[3]) > max(3, r[3] * 0.1)]
+        return not wrong, f"{len(fields)} fields. " + "; ".join(f"{c}, {n}: {a} shown, {b} found" for c, n, a, b in (wrong or rows)) + "."
+    notes.attempt("Layer 1", "Keyword counts by field are right", job)
 
 
 # ---- did the models really judge, and honestly? --------------------------

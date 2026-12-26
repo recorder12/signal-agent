@@ -5,6 +5,7 @@
 - Layers: 1 Technology (built: papers), 2 Spread, 3 Formation (built), 4 Bottlenecks. The site only reads `web/data/*.json`; agents write it.
 - Every Claude and Gemini API call goes through its own `Budget` ($20 a month each, hard cap). Never add a call that skips it. Prices live in `pricing.py`.
 - Layer 1 has no list of topics. Everything new is counted (`phrases.py`, `trends.py`), and models only clean names and judge what the numbers picked. Never add preset themes.
+- Keywords are also counted inside each field with 60 or more papers a week (`paper_field_weeks`). The fields come from the data.
 - arXiv: use the first version date (`arXivRaw`), because the other dates change when a paper is edited.
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.

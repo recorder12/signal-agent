@@ -57,3 +57,4 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .warning { border:1.5px solid #b3261e; border-radius:8px; padding:10px 14px; margin:20px 0 0; max-width:none; }
 .top a:nth-last-child(3) { color:var(--soft); }
 .decision { border-top:1px solid var(--line); margin-top:18px; padding-top:18px; } .lead .decision p { color:var(--ink); } .lead .decision .note { color:var(--soft); } .decision li { max-width:66ch; margin-bottom:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px 18px; max-width:none; }

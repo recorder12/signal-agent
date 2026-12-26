@@ -18,6 +18,8 @@ from .trends import monday
 from .web import SourceError
 
 RECENT_WEEKS = 6
+FIELD_SIZE = 60   # papers a week. Smaller fields are too noisy to rank keywords in.
+FIELD_BYTES = 150_000_000  # the free database holds 512 MB in total
 YEARS_BACK = 157  # weeks
 
 
@@ -47,11 +49,12 @@ class RecentPapers:
         self.c.delete_many({"week": {"$lt": week}})
 
 
-def update(today: date, recent, weeks, meta, read=arxiv.changed) -> int:
+def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed) -> int:
     """Adds what arXiv listed since the last update and recounts the weeks that changed."""
     if "state" not in meta:
         raise SourceError("The paper history is not loaded yet: run the Load history workflow once")
     state, vocabulary = meta["state"], set(meta["vocabulary"])
+    known = {f: set(meta[f"vocabulary:{f}"]) for f in meta["fields"]} if fields is not None else {}
     first = max(monday(today) - timedelta(weeks=RECENT_WEEKS - 1), date.fromisoformat(state["recent_from"])).isoformat()
     touched, added = set(), 0
     # One day of overlap: arXiv adds to a day until it ends.
@@ -61,10 +64,17 @@ def update(today: date, recent, weeks, meta, read=arxiv.changed) -> int:
         added += len(new)
         touched |= {monday(date.fromisoformat(p["created"])).isoformat() for p in new}
     for week in sorted(touched):
-        stats = phrases.week_stats(recent.week(week), vocabulary)
+        stats, parts = phrases.count_week(recent.week(week), vocabulary, known)
         vocabulary |= {k for k, n in stats["counts"].items() if n >= 8}
         weeks[week] = stats
+        if fields is not None:
+            fields[week] = parts
+            for f, s in parts.items():
+                known[f] |= {k for k, n in s["counts"].items() if n >= 5}
     recent.forget_before(first)
+    for f, words in known.items():
+        if touched:
+            meta[f"vocabulary:{f}"] = sorted(words)
     meta["vocabulary"] = sorted(vocabulary)
     meta["state"] = state | {"updated": today.isoformat(), "recent_from": first}
     return added
@@ -85,12 +95,23 @@ def _read_lines(path: Path):
             yield json.loads(line)
 
 
-def _count(job: tuple[Path, frozenset]) -> tuple[str, dict]:
-    path, vocabulary = job
-    return path.name.split(".")[0], phrases.week_stats(list(_read_lines(path)), vocabulary)
+_VOCABULARY: frozenset = frozenset()
+_FIELDS: dict[str, frozenset] = {}
 
 
-def load_history(today: date, folder: Path, recent, weeks, meta, hours: float = 5.0, read=arxiv.changed, workers: int = 4,
+def _prepare(vocabulary, fields) -> None:
+    """Sent to each worker once, not with every week."""
+    global _VOCABULARY, _FIELDS
+    _VOCABULARY, _FIELDS = vocabulary, fields
+
+
+def _count(job: tuple[Path, float]) -> tuple[str, dict, dict]:
+    path, field_minimum = job
+    whole, parts = phrases.count_week(list(_read_lines(path)), _VOCABULARY, _FIELDS, 3, field_minimum)
+    return path.name.split(".")[0], whole, parts
+
+
+def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, hours: float = 5.0, read=arxiv.changed, workers: int = 4,
                  years: int = 3) -> bool:
     """Returns False if time ran out. Finished months stay in `folder`, so the next run continues.
 
@@ -125,6 +146,8 @@ def load_history(today: date, folder: Path, recent, weeks, meta, hours: float = 
         old.unlink()
     seen, files, start = set(), {}, (monday(today) - timedelta(weeks=RECENT_WEEKS - 1)).isoformat()
     batch: list[dict] = []
+    sizes: Counter = Counter()
+    year_ago = (monday(today) - timedelta(weeks=52)).isoformat()
     for path in sorted(raw.glob("*.jsonl.gz")):
         for p in _read_lines(path):
             if p["id"] in seen:
@@ -136,24 +159,52 @@ def load_history(today: date, folder: Path, recent, weeks, meta, hours: float = 
             files[week].write(json.dumps(p, ensure_ascii=False) + "\n")
             if week >= start:
                 batch.append(p)
+            if week >= year_ago:
+                sizes.update(phrases.fields_of(p["category"]))
     for f in files.values():
         f.close()
     paths = sorted(by_week.glob("*.jsonl.gz"))
     if len(paths) < YEARS_BACK:
         raise SourceError(f"Only {len(paths)} weeks have papers, expected {YEARS_BACK}")
-    with ProcessPoolExecutor(workers) as pool:
-        total, vocabulary = Counter(), set()
-        for _, stats in pool.map(_count, [(p, frozenset()) for p in paths]):
+    chosen = sorted(f for f, n in sizes.items() if n >= FIELD_SIZE * 52) if fields is not None else []
+    total, vocabulary = Counter(), set()
+    field_total, words = {f: Counter() for f in chosen}, {f: set() for f in chosen}
+    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(), {f: frozenset() for f in chosen})) as pool:
+        for _, stats, parts in pool.map(_count, [(p, 2) for p in paths]):
             total.update(stats["counts"])
             vocabulary |= {k for k, n in stats["counts"].items() if n >= 8}
-        vocabulary |= {k for k, n in total.items() if n >= 40}
-        size = 0
-        for week, stats in pool.map(_count, [(p, frozenset(vocabulary)) for p in paths]):
+            for f, s in parts.items():
+                field_total[f].update(s["counts"])
+                words[f] |= {k for k, n in s["counts"].items() if n >= 5}
+    vocabulary |= {k for k, n in total.items() if n >= 40}
+    for f in chosen:
+        words[f] |= {k for k, n in field_total[f].items() if n >= 40}
+    del field_total, total
+
+    # Measure a few weeks first. If the fields would not fit, only the more common phrases stay.
+    known = {f: frozenset(w) for f, w in words.items()}
+    limit, sample = 1, paths[-8:-1:2]
+    _prepare(frozenset(vocabulary), known)
+    trial = [_count((p, 3))[2] for p in sample] if chosen else []
+    packed = lambda n: sum(len(gzip.compress(json.dumps({f: {"counts": {k: v for k, v in s["counts"].items() if v >= n}} for f, s in t.items()}).encode()))
+                           for t in trial) / max(1, len(trial)) * len(paths)
+    while chosen and packed(limit) > FIELD_BYTES and limit < 5:
+        limit += 1
+    print(f"{len(chosen)} fields, about {packed(limit) / 1e6 if chosen else 0:.0f} MB, smallest weekly count kept {limit}", flush=True)
+    size = 0
+    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(vocabulary), known)) as pool:
+        for week, stats, parts in pool.map(_count, [(p, 3) for p in paths]):
             weeks[week] = stats
             size += len(stats["counts"])
+            if chosen:
+                fields[week] = {f: {"papers": s["papers"], "counts": {k: v for k, v in s["counts"].items() if v >= limit}} for f, s in parts.items()}
     for i in range(0, len(batch), 1000):
         recent.add(batch[i:i + 1000])
     meta["vocabulary"] = sorted(vocabulary)
+    meta["fields"] = chosen
+    for f in chosen:
+        meta[f"vocabulary:{f}"] = sorted(words[f])
+    # Written last: without it, no agent treats the load as finished.
     meta["state"] = {"updated": today.isoformat(), "recent_from": start, "history_from": paths[0].name[:10], "papers": len(seen)}
     print(f"Loaded {len(seen)} papers, {len(paths)} weeks, {len(vocabulary)} phrases, {size} weekly counts")
     return True

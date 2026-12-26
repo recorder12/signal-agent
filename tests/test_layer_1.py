@@ -124,14 +124,14 @@ class PaperStoreTests(unittest.TestCase):
         meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16"}, "vocabulary": ["lidar"]}
         page = [self.paper(i, "2026-12-21") for i in range(5)] + [self.paper(99, "2017-03-29")]
         read = lambda start: [page]
-        papers.update(TODAY, recent, weeks, meta, read)
-        papers.update(TODAY, recent, weeks, meta, read)
+        papers.update(TODAY, recent, weeks, meta, None, read)
+        papers.update(TODAY, recent, weeks, meta, None, read)
         self.assertEqual({k: v["papers"] for k, v in weeks.items()}, {"2026-12-21": 5})
         self.assertEqual(meta["state"]["updated"], "2026-12-26")
 
     def test_update_needs_history(self):
         with self.assertRaises(SourceError):
-            papers.update(TODAY, Recent(), {}, {}, lambda s: [])
+            papers.update(TODAY, Recent(), {}, {}, None, lambda s: [])
 
     def test_history_load_dedupes_and_resumes(self):
         folder, calls = Path(tempfile.mkdtemp()), []
@@ -153,6 +153,56 @@ class PaperStoreTests(unittest.TestCase):
         done = len(calls)
         papers.load_history(TODAY, folder, **box(), read=read, workers=1)
         self.assertLessEqual(len(calls) - done, 3)
+
+
+class FieldTests(unittest.TestCase):
+    end = trends.last_full_week(TODAY)
+
+    def test_papers_count_in_their_field_and_its_group(self):
+        rows = [{"title": "Tactile skin", "text": "", "category": c} for c in ("cs.RO", "cs.RO", "cs.CV", "quant-ph")]
+        whole, parts = phrases.count_week(rows, fields={"cs": {"tactile skin"}, "cs.RO": {"tactile skin"}, "quant-ph": set()})
+        self.assertEqual({f: (s["papers"], s["counts"].get("tactile skin")) for f, s in parts.items()},
+                         {"cs": (3, 3), "cs.RO": (2, 2), "quant-ph": (1, None)})
+        self.assertEqual(whole["counts"]["tactile skin"], 4)
+
+    def field_weeks(self):
+        return {k: {"cs.RO": {"papers": 100, "counts": {"tactile skin": 20 if i < 4 else 2, "robot": 50}}}
+                for i, k in enumerate(trends.weeks_back(self.end, 0, trends.NEEDED))}
+
+    def test_a_rise_only_in_one_field_is_found(self):
+        saved = {}
+        out = run_layer(fields=self.field_weeks(), save_fields=saved.update)
+        row = saved["cs.RO"]["keywords"]["month"]["rising"][0]
+        self.assertEqual((row["phrase"], row["now"], row["change"], len(row["weekly"])), ("tactile skin", 80, 900.0, 104))
+        self.assertIsNone(row["everywhere"])
+        self.assertEqual(out["fields"], [{"code": "cs.RO", "name": "cs.RO"}])
+        self.assertFalse(any(r["phrase"] == "robot" for r in saved["cs.RO"]["keywords"]["month"]["rising"]))
+        again = {}
+        run_layer(out, fields=self.field_weeks(), save_fields=again.update, now=NOW.replace(hour=15))
+        self.assertEqual(again, {})
+
+    def test_missing_field_weeks_do_not_stop_the_rest(self):
+        out = run_layer(fields={}, save_fields=lambda m: None)
+        self.assertIn("by field are missing", out["papers"]["note"])
+        self.assertEqual(out["sources"]["papers"]["status"], "ok")
+
+    def test_load_and_update_fill_the_fields(self):
+        first, size = trends.monday(TODAY) - timedelta(weeks=papers.YEARS_BACK), papers.FIELD_SIZE
+        papers.FIELD_SIZE = 5
+        try:
+            rows = [{"id": f"{w}-{i}", "created": (first + timedelta(weeks=w)).isoformat(), "category": "cs.RO" if i < 6 else "math.GT", "title": "Tactile skin", "text": "."}
+                    for w in range(papers.YEARS_BACK + 1) for i in range(8)]
+            box = {"recent": Recent(), "weeks": {}, "meta": {}, "fields": {}}
+            read = lambda a, b: [[r for r in rows if a.isoformat() <= r["created"] <= (b or TODAY).isoformat()]]
+            papers.load_history(TODAY, Path(tempfile.mkdtemp()), **box, read=read, workers=1)
+        finally:
+            papers.FIELD_SIZE = size
+        self.assertEqual(box["meta"]["fields"], ["cs", "cs.RO"])
+        week = trends.monday(TODAY).isoformat()
+        self.assertEqual(box["fields"][week]["cs.RO"], {"papers": 6, "counts": {"tactile": 6, "tactile skin": 6, "skin": 6}})
+        extra = {"id": "new", "created": "2026-12-22", "category": "cs.RO", "title": "Tactile skin", "text": "."}
+        papers.update(TODAY, **box, read=lambda s: [[extra]])
+        self.assertEqual((box["fields"][week]["cs.RO"]["papers"], box["weeks"][week]["papers"]), (7, 9))
 
 
 class SecTests(unittest.TestCase):
@@ -188,14 +238,14 @@ class Model:
                                                "quote": r["evidence"][0]["text"][:40]} for r in rows]}), self.model)
 
 
-def run_layer(previous=None, model=None, checker=None, now=NOW, update=lambda *a: 7):
+def run_layer(previous=None, model=None, checker=None, now=NOW, update=lambda *a: 7, **more):
     end, recent = trends.last_full_week(now.date()), Recent()
     recent.add([{"id": "2612.1", "created": "2026-12-15", "category": "cs.RO", "title": "World models at home", "text": "A world model for a house."}])
     model = model or Model("g")
     checker = checker or cc.CrossChecker(Model("g"), Model("c"))
     collect = lambda row, today, ex: layer_1.gather(row, today, ex, lambda p, s: (3, []), lambda h, p: [
         {"kind": "filing", "title": "A", "text": "we build a world model", "url": "u"}])
-    return layer_1.run(previous, recent=recent, weeks=history(end), meta={}, names={}, model=model, cache={}, checker=checker, now=now, update=update, collect=collect)
+    return layer_1.run(previous, recent=recent, weeks=history(end), meta={}, names={}, model=model, cache={}, checker=checker, now=now, update=update, collect=collect, **more)
 
 
 class LayerTests(unittest.TestCase):

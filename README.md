@@ -20,7 +20,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Cross-check.** Gemini and Claude judge the same evidence separately. Code compares the answers and checks that each quote exists in the source.
 - **Budget.** The highest possible price of a call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged `Not cross-checked`.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
-- **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising.
+- **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising, in all of arXiv and inside each larger field.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. A missed agent is started again.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.

@@ -1,7 +1,8 @@
 import { Warning } from "@/components/Warning";
+import Link from "next/link";
 import { Planned } from "@/components/Planned";
 import { Trends } from "@/components/Trends";
-import { layer1, type Checked } from "@/lib/layer1";
+import { fields, layer1, type Checked } from "@/lib/layer1";
 import { day } from "@/lib/layer3";
 
 export const metadata = { title: "Technology" };
@@ -47,7 +48,8 @@ export default function Page() {
         <ul className="sources"><li><b>Papers</b> {LABEL[sources.papers.status]} · weeks through {papers.through} · checked {day(sources.papers.checked_at)}</li></ul>
         {papers.note && <p className="note">{papers.note}</p>}
       </section>
-      <Trends categories={papers.categories} keywords={papers.keywords} />
+      {fields.length > 0 && <section><h2>Look inside a field</h2><p className="chips">{fields.map((f) => <Link key={f.code} href={`/layer-1/${f.code}`}>{f.name}</Link>)}</p></section>}
+      <Trends categories={papers.categories} keywords={papers.keywords} fields={fields.map((f) => f.code)} />
       <section>
         <h2>Is the rise real?</h2>
         <p>Gemini and Claude read papers and company filings for the {judged.length} largest rises of the month, separately.</p>
