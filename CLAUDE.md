@@ -7,6 +7,8 @@
 - Layer 1 has no list of topics. Everything new is counted (`phrases.py`, `trends.py`), and models only clean names and judge what the numbers picked. Never add preset themes.
 - Keywords are also counted inside each field with 60 or more papers a week (`paper_field_weeks`). The fields come from the data.
 - arXiv: use the first version date (`arXivRaw`), because the other dates change when a paper is edited.
+- Changing `phrases.py` changes the counting rules, so pushing it recounts all history. Do it rarely.
+- Each workflow has its own concurrency group, and agents publish with `scripts/publish.sh`. GitHub drops a waiting run when a newer one joins the same group.
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.
 - The supervisor checks every agent against records the agent cannot write. A new agent needs a check there. If the supervisor cannot look, it says "could not check", never "passed".

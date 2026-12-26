@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: ["signal_agent/phrases.py"]
-concurrency: { group: agents }
+concurrency: { group: load-history }
 jobs:
   first-year:
     runs-on: ubuntu-latest

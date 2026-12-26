@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, layer_1, layer_3, papers, report, store, supervisor
+from . import activity, arxiv, layer_1, layer_3, papers, phrases, report, store, supervisor
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini
@@ -135,12 +135,14 @@ def published() -> tuple[dict, dict | None, dict | None, dict | None]:
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
-    out = {"Weekly report"} if first and first.get("papers") else set()
-    if db is not None:
-        meta = store.MongoDict(db.paper_meta)
-        if "state" in meta and "fields" in meta:
-            out.add("Layer 1")
-    return out
+    if db is None:
+        return set()
+    meta = store.MongoDict(db.paper_meta)
+    state = meta["state"] if "state" in meta else {}
+    if state.get("rules") != phrases.rules() or "fields" not in meta:
+        return set()
+    # The report waits until the site shows counts from the present history.
+    return {"Layer 1"} | ({"Weekly report"} if first and first.get("history") == state["loaded"] else set())
 
 
 def run_watch() -> int:

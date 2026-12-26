@@ -55,6 +55,8 @@ def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed) ->
         raise SourceError("The paper history is not loaded yet: run the Load history workflow once")
     if fields is not None and "fields" not in meta:
         raise SourceError("The history was loaded by an older version without fields: run the Load history workflow again")
+    if meta["state"].get("rules") != phrases.rules():
+        raise SourceError("The counting rules changed. Waiting for the Load history workflow to count everything again")
     state, vocabulary = meta["state"], set(meta["vocabulary"])
     known = {f: set(meta[f"vocabulary:{f}"]) for f in meta["fields"]} if fields is not None else {}
     first = max(monday(today) - timedelta(weeks=RECENT_WEEKS - 1), date.fromisoformat(state["recent_from"])).isoformat()
@@ -208,6 +210,6 @@ def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, ho
         meta[f"vocabulary:{f}"] = sorted(words[f])
     # Written last: without it, no agent treats the load as finished.
     meta["state"] = {"updated": today.isoformat(), "recent_from": start, "history_from": paths[0].name[:10],
-                     "loaded": datetime.now(timezone.utc).isoformat(timespec="seconds"), "papers": len(seen)}
+                     "rules": phrases.rules(), "loaded": datetime.now(timezone.utc).isoformat(timespec="seconds"), "papers": len(seen)}
     print(f"Loaded {len(seen)} papers, {len(paths)} weeks, {len(vocabulary)} phrases, {size} weekly counts")
     return True

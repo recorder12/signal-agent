@@ -127,7 +127,7 @@ class PaperStoreTests(unittest.TestCase):
 
     def test_update_recounts_without_double_counting(self):
         recent, weeks = Recent(), {}
-        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16"}, "vocabulary": ["lidar"]}
+        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16", "rules": phrases.rules()}, "vocabulary": ["lidar"]}
         page = [self.paper(i, "2026-12-21") for i in range(5)] + [self.paper(99, "2017-03-29")]
         read = lambda start: [page]
         papers.update(TODAY, recent, weeks, meta, None, read)
@@ -139,8 +139,15 @@ class PaperStoreTests(unittest.TestCase):
         with self.assertRaises(SourceError):
             papers.update(TODAY, Recent(), {}, {}, None, lambda s: [])
 
+    def test_counts_under_other_rules_are_never_mixed(self):
+        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16", "rules": "old"}, "vocabulary": [], "fields": []}
+        weeks = {}
+        with self.assertRaisesRegex(SourceError, "rules changed"):
+            papers.update(TODAY, Recent(), weeks, meta, {}, lambda s: [[self.paper(1, "2026-12-21")]])
+        self.assertEqual(weeks, {})
+
     def test_history_from_an_older_version_is_named_not_a_crash(self):
-        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16"}, "vocabulary": []}
+        meta = {"state": {"updated": "2026-12-24", "recent_from": "2026-11-16", "rules": phrases.rules()}, "vocabulary": []}
         with self.assertRaisesRegex(SourceError, "Load history"):
             papers.update(TODAY, Recent(), {}, meta, {}, lambda s: [])
 

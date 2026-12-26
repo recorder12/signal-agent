@@ -1,8 +1,10 @@
 """Counts every one-, two- and three-word phrase in titles and abstracts. No list of topics."""
 from __future__ import annotations
 
+import hashlib
 import re
 from collections import Counter
+from pathlib import Path
 
 # Function words and stock words of abstracts. They cannot start or end a phrase.
 STOP = frozenset("""a about above achieve achieved achieves across additional additionally address after against aim all
@@ -31,6 +33,11 @@ MIDDLE = frozenset("of and to in on".split())  # "internet of things", but not "
 _TEX = re.compile(r"\$[^$]*\$|\\[a-zA-Z]+|\S*(?:https?:|www\.|\.com|\.io)\S*")
 _BREAK = re.compile(r"[.;:,()\[\]?!\"“”]+(?=\s|$)|[()\[\]\"“”]")
 _WORD = re.compile(r"[a-z0-9]+(?:(?:-|(?<=\d)\.(?=\d))[a-z0-9]+)*\+*")
+
+
+def rules() -> str:
+    """Names this version of the counting rules. Counts made under different rules must never be mixed."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 
 
 def singular(word: str) -> str:
