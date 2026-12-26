@@ -149,7 +149,7 @@ def run_patents() -> int:
     db = need_database()
     models, box, previous = Models(db), patent_store(db), read("patents.json")
     names = (box["meta"]["categories"] if "categories" in box["meta"] else {}) | patents.OWN_NAMES
-    result = patents.run(previous, **box, names=names, research=(read("layer_1.json") or {}).get("papers"), model=models.lite if models.ready else None,
+    result = patents.run(previous, **box, names=names, paper_weeks=store.MongoDict(db.paper_weeks), model=models.lite if models.ready else None,
                          cache=store.MongoDict(db.keyword_names), save_fields=lambda made: save_fields(made, "patent_fields"))
     write("patents.json", result, None)
     activity.append(DATA / "activity.json", activity.patent_events(previous, result))

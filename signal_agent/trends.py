@@ -85,9 +85,10 @@ def add_up(weeks, end: date, part=lambda w: {"": w}) -> dict[str, dict]:
     return out
 
 
-def movers(sums: dict, minimum: dict[str, int], z_least: float, top: int, bottom: int, whole: dict | None = None) -> dict[str, dict[str, list[dict]]]:
+def movers(sums: dict, minimum: dict[str, int], z_least: float, top: int, bottom: int, whole: dict | None = None, seasonal: bool = False) -> dict[str, dict[str, list[dict]]]:
     """Phrases whose share of the papers rose or fell by more than chance explains.
 
+    With `seasonal`, a rise that only returns to the level of a year ago is left out, and so is such a fall.
     With `whole`, each row also gets the change of the same phrase in all of arXiv.
     """
     out = {}
@@ -109,6 +110,8 @@ def movers(sums: dict, minimum: dict[str, int], z_least: float, top: int, bottom
                 row = {"phrase": phrase, "now": n, "before": round(expected, 1), "change": pct(n, expected), "score": round(score, 3)}
                 if "year_ago" in side and side["year_ago"][1]:
                     row["yoy"] = pct(n, side["year_ago"][0][phrase] * papers_now / side["year_ago"][1])
+                    if seasonal and row["yoy"] is not None and row["yoy"] * row["score"] <= 0:
+                        continue
                 if whole:
                     w = whole[name]
                     row["everywhere"] = pct(w["now"][0][phrase], w["before"][0][phrase] * w["now"][1] / w["before"][1])

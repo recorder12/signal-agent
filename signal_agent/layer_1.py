@@ -135,7 +135,7 @@ def arxiv_link(p: dict) -> str:
     return f"https://arxiv.org/abs/{p['id']}"
 
 
-def summarize(today: date, recent, weeks, names: dict[str, str], model, cache, end: date | None = None, link=arxiv_link) -> tuple[dict, dict, dict]:
+def summarize(today: date, recent, weeks, names: dict[str, str], model, cache, end: date | None = None, link=arxiv_link, seasonal: bool = False) -> tuple[dict, dict, dict]:
     """Patents are counted the same way, with another last week and other links."""
     end = end or trends.last_full_week(today)
     keys = trends.weeks_back(end, 0, trends.NEEDED)
@@ -144,7 +144,7 @@ def summarize(today: date, recent, weeks, names: dict[str, str], model, cache, e
         raise SourceError(f"{len(missing)} weeks are missing from the paper database, first {missing[-1]}")
     data = {k: weeks[k] for k in keys}
     whole = trends.add_up(data, end)[""]
-    found = trends.movers(whole, trends.MINIMUM, 4, 60, 30)
+    found = trends.movers(whole, trends.MINIMUM, 4, 60, 30, seasonal=seasonal)
     wanted = {r["phrase"] for p in found.values() for rows in p.values() for r in rows}
     latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
     examples = find_examples(wanted, latest)
@@ -162,11 +162,11 @@ def summarize(today: date, recent, weeks, names: dict[str, str], model, cache, e
             "keywords": result, "note": note}, examples, whole
 
 
-def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: dict, model, cache, end: date | None = None, link=arxiv_link) -> dict[str, dict]:
+def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: dict, model, cache, end: date | None = None, link=arxiv_link, seasonal: bool = False) -> dict[str, dict]:
     """The same ranking inside each field. `everywhere` tells whether the rise is only there."""
     end = end or trends.last_full_week(today)
     ordered = sorted(trends.weeks_back(end, 0, trends.NEEDED))
-    found = {f: trends.movers(s, trends.FIELD_MINIMUM, 3.5, 18, 9, whole)
+    found = {f: trends.movers(s, trends.FIELD_MINIMUM, 3.5, 18, 9, whole, seasonal)
              for f, s in trends.add_up(fields, end, lambda w: w).items()}
     wanted = {f: {r["phrase"] for sides in p.values() for rows in sides.values() for r in rows} for f, p in found.items()}
     latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]

@@ -21,6 +21,6 @@ export const classes: Field[] = existsSync(folder)
 
 export const words: Words = {
   noun: "Applications", sent: "Patent applications published", all: "all applications", groups: "Technology classes", group: "Class", base: "/layer-1/patents",
-  counted: "Every phrase in every title and abstract is counted, except stock words of patent claims. Change is corrected for the total number of applications. “Most from” counts the last four weeks.",
+  counted: "Every phrase in every title and abstract is counted, except stock words of patent claims. Change is corrected for the total number of applications. “Most from” counts the last four weeks. A rise that only returns to the level of a year ago is left out, because large companies are often published in waves.",
   about: "Classes are the official ones (CPC), with shortened names. An application counts once, in its main class. Semiconductor classes that were split in 2025 and 2026 are counted together, so the split does not look like growth.",
 };

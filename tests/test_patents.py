@@ -56,6 +56,15 @@ class CountTests(unittest.TestCase):
         self.assertTrue({"bandwidth memory", "neural processing unit", "wafer"} <= found, found)
         self.assertFalse(any({"configured", "said", "plurality"} & set(f.split()) for f in found))
 
+    def test_two_spellings_of_a_company_are_one(self):
+        self.assertEqual(*(patents.who_filed({"who": w}) for w in ("Taiwan Semiconductor Manufacturing Company, Ltd.", "TAIWAN SEMICONDUCTOR MANUFACTURING CO., LTD.")))
+
+    def test_a_yearly_wave_is_not_a_rise(self):
+        side = lambda n: [__import__("collections").Counter({"gate stack": n}), 1000]
+        sums = {"month": {"now": side(100), "before": side(30), "year_ago": side(150)}}
+        find = lambda **k: [r["phrase"] for r in trends.movers(sums, trends.MINIMUM, 4, 9, 9, **k)["month"]["rising"]]
+        self.assertEqual((find(), find(seasonal=True)), (["gate stack"], []))
+
     def rows(self):
         """Every week: 1,200 applications. Glass core rises in the last four."""
         out = []
@@ -73,17 +82,20 @@ class CountTests(unittest.TestCase):
                     yield [r for r in rows if r["created"] == d]
         box = {"recent": base.Recent(), "weeks": {}, "meta": {}, "fields": {}}
         self.assertTrue(patents.load(TODAY, Path(tempfile.mkdtemp()), box, published, workers=1))
-        saved, research = {}, {"keywords": {"month": {"rising": [{"phrase": "glass core", "name": "Glass core", "change": 50.0}]}}}
-        go = lambda before, pub=published: patents.run(before, **box, names=patents.OWN_NAMES, research=research, save_fields=saved.update, now=NOW, published=pub)
+        saved = {}
+        # Papers: glass core doubles in the last four weeks.
+        research = {k: {"papers": 1000, "counts": {"glass core": 10 if i < 4 else 5}} for i, k in enumerate(trends.weeks_back(trends.last_full_week(TODAY), 0, trends.NEEDED))}
+        go = lambda before, pub=published: patents.run(before, **box, names=patents.OWN_NAMES, paper_weeks=research, save_fields=saved.update, now=NOW, published=pub)
         out = go(None)
         self.assertEqual(out["sources"]["patents"]["status"], "ok", out["sources"])
         r = out["keywords"]["month"]["rising"][0]
-        self.assertEqual((out["through"], r["phrase"], r["now"], r["who"], r["in_papers"]), ("2026-12-24", "glass core", 160, [{"name": "Acme Co., Ltd.", "count": 160}], {"period": "month", "change": 50.0}))
+        self.assertEqual((out["through"], r["phrase"], r["now"], r["who"], r["in_papers"]), ("2026-12-24", "glass core", 160, [{"name": "Acme Co., Ltd.", "count": 160}], {"now": 40, "change": 100.0}))
         self.assertTrue(r["example"]["url"].startswith("https://patents.google.com/patent/US"))
         self.assertEqual((saved["H01L"]["name"], saved["H01L"]["through"]), (patents.OWN_NAMES["H01L"], "2026-12-24"))
         self.assertEqual(out["companies"]["quarter"][0]["now"], 13 * 1200)
+        self.assertTrue(r["one"])  # all of them come from Acme
         json.dumps(out)
-        self.assertEqual([e["kind"] for e in activity.patent_events(None, out)], ["change", "check"])
+        self.assertEqual([e["kind"] for e in activity.patent_events(None, out)], ["check"])
         self.assertEqual([e["title"] for e in activity.patent_events(out, go(out))], ["No new patent applications"])
 
         def look(data, real=1200, b=box):

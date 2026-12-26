@@ -10,7 +10,6 @@ const PAPERS: Words = {
   noun: "Papers", sent: "Papers sent to arXiv", all: "all of arXiv", groups: "Research fields", group: "Field", base: "/layer-1", counted: "Every phrase in every title and abstract is counted. Change is corrected for the total number of papers.",
   about: "Fields are arXiv’s own. A linked field has its own keywords. A paper counts once, in its main field. Change here is the plain change in the number of papers, so holidays show.",
 };
-const PERIOD_WORD = { week: "week", month: "month", quarter: "quarter", year: "year" } as const;
 
 const PERIODS: { id: Period; label: string; span: string; before: string }[] = [
   { id: "week", label: "Week", span: "last week", before: "average of the 4 weeks before" },
@@ -38,7 +37,7 @@ function Keywords({ title, rows, year, field, words }: { title: string; rows: Ke
         <thead><tr><th>Keyword</th><th>{words.noun}</th><th>Change</th>{field && <th>In {words.all}</th>}{year && <th>Year on year</th>}<th>Two years</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.phrase}>
-            <td><b>{r.name}</b>{r.plain && <span>{r.plain}</span>}{r.example && <a href={r.example.url}>{r.example.title}</a>}{r.who && r.who.length > 0 && <span>Most from {r.who.map((w) => `${w.name} (${w.count})`).join(", ")}</span>}{r.in_papers && <span className="both">Also rising in papers this {PERIOD_WORD[r.in_papers.period]}{r.in_papers.change != null && ` (${pct(r.in_papers.change)})`}</span>}</td>
+            <td><b>{r.name}</b>{r.plain && <span>{r.plain}</span>}{r.example && <a href={r.example.url}>{r.example.title}</a>}{r.who && r.who.length > 0 && <span>Most from {r.who.map((w) => `${w.name} (${w.count})`).join(", ")}</span>}{r.in_papers && <span className="both">Also rising in papers{r.in_papers.change != null && `: ${pct(r.in_papers.change)}`} ({num(r.in_papers.now)} papers)</span>}</td>
             <td>{num(r.now)}</td><td className={tone(r.change)}>{r.change == null ? "New" : pct(r.change)}</td>{field && <td className={tone(r.everywhere)}>{r.everywhere == null ? "New" : pct(r.everywhere)}</td>}{year && <td className={tone(r.yoy)}>{r.yoy == null ? "New" : pct(r.yoy)}</td>}<td><Line values={r.weekly} /></td>
           </tr>))}</tbody>
       </table></div></>
@@ -60,10 +59,12 @@ export function Periods({ period, set, what = "Papers sent to arXiv" }: { period
 function Lists({ moves, year, field, words }: { moves: { rising: Keyword[]; falling: Keyword[] }; year: boolean; field?: boolean; words: Words }) {
   const named = (r: Keyword) => r.kind === "product" || r.kind === "dataset";
   const names = [...moves.rising, ...moves.falling].filter(named);
+  const single = [...moves.rising, ...moves.falling].filter((r) => r.one && !named(r));
   return (
     <div className="stack">
-      <Keywords title="Rising" rows={moves.rising.filter((r) => !named(r))} year={year} field={field} words={words} />
-      <Keywords title="Falling" rows={moves.falling.filter((r) => !named(r))} year={year} field={field} words={words} />
+      <Keywords title="Rising" rows={moves.rising.filter((r) => !named(r) && !r.one)} year={year} field={field} words={words} />
+      <Keywords title="Falling" rows={moves.falling.filter((r) => !named(r) && !r.one)} year={year} field={field} words={words} />
+      {single.length > 0 && <details><summary>Mostly from one organisation ({single.length})</summary><Keywords title="One organisation files at least 40% of these" rows={single} year={year} field={field} words={words} /></details>}
       {names.length > 0 && <details><summary>Names of AI models, software and datasets ({names.length})</summary><Keywords title="Named products" rows={names} year={year} field={field} words={words} /></details>}
     </div>
   );

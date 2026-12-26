@@ -544,7 +544,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if patented and patented.get("keywords"):
         out["Patents"] = {"run_at": patented["run_at"], "sources": patented["sources"], "through": patented["through"],
-                          "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "in_papers")} for r in patented["keywords"]["month"]["rising"][:12]]}
+                          "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "one", "in_papers")} for r in patented["keywords"]["month"]["rising"][:12]]}
     if hired and hired.get("postings"):
         out["Hiring"] = {"run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
                          "occupations": [{"name": r["name"], "month": r["periods"]["month"], "record": r["record"]} for r in hired["postings"]["rows"] if r["record"] or r["name"] == "All postings"],

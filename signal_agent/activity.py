@@ -147,7 +147,7 @@ def patent_events(before: dict | None, after: dict) -> list[dict]:
     if after["sources"]["patents"]["status"] != "ok":
         add("error", "Patent applications could not be read", "Last good data is still shown." if after.get("keywords") else "")
     elif after["through"] != before.get("through"):
-        for r in [r for r in after["keywords"]["month"]["rising"] if r["kind"] not in ("product", "dataset")][:3]:
+        for r in [r for r in after["keywords"]["month"]["rising"] if r["kind"] not in ("product", "dataset") and not r.get("one")][:3]:
             add("change", f"{r['name']} rises in patent applications", f"{r['now']:,} in four weeks, {r['before']:,.0f} expected.")
         total = next(c for c in after["categories"] if c["code"] == "ALL")["periods"]["week"]["now"]
         add("check", f"Counted {total:,} new patent applications", f"Published {after['through']}.")
