@@ -24,7 +24,7 @@ from . import layer_3, report, trends
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
-from .phrases import fields_of
+from .phrases import STOP, fields_of
 from .web import SourceError, fetch
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
@@ -159,7 +159,11 @@ def recount(phrase: str, papers: list[dict]) -> int:
     """A second way to count, written apart from the agent's: search the plain text."""
     *head, last = phrase.split(" ")
     ending = f"(?:{re.escape(last)}s?|{re.escape(last[:-1])}ies)" if last.endswith("y") else f"{re.escape(last)}s?"
-    pattern = re.compile(r"(?<![a-z0-9+\-])" + r"\s+".join([*map(re.escape, head), ending]) + r"(?![a-z0-9+\-])")
+    words, joined = [*head, last], ""
+    for i, text in enumerate([*map(re.escape, head), ending]):
+        # Around a word like "on", only the hyphenated form is a name: "on-policy", not "based on policy".
+        joined += ("" if i == 0 else "-" if {words[i - 1], words[i]} & STOP else r"[\s\-]+") + text
+    pattern = re.compile(r"(?<![a-z0-9])" + joined + r"(?![a-z0-9])")
     return sum(bool(pattern.search(f"{p['title']}. {p['text']}".lower())) for p in papers)
 
 
@@ -184,6 +188,12 @@ def check_layer_1(notes: Notes, data: dict, box: dict | None, get=fetch, pick=ra
     notes.attempt(name, "The database agrees with the site", database)
 
     latest = [p for k in trends.weeks_back(end - timedelta(days=6), 0, 4) for p in box["recent"].week(k)]
+
+    def history():
+        week = date.fromisoformat(pick(papers["weeks"][:-4], 1)[0])
+        stored, real = box["weeks"][week.isoformat()]["papers"], arxiv_total(week, week + timedelta(days=6), get)
+        return abs(stored - real) <= max(30, real * 0.03), f"Week of {week}, picked at random: {stored:,} papers stored, {real:,} at arXiv."
+    notes.attempt(name, "Past weeks match arXiv", history)
 
     def keywords():
         rows = papers["keywords"]["month"]["rising"]
@@ -351,7 +361,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
         papers = first["papers"]
-        row = lambda r: {k: r.get(k) for k in ("name", "now", "before", "change", "yoy")}
+        row = lambda r: {k: r.get(k) for k in ("phrase", "name", "kind", "now", "before", "change", "yoy")}
         out["Layer 1"] = {
             "run_at": first["run_at"], "through": papers["through"], "papers_added": first["added"], "note": papers["note"],
             "all_papers": next(c for c in papers["categories"] if c["code"] == "ALL")["periods"],

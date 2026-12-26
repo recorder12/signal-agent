@@ -71,7 +71,7 @@ class LayerOneTests(unittest.TestCase):
         end = date(2026, 12, 14)
         self.recent = base.Recent()
         self.recent.add([{"id": f"2612.{i}", "created": "2026-12-15", "category": "cs.RO", "title": "T", "text": "Two world models."} for i in range(240)])
-        self.box = {"recent": self.recent, "weeks": {end.isoformat(): {"papers": 1000}}, "meta": {"state": {"updated": "2026-12-26"}}}
+        self.box = {"recent": self.recent, "weeks": base.history(end), "meta": {"state": {"updated": "2026-12-26"}}}
 
     def look(self, data=None, total=1005, published="2026-12-15"):
         def get(url):

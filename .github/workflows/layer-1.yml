@@ -2,6 +2,9 @@ name: Layer 1
 on:
   schedule:
     - cron: "43 10 * * *" # Every day 10:43 UTC
+  workflow_run:
+    workflows: ["Load history"]
+    types: [completed]
   workflow_dispatch:
 # One agent writes at a time, so two runs never edit the activity log together.
 concurrency: { group: agents }
@@ -12,6 +15,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
+        with: { ref: main }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: pip install -q -r requirements.txt

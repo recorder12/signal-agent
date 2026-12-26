@@ -30,7 +30,7 @@ MIDDLE = frozenset("of and to in on".split())  # "internet of things", but not "
 
 _TEX = re.compile(r"\$[^$]*\$|\\[a-zA-Z]+|\S*(?:https?:|www\.|\.com|\.io)\S*")
 _BREAK = re.compile(r"[.;:,()\[\]?!\"“”]+(?=\s|$)|[()\[\]\"“”]")
-_WORD = re.compile(r"[a-z0-9][a-z0-9\-+]*[a-z0-9+]")
+_WORD = re.compile(r"[a-z0-9]+(?:(?:-|(?<=\d)\.(?=\d))[a-z0-9]+)*\+*")
 
 
 def singular(word: str) -> str:
@@ -39,19 +39,46 @@ def singular(word: str) -> str:
     return word[:-3] + "y" if word.endswith("ies") and len(word) > 5 else word[:-1]
 
 
+def pieces(token: str) -> list[str]:
+    """"language-model" is "language model", because writers use both. "gpt-6" and "qwen3.5-9b" stay whole."""
+    out = [""]
+    for part in token.split("-"):
+        word = part.isalpha()
+        if out[-1] and not (word and (len(part) > 2 or len(part) == 2 and out[-1].isalpha() and len(out[-1]) > 1)):
+            out[-1] += "-" + part
+        elif out[-1]:
+            out.append(part)
+        else:
+            out[-1] = part
+    return out
+
+
 def extract(title: str, text: str) -> set[str]:
     found: set[str] = set()
-    for part in _BREAK.split(_TEX.sub(" . ", f"{title}. {text}".lower())):
-        words = _WORD.findall(part)
-        stop = [w in STOP or w.replace("-", "").isdigit() for w in words]
+    for sentence in _BREAK.split(_TEX.sub(" . ", f"{title}. {text}".lower())):
+        words: list[str] = []
+        glued: list[bool] = []  # joined to the word before it by a hyphen
+        for token in _WORD.findall(sentence):
+            for k, piece in enumerate(pieces(token)):
+                words.append(piece)
+                glued.append(k > 0)
+        glued.append(False)
+        stop = [w in STOP or w.replace("-", "").replace(".", "").isdigit() for w in words]
         for i in range(len(words)):
-            if stop[i]:
+            # "on-policy" may start with "on", but "based on policy" is not a name.
+            if stop[i] and not glued[i + 1]:
                 continue
-            for n in (1, 2, 3):
+            for n in (1, 2, 3, 4):
                 j = i + n - 1
-                if j < len(words) and not stop[j] and (n > 1 or len(words[i]) > 2) \
-                        and (n < 3 or not stop[i + 1] or words[i + 1] in MIDDLE):
-                    found.add(" ".join(words[i:j] + [singular(words[j])]))
+                if j >= len(words):
+                    break
+                if n == 1 and (stop[i] or len(words[i]) < 3) or n == 4 and not any(glued[i + 1:j + 1]):
+                    continue
+                if stop[j] and not glued[j]:
+                    continue
+                if any(stop[m] and words[m] not in MIDDLE and not glued[m] and not glued[m + 1] for m in range(i + 1, j)):
+                    continue
+                found.add(" ".join(words[i:j] + [singular(words[j])]))
     return found
 
 

@@ -51,13 +51,25 @@ function Periods({ period, set }: { period: Period; set: (p: Period) => void }) 
   );
 }
 
+function Lists({ moves, year, field }: { moves: { rising: Keyword[]; falling: Keyword[] }; year: boolean; field?: boolean }) {
+  const named = (r: Keyword) => r.kind === "product" || r.kind === "dataset";
+  const names = [...moves.rising, ...moves.falling].filter(named);
+  return (
+    <div className="stack">
+      <Keywords title="Rising" rows={moves.rising.filter((r) => !named(r))} year={year} field={field} />
+      <Keywords title="Falling" rows={moves.falling.filter((r) => !named(r))} year={year} field={field} />
+      {names.length > 0 && <details><summary>Names of AI models, software and datasets ({names.length})</summary><Keywords title="Named products" rows={names} year={year} field={field} /></details>}
+    </div>
+  );
+}
+
 export function FieldTrends({ keywords }: { keywords: Moves }) {
   const [period, setPeriod] = useState<Period>("month");
   const year = period !== "year";
   return (
     <><Periods period={period} set={setPeriod} />
       <section><h2>Keywords</h2>
-        <div className="stack"><Keywords title="Rising" rows={keywords[period].rising} year={year} field /><Keywords title="Falling" rows={keywords[period].falling} year={year} field /></div>
+        <Lists moves={keywords[period]} year={year} field />
         <p className="note">A keyword that rises here but not in all of arXiv is moving in this field first.</p>
       </section></>
   );
@@ -78,7 +90,7 @@ export function Trends({ categories, keywords, fields }: { categories: Category[
       <Periods period={period} set={setPeriod} />
       <section>
         <h2>Keywords in all of arXiv</h2>
-        <div className="stack"><Keywords title="Rising" rows={keywords[period].rising} year={year} /><Keywords title="Falling" rows={keywords[period].falling} year={year} /></div>
+        <Lists moves={keywords[period]} year={year} />
         <p className="note">Every phrase in every title and abstract is counted. Change is corrected for the total number of papers.</p>
       </section>
       <section>

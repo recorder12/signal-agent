@@ -62,6 +62,12 @@ class PhraseTests(unittest.TestCase):
         found = phrases.extract("World Models for Robots", "We use $x^2$ KV caches and the Internet of Things. See https://github.com/a.")
         self.assertLessEqual({"world model", "kv cache", "internet of thing"}, found)
         self.assertFalse({"models for robot", "github", "the internet"} & found)
+        both = [phrases.extract("", s) for s in ("A language-model for on-policy distillation", "A language model for on-policy distillation")]
+        self.assertEqual(both[0], both[1])
+        self.assertLessEqual({"language model", "on policy distillation", "on policy"}, both[0])
+        self.assertNotIn("on policy", phrases.extract("", "based on policy"))
+        self.assertLessEqual({"qwen3.5-9b", "gpt-6 astra", "vision language action model", "co design"},
+                             phrases.extract("", "Qwen3.5-9B and GPT-6-Astra are vision-language-action models. Co-design."))
         self.assertEqual([phrases.singular(w) for w in ("llms", "physics", "analysis", "batteries", "lens", "glass")],
                          ["llm", "physics", "analysis", "battery", "lens", "glass"])
 
@@ -282,6 +288,33 @@ class LayerTests(unittest.TestCase):
         self.assertIn("not cleaned", out["papers"]["note"])
         self.assertEqual(out["papers"]["keywords"]["month"]["rising"][0]["now"], 240)
         self.assertEqual(out["checked"]["world-model"]["tag"], cc.NO_RESULT)
+
+    def test_a_name_may_not_say_more_than_was_counted(self):
+        good = [("llm", "Large language model (LLM)"), ("on policy distillation", "On-policy distillation"), ("opd", "On-Policy Distillation"),
+                ("ska mid", "Square Kilometre Array Mid (SKA-Mid)"), ("rv", "Radial velocities (RVs)"), ("world model", "World models"), ("gpt-6", "GPT-6")]
+        bad = [("jev", "JevRerank"), ("weight space", "Weight-Space Foundation Model"), ("fusion technique", "LoRA Fusion Technique"),
+               ("opsd", "Self-Distillation Initialization"), ("key and value", "Key-Value Cache")]
+        self.assertEqual([p for p, n in good if not layer_1.fits(p, n)], [])
+        self.assertEqual([p for p, n in bad if layer_1.fits(p, n)], [])
+
+    def test_invented_name_is_replaced_by_what_the_paper_says(self):
+        rows = {"rows": [{"phrase": "jev", "keep": True, "name": "JevRerank", "kind": "method", "plain": "A reranker."}]}
+        names, failed = layer_1.clean_names([("jev", "JevRerank: a test", "We study JEV models.")], Say(rows), {})
+        self.assertEqual((names["jev"]["name"], names["jev"]["plain"], failed), ("JEV", "", 0))
+
+    def test_one_broken_reply_does_not_stop_the_naming(self):
+        class Flaky(Model):
+            def ask(self, *a, **k):
+                r = super().ask(*a, **k)
+                return Reply("{broken", "g") if self.calls == 1 else r
+        model = Flaky("g")
+        names, failed = layer_1.clean_names([(f"thing {i}", "", "") for i in range(40)], model, {})
+        self.assertEqual((len(names), failed, model.calls), (40, 0, 3))
+
+    def test_product_names_do_not_push_out_methods(self):
+        rows = [{"phrase": f"m{i}", "now": 9, "before": 1} for i in range(30)] + [{"phrase": "tactile skin", "now": 9, "before": 1}]
+        names = {f"m{i}": {"keep": True, "name": f"M{i}", "kind": "product", "plain": ""} for i in range(30)} | {"tactile skin": {"keep": True, "name": "Tactile skin", "kind": "device", "plain": ""}}
+        self.assertEqual([r["phrase"] for r in layer_1.merge(rows, names, 10)][:2], ["tactile skin", "m0"])
 
     def test_two_spellings_are_one_keyword(self):
         rows = [{"phrase": "llm", "now": 90, "before": 1}, {"phrase": "large language model", "now": 70, "before": 1}, {"phrase": "better", "now": 9, "before": 1}]

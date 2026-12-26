@@ -4,6 +4,7 @@ Code finds what rose or fell. A model only cleans names. Two models then judge t
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import date, datetime, timedelta, timezone
@@ -17,7 +18,8 @@ from .web import SourceError
 JUDGED, BATCH = 8, 4
 SHOWN = {"rising": 25, "falling": 12}
 FIELD_SHOWN = {"rising": 10, "falling": 5}
-KINDS = ("method", "model", "material", "device", "system", "application", "problem", "dataset")
+NAMED = ("product", "dataset")  # proper names, not ideas
+KINDS = ("method", "material", "device", "system", "application", "problem", *NAMED)
 
 
 def find_examples(wanted: set[str], recent: list[dict], limit: int = 6) -> dict[str, list[dict]]:
@@ -29,34 +31,94 @@ def find_examples(wanted: set[str], recent: list[dict], limit: int = 6) -> dict[
     return out
 
 
-def clean_names(items: list[tuple[str, str]], model, cache, size: int = 40) -> dict[str, dict]:
-    """{phrase: {keep, name, kind, plain}}. A phrase is only ever sent once."""
-    known = {p: cache[p] for p, _ in items if p in cache}
-    todo, prompt = [i for i in items if i[0] not in known], load_prompt("keywords")
-    for i in range(0, len(todo), size):
-        batch = dict(todo[i:i + size])
-        content = json.dumps([{"phrase": p, "example_title": t} for p, t in batch.items()], ensure_ascii=False)
+def plain_form(text: str) -> str:
+    return " ".join(phrases.singular(w) for w in re.sub(r"[^a-z0-9.+]+", " ", text.lower()).split())
+
+
+def fits(phrase: str, name: str) -> bool:
+    """A name may respell a phrase or expand an abbreviation. It may not say more than was counted."""
+    base, short = re.fullmatch(r"\s*(.*?)\s*(?:\(([^()]*)\))?\s*", name).groups()
+    target = plain_form(phrase)
+    if plain_form(base) == target:
+        return True
+    letters, words = target.replace(" ", ""), re.findall(r"[a-z0-9]+", base.lower())
+    if not words or " " in target and plain_form(short or "") != target:
+        return False
+    initials = "".join(w[0] for w in words)
+    if letters == initials:
+        return True
+    # "ska mid" for "Square Kilometre Array Mid (SKA-Mid)": the letters must appear in order.
+    rest = iter("".join(words))
+    return plain_form(short or "") == target and letters[0] == initials[0] and all(c in rest for c in letters)
+
+
+def spelling(phrase: str, title: str, text: str) -> str:
+    """The phrase as a paper writes it, for when no trusted name exists."""
+    words = [re.escape(w) for w in phrase.split()]
+    found = re.search(r"(?<![A-Za-z0-9])" + r"[\s\-]+".join(words) + r"(?:s|es)?(?![A-Za-z0-9])", f"{title}. {text}", re.I)
+    out = found[0] if found else phrase
+    return out[:1].upper() + out[1:]
+
+
+def clean_names(items: list[tuple[str, str, str]], model, cache, size: int = 40) -> tuple[dict[str, dict], int]:
+    """({phrase: {keep, name, kind, plain}}, how many got no answer). A phrase is only ever sent once."""
+    prompt = load_prompt("keywords")
+    # A changed prompt gives new names, so the saved ones belong to one version of it.
+    key = lambda phrase: f"{hashlib.sha256(prompt.encode()).hexdigest()[:8]}:{phrase}"
+    texts = {p: (title, text) for p, title, text in items}
+    known = {p: cache[key(p)] for p in texts if key(p) in cache}
+    todo = [p for p in texts if p not in known]
+    batches, failed = [todo[i:i + size] for i in range(0, len(todo), size)], 0
+    while batches:
+        batch = batches.pop(0)
+        content = json.dumps([{"phrase": p, "example_title": texts[p][0]} for p in batch], ensure_ascii=False)
+        reply = model.ask(prompt, f"<phrases>\n{content}\n</phrases>", 8192).text
         try:
-            text = model.ask(prompt, f"<phrases>\n{content}\n</phrases>", 8192).text
-            rows = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))["rows"]
-        except (ValueError, KeyError, TypeError) as e:
-            raise ModelError("Name cleaning reply was not valid JSON") from e
+            rows = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip()))["rows"]
+            rows = [r for r in rows if isinstance(r, dict)]
+        except (ValueError, KeyError, TypeError):
+            # One bad reply must not stop the rest. Smaller questions usually get through.
+            if len(batch) > 5:
+                batches += [batch[:len(batch) // 2], batch[len(batch) // 2:]]
+            else:
+                failed += len(batch)
+            continue
         for r in rows:
-            if isinstance(r, dict) and r.get("phrase") in batch and isinstance(r.get("keep"), bool):
-                row = {"keep": r["keep"], "name": str(r.get("name") or r["phrase"])[:80],
-                       "kind": r.get("kind") if r.get("kind") in KINDS else "", "plain": str(r.get("plain") or "")[:120]}
-                known[r["phrase"]] = cache[r["phrase"]] = row
-    return known
+            p = r.get("phrase")
+            if p in batch and isinstance(r.get("keep"), bool):
+                name = str(r.get("name") or "")[:80]
+                good = bool(name) and fits(p, name)
+                row = {"keep": r["keep"], "name": name if good else spelling(p, *texts[p]), "kind": r.get("kind") if r.get("kind") in KINDS else "",
+                       # An explanation of a wrong name is wrong too.
+                       "plain": str(r.get("plain") or "")[:120] if good else ""}
+                known[p] = cache[key(p)] = row
+        failed += sum(p not in known for p in batch)
+    return known, failed
+
+
+def label(phrases_seen: set[str], examples: dict[str, list[dict]], model, cache) -> tuple[dict[str, dict], str]:
+    items = [(p, *((examples[p][0]["title"], examples[p][0]["text"]) if examples.get(p) else ("", ""))) for p in sorted(phrases_seen)]
+    try:
+        if model is None:
+            raise ModelError("no model is configured")
+        names, failed = clean_names(items, model, cache)
+        return names, f"{failed} phrases could not be named and are left out." if failed else ""
+    except (ModelError, BudgetExceeded) as e:
+        return ({p: {"keep": " " in p, "name": spelling(p, title, text), "kind": "", "plain": ""} for p, title, text in items},
+                f"Names were not cleaned: {str(e)[:120]}")
 
 
 def merge(rows: list[dict], names: dict[str, dict], limit: int) -> list[dict]:
-    """Drops ordinary words and joins spellings of one thing. The most used spelling keeps its own numbers."""
+    """Drops ordinary words and joins spellings of one thing. The most used spelling keeps its own numbers.
+
+    Named products and datasets are limited apart, so a wave of new model names cannot push out the methods.
+    """
     out: dict[str, dict] = {}
     for r in rows:
         n = names.get(r["phrase"])
         if n is None or not n["keep"]:
             continue
-        key = n["name"].casefold()
+        key = plain_form(re.sub(r"\s*\([^()]*\)\s*$", "", n["name"]))
         if key not in out:
             out[key] = r | {"name": n["name"], "kind": n["kind"], "plain": n["plain"], "also": []}
             continue
@@ -65,7 +127,8 @@ def merge(rows: list[dict], names: dict[str, dict], limit: int) -> list[dict]:
             out[key] = r | {k: old[k] for k in ("name", "kind", "plain")} | {"also": old["also"] + [old["phrase"]]}
         else:
             old["also"].append(r["phrase"])
-    return list(out.values())[:limit]
+    ideas = [r for r in out.values() if r["kind"] not in NAMED][:limit]
+    return ideas + [r for r in out.values() if r["kind"] in NAMED][:max(5, limit // 2)]
 
 
 def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -> tuple[dict, dict, dict]:
@@ -80,14 +143,7 @@ def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -
     wanted = {r["phrase"] for p in found.values() for rows in p.values() for r in rows}
     latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
     examples = find_examples(wanted, latest)
-    note = ""
-    try:
-        if model is None:
-            raise ModelError("no model is configured")
-        labels = clean_names([(p, examples[p][0]["title"] if p in examples else "") for p in sorted(wanted)], model, cache)
-    except (ModelError, BudgetExceeded) as e:
-        note = f"Names were not cleaned: {str(e)[:120]}"
-        labels = {p: {"keep": " " in p or "-" in p, "name": p, "kind": "", "plain": ""} for p in wanted}
+    labels, note = label(wanted, examples, model, cache)
     result = {p: {side: merge(rows, labels, SHOWN[side]) for side, rows in sides.items()} for p, sides in found.items()}
     ordered = sorted(keys)
     for sides in result.values():
@@ -110,16 +166,8 @@ def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: 
     wanted = {f: {r["phrase"] for sides in p.values() for rows in sides.values() for r in rows} for f, p in found.items()}
     latest = [p for k in trends.weeks_back(end, 0, 4) for p in recent.week(k)]
     examples = {f: find_examples(w, [p for p in latest if f in phrases.fields_of(p["category"])], 1) for f, w in wanted.items()}
-    titles = {phrase: rows[0]["title"] for box in examples.values() for phrase, rows in box.items()}
-    everything = sorted(set().union(*wanted.values())) if wanted else []
-    note = ""
-    try:
-        if model is None:
-            raise ModelError("no model is configured")
-        labels = clean_names([(p, titles.get(p, "")) for p in everything], model, cache)
-    except (ModelError, BudgetExceeded) as e:
-        note = f"Some names were not cleaned: {str(e)[:120]}"
-        labels = {p: cache[p] if p in cache else {"keep": " " in p or "-" in p, "name": p, "kind": "", "plain": ""} for p in everything}
+    any_example = {phrase: rows for box in examples.values() for phrase, rows in box.items()}
+    labels, note = label(set().union(*wanted.values()) if wanted else set(), any_example, model, cache)
     weekly = {f: {p: [] for p in w} for f, w in wanted.items()}
     for k in ordered:
         week = fields[k]
@@ -143,7 +191,8 @@ def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: 
 def gather(row: dict, today: date, examples: dict, search=sec.search, read=sec.evidence) -> Candidate:
     """Evidence for one rising keyword: its counts, papers that use it, and filings that use it."""
     items = [{"kind": "count", "url": "", "text": f"Papers in the last 4 weeks: {row['now']}. Expected from the 4 weeks before: "
-              f"{row['before']} ({row['change']}%). Against the same weeks last year: {row.get('yoy')}%."}]
+              f"{row['before']} ({'none before' if row['change'] is None else str(row['change']) + '%'}). Against the same weeks last year: "
+              f"{'no papers then' if row.get('yoy') is None else str(row['yoy']) + '%'}."}]
     for p in examples.get(row["phrase"], [])[:5]:
         items.append({"kind": "paper", "title": p["title"], "text": f"{p['title']}. {p['text'][:600]}", "url": f"https://arxiv.org/abs/{p['id']}"})
     span = (today - timedelta(days=28), today - timedelta(days=1))
@@ -192,7 +241,8 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
         out["sources"]["papers"] = {"status": "source_error", "message": str(e)[:200],
                                     "checked_at": previous.get("sources", {}).get("papers", {}).get("checked_at")}
         return out
-    new_week = (previous.get("papers") or {}).get("through") != out["papers"]["through"]
+    out["history"] = meta["state"].get("loaded", "") if "state" in meta else ""
+    new_week = (previous.get("papers") or {}).get("through") != out["papers"]["through"] or previous.get("history") != out["history"]
     out["fields"] = previous.get("fields", [])
     if fields is not None and (new_week or not out["fields"]):
         try:
@@ -205,6 +255,6 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
     # Verdicts change only when a new week closes.
     unfinished = not out["checked"] or any(r["tag"] == NO_RESULT for r in out["checked"].values())
     if new_week or unfinished:
-        top = out["papers"]["keywords"]["month"]["rising"][:JUDGED]
+        top = [r for r in out["papers"]["keywords"]["month"]["rising"] if r["kind"] not in NAMED][:JUDGED]
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
     return out

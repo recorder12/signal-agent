@@ -1,7 +1,12 @@
 name: Load history
 # Run once by hand. One year at a time, and each year is kept, so a stop never loses more than the month in progress.
 # If a year fails, press "Re-run failed jobs" and it continues from there.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  # A new counting rule needs a new count of everything. The papers are kept, so this is quick.
+  push:
+    branches: [main]
+    paths: ["signal_agent/phrases.py"]
 concurrency: { group: agents }
 jobs:
   first-year:

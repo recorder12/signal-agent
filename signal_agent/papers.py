@@ -10,7 +10,7 @@ import json
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import arxiv, phrases
@@ -207,6 +207,7 @@ def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, ho
     for f in chosen:
         meta[f"vocabulary:{f}"] = sorted(words[f])
     # Written last: without it, no agent treats the load as finished.
-    meta["state"] = {"updated": today.isoformat(), "recent_from": start, "history_from": paths[0].name[:10], "papers": len(seen)}
+    meta["state"] = {"updated": today.isoformat(), "recent_from": start, "history_from": paths[0].name[:10],
+                     "loaded": datetime.now(timezone.utc).isoformat(timespec="seconds"), "papers": len(seen)}
     print(f"Loaded {len(seen)} papers, {len(paths)} weeks, {len(vocabulary)} phrases, {size} weekly counts")
     return True
