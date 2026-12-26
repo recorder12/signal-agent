@@ -108,14 +108,14 @@ def _draft(raw: dict) -> dict:
     return out
 
 
-BACK = re.compile(r"(?:\w+ )?(?:this|that|these|those|it|its|they|their|both|such)\b", re.I)
+BACK = re.compile(r"\b(?:this|that|these|those|it|its|they|them|their|both|such)\b", re.I)
 
 
 def _keep(text: str, keep) -> str:
     """A sentence that points back to a removed one ("Treat that with caution") goes too."""
     out, lost = [], False
     for s in sentences(text):
-        lost = not keep(s) or lost and bool(BACK.match(s))
+        lost = not keep(s) or lost and bool(BACK.search(s))
         if not lost:
             out.append(s)
     return " ".join(out)
@@ -173,6 +173,10 @@ def _attempt(data: dict, writer, checker, now: datetime | None, problems: list[s
     if 0 in bad:
         raise ModelError(f"The headline \"{draft['headline']}\" is not supported by the data: {bad[0]}")
     wrong = {rows[i] for i in bad if 0 < i < len(rows)}
+    for s in removed:
+        print(f"Removed, a number is not in the data: {s}")
+    for i in bad:
+        print(f"Removed, {bad[i]}: {rows[i] if i < len(rows) else i}")
     draft = _map(draft, lambda s: s not in wrong)
     if not draft["summary"] or not draft["sections"]:
         raise ModelError("Too little of the report passed the checks")
@@ -226,14 +230,14 @@ def pdf(report: dict, path: Path) -> None:
     story += [P(" ".join(report["summary"]))]
     charts, wide = {f["id"]: f for f in report.get("figures", [])}, letter[0] - 1.8 * inch
     h3 = style("h3", 9.5, 13, fontName=bold, spaceBefore=6, spaceAfter=4)
-    chart = lambda f: KeepTogether([P(f["title"], h3), figures.draw(f, wide, font, bold), P(f["note"], small), Spacer(1, 10)])
+    chart = lambda f: [P(f["title"], h3), figures.draw(f, wide, font, bold), P(f["note"], small), Spacer(1, 10)]
     for s in report["sections"]:
         story += [KeepTogether([P(s["title"], h2), P(s["paragraphs"][0])])] + [P(p) for p in s["paragraphs"][1:]]
         if s.get("figure") in charts:
-            story.append(chart(charts[s["figure"]]))
+            story.append(KeepTogether(chart(charts[s["figure"]])))
     more = [charts[i] for i in report.get("more_figures", [])]
     if more:
-        story += [KeepTogether([P("More charts", h2), chart(more[0])])] + [chart(f) for f in more[1:]]
+        story += [KeepTogether([P("More charts", h2)] + chart(more[0]))] + [KeepTogether(chart(f)) for f in more[1:]]
     for title, key in (("What could make this wrong", "doubts"), ("What to check next", "watch")):
         if report[key]:
             story.append(KeepTogether([P(title, h2), bullets(report[key])]))

@@ -380,6 +380,7 @@ class ReportTests(unittest.TestCase):
     def test_a_sentence_about_a_removed_one_goes_too(self):
         keep = lambda s: "999" not in s
         self.assertEqual(report._keep("A rose. B rose 999%. Treat that with caution. Its cause is open. C fell.", keep), "A rose. C fell.")
+        self.assertEqual(report._keep("Exa sold 999 shares. A web search says it builds a search engine. C fell.", keep), "C fell.")
         self.assertEqual(report._keep("A rose. It is early.", keep), "A rose. It is early.")
 
     def test_the_age_of_a_source_may_be_written(self):
