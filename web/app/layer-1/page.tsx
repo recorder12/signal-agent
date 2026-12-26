@@ -15,13 +15,13 @@ const WHO = { primary: "Gemini", second: "Claude", judge: "Third opinion" } as c
 function Judged({ r }: { r: Checked }) {
   const v = r.final;
   const answer = v ? (v.is_signal ? `${r.level} signal, ${v.stage}` : "Not a real change")
-    : r.tag === "Disputed" ? "The models disagree" : r.tag === "No verified quote" ? "Not shown as a signal" : "Not judged";
+    : r.tag === "Disputed" ? "The models disagree" : r.tag === "No verified quote" || r.tag === "No supported reason" ? "Not shown as a signal" : "Not judged";
   const source = v?.quote_verified ? r.evidence.find((e) => e.kind !== "count" && e.text.toLowerCase().includes(v.quote.toLowerCase())) : undefined;
   return (
     <article className="theme">
       <h3>{r.name}</h3>
       <p className="verdict"><b>{answer}</b> · {r.tag}</p>
-      {v && <p>{v.reason || "The written reason was removed because it said more than the evidence."}</p>}
+      {v?.reason && <p>{v.reason}</p>}
       {v?.is_signal && source && <blockquote>{v.quote} <a href={source.url}>{source.title}</a></blockquote>}
       <details><summary>What each model said, and the evidence</summary>
         <ul className="plain">

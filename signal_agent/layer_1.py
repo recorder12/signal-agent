@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import papers, phrases, sec, trends
 from .budget import BudgetExceeded
-from .crosscheck import NO_RESULT, Candidate, CrossChecker, load_prompt, signal_level
+from .crosscheck import NO_REASON, NO_RESULT, Candidate, CrossChecker, load_prompt, signal_level
 from .models import ModelError
 from .web import SourceError
 
@@ -25,7 +25,7 @@ KINDS = ("method", "material", "device", "system", "application", "problem", *NA
 def find_examples(wanted: set[str], recent: list[dict], limit: int = 6) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     for p in sorted(recent, key=lambda p: p["created"], reverse=True):
-        for phrase in phrases.extract(p["title"], p["text"]) & wanted:
+        for phrase in phrases.extract(p["title"], p["text"], wanted) & wanted:
             if len(out.setdefault(phrase, [])) < limit:
                 out[phrase].append(p)
     return out
@@ -231,25 +231,52 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
     return out
 
 
-def drop_unsupported(checked: dict[str, dict], auditor) -> tuple[str, bool]:
-    """A larger model reads each reason next to its evidence. A reason that says more is removed before anyone sees it."""
-    rows = [(k, r) for k, r in checked.items() if r["final"] and r["final"]["reason"]]
-    if not rows:
+def _rows(reply: str, field: str) -> list[dict]:
+    rows = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip()))[field]
+    return [r for r in rows if isinstance(r, dict) and isinstance(r.get("n"), int)]
+
+
+def refused(reasons: dict[int, str], judged: list[dict], auditor) -> set[int]:
+    """The numbers of the reasons that say more than their evidence."""
+    if not reasons:
+        return set()
+    content = json.dumps([{"n": n, "text": text, "evidence": [e["text"] for e in judged[n]["evidence"]]} for n, text in reasons.items()], ensure_ascii=False)
+    return {r["n"] for r in _rows(auditor.ask(load_prompt("supervisor"), f"<reasons>\n{content}\n</reasons>", 2048).text, "unsupported")} & reasons.keys()
+
+
+def check_reasons(checked: dict[str, dict], auditor, writer) -> tuple[str, bool]:
+    """A larger model reads each reason next to its evidence. A refused one is written once more and read again.
+
+    A verdict without a reason that holds is not published: nobody could say what it rests on.
+    """
+    judged = [r for r in checked.values() if r["final"]]
+    if not judged:
         return "", True
-    content = json.dumps([{"n": i, "text": r["final"]["reason"], "evidence": [e["text"] for e in r["evidence"]]} for i, (_, r) in enumerate(rows)], ensure_ascii=False)
     try:
-        reply = auditor.ask(load_prompt("supervisor"), f"<reasons>\n{content}\n</reasons>", 2048).text
-        bad = {u["n"] for u in json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip()))["unsupported"] if isinstance(u.get("n"), int)}
+        bad = refused({n: r["final"]["reason"] for n, r in enumerate(judged) if r["final"]["reason"]}, judged, auditor)
+        # A reason can also be empty because an older version removed it.
+        bad |= {n for n, r in enumerate(judged) if not r["final"]["reason"]}
+        new: dict[int, str] = {}
+        if bad and writer:
+            content = json.dumps([{"n": n, "verdict": {"real_change": judged[n]["final"]["is_signal"], "stage": judged[n]["final"]["stage"]},
+                                   "text": judged[n]["final"]["reason"], "evidence": [e["text"] for e in judged[n]["evidence"]]} for n in sorted(bad)], ensure_ascii=False)
+            rows = _rows(writer.ask(load_prompt("reason"), f"<refused>\n{content}\n</refused>", 2048).text, "rows")
+            new = {r["n"]: str(r.get("reason") or "").strip()[:300] for r in rows if r["n"] in bad and str(r.get("reason") or "").strip()}
+            new = {n: text for n, text in new.items() if n not in refused(new, judged, auditor)}
     except (ModelError, BudgetExceeded, ValueError, KeyError, TypeError):
         return "The reasons were not checked.", False
-    for i, (_, r) in enumerate(rows):
-        if i in bad:
-            r["final"] = r["final"] | {"reason": ""}
-    return f"{len(bad)} reasons were removed because they said more than the evidence." if bad else f"{len(rows)} reasons were read next to their evidence.", True
+    for n in bad:
+        r = judged[n]
+        if n in new:
+            r["final"] = r["final"] | {"reason": new[n]}
+        else:
+            r.update(final=None, tag=NO_REASON, level="Unconfirmed", note="No reason for this verdict held up against the evidence.")
+    lost = len(bad) - len(new)
+    return f"{len(judged)} reasons were read next to their evidence. {len(new)} were written again, and {lost} verdicts were withdrawn.", True
 
 
 def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model=None, cache=None, checker=None, now: datetime | None = None,
-        update=papers.update, collect=gather, save_fields=None, auditor=None) -> dict:
+        update=papers.update, collect=gather, save_fields=None, auditor=None, writer=None) -> dict:
     now = now or datetime.now(timezone.utc)
     previous = previous if previous and previous.get("version") == 2 else {}
     today, at = now.date(), now.isoformat(timespec="seconds")
@@ -282,8 +309,8 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
         out["audited_with"] = None
     # Stored verdicts are read again too when the rules for this check change.
-    rules = hashlib.sha256(load_prompt("supervisor").encode()).hexdigest()[:16]
+    rules = hashlib.sha256((load_prompt("supervisor") + load_prompt("reason")).encode()).hexdigest()[:16]
     if auditor and out["checked"] and out.get("audited_with") != rules:
-        out["audit"], done = drop_unsupported(out["checked"], auditor)
+        out["audit"], done = check_reasons(out["checked"], auditor, writer)
         out["audited_with"] = rules if done else None
     return out

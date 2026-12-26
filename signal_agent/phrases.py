@@ -62,7 +62,11 @@ def pieces(token: str) -> list[str]:
     return out
 
 
-def extract(title: str, text: str) -> set[str]:
+def extract(title: str, text: str, four: set[str] | frozenset = frozenset(), maybe: set[str] | None = None) -> set[str]:
+    """Four words count only as a known name, or every sentence would make new ones. A hyphen shows a name.
+
+    `four` holds names already known. Names of four words without a hyphen go to `maybe`, for the caller to decide.
+    """
     found: set[str] = set()
     for sentence in _BREAK.split(_TEX.sub(" . ", f"{title}. {text}".lower())):
         words: list[str] = []
@@ -81,13 +85,18 @@ def extract(title: str, text: str) -> set[str]:
                 j = i + n - 1
                 if j >= len(words):
                     break
-                if n == 1 and (stop[i] or len(words[i]) < 3) or n == 4 and not any(glued[i + 1:j + 1]):
+                if n == 1 and (stop[i] or len(words[i]) < 3):
                     continue
                 if stop[j] and not glued[j]:
                     continue
                 if any(stop[m] and words[m] not in MIDDLE and not glued[m] and not glued[m + 1] for m in range(i + 1, j)):
                     continue
-                found.add(" ".join(words[i:j] + [singular(words[j])]))
+                phrase = " ".join(words[i:j] + [singular(words[j])])
+                if n == 4 and not any(glued[i + 1:j + 1]) and phrase not in four:
+                    if maybe is not None:
+                        maybe.add(phrase)
+                    continue
+                found.add(phrase)
     return found
 
 
@@ -103,8 +112,16 @@ def count_week(papers: list[dict], vocabulary: set[str] | frozenset = frozenset(
     counts, categories = Counter(), Counter()
     inside = {f: Counter() for f in fields}
     sizes: Counter = Counter()
+    # "root mean square error" and "root-mean-square error" are one name, so a hyphen anywhere this week, or in the past, is enough.
+    four = {v for v in vocabulary if v.count(" ") == 3}.union(*({v for v in words if v.count(" ") == 3} for words in fields.values()))
+    rows = []
     for p in papers:
-        found = extract(p["title"], p["text"])
+        maybe: set[str] = set()
+        found = extract(p["title"], p["text"], four, maybe)
+        rows.append((p, found, maybe))
+    four = {f for _, found, _ in rows for f in found if f.count(" ") == 3}
+    for p, found, maybe in rows:
+        found |= maybe & four
         counts.update(found)
         categories[p["category"]] += 1
         for f in fields_of(p["category"]):

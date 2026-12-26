@@ -180,6 +180,14 @@ class PaperStoreTests(unittest.TestCase):
 class FieldTests(unittest.TestCase):
     end = trends.last_full_week(TODAY)
 
+    def test_four_words_count_the_same_with_and_without_hyphens(self):
+        rows = [{"title": "", "text": x, "category": "cs.RO"} for x in ("The root-mean-square error fell.", "A root mean square error of 3.", "Root mean square errors.", "Four plain words here.")]
+        whole, parts = phrases.count_week(rows, fields={"cs.RO": set()})
+        self.assertEqual((whole["counts"]["root mean square error"], parts["cs.RO"]["counts"]["root mean square error"]), (3, 3))
+        self.assertFalse(any(k.startswith("four plain") for k in whole["counts"]))
+        # Known from the past: no hyphen is needed this week.
+        self.assertEqual(phrases.count_week(rows[1:], {"root mean square error"})[0]["counts"]["root mean square error"], 2)
+
     def test_papers_count_in_their_field_and_its_group(self):
         rows = [{"title": "Tactile skin", "text": "", "category": c} for c in ("cs.RO", "cs.RO", "cs.CV", "quant-ph")]
         whole, parts = phrases.count_week(rows, fields={"cs": {"tactile skin"}, "cs.RO": {"tactile skin"}, "quant-ph": set()})

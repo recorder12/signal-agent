@@ -6,6 +6,7 @@ const TAGS = [
   ["Agreed", "Gemini and Claude reached the same answer without seeing each other's."],
   ["Agreed after debate", "They disagreed, read each other's reasons once, then reached the same answer."],
   ["Disputed", "They still disagree. Both answers are shown, with a third opinion from a stronger Claude model."],
+  ["No supported reason", "Both gave the same answer, but no written reason held up against the evidence. The verdict is withdrawn."],
   ["No verified quote", "Both gave the same answer, but a quote they used is not in the source text. The claim is not accepted."],
   ["Not cross-checked", "Only one model answered, because the other had used up its monthly budget or was unavailable."],
 ];

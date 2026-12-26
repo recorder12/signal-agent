@@ -20,6 +20,7 @@ DISPUTED = "Disputed"
 NOT_CROSS_CHECKED = "Not cross-checked"
 NO_QUOTE = "No verified quote"
 NO_RESULT = "No result"
+NO_REASON = "No supported reason"  # set after the debate, when the written reason fails its check
 
 STAGES = ("early", "spreading", "consensus", "fading")
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"

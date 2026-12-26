@@ -179,26 +179,43 @@ class RunTests(unittest.TestCase):
         self.assertEqual(look(out)[0], s.FAIL)
 
 
-class ReasonTests(unittest.TestCase):
-    def test_a_reason_that_says_more_is_removed_before_publication(self):
-        out = base.run_layer(auditor=base.Say({"unsupported": [{"n": 0, "why": "x"}]}))
-        self.assertEqual((out["checked"]["world-model"]["final"]["reason"], out["audit"][:9]), ("", "1 reasons"))
-        self.assertEqual(base.run_layer(auditor=base.Say({"unsupported": []}))["checked"]["world-model"]["final"]["reason"], "Grew.")
+class Turns(base.Say):
+    """Answers in turn, and must not be asked more often."""
 
-    def test_stored_verdicts_are_read_too_and_only_once(self):
+
+class ReasonTests(unittest.TestCase):
+    BAD, FINE = {"unsupported": [{"n": 0, "why": "x"}]}, {"unsupported": []}
+
+    def go(self, previous=None, auditor=(), writer=()):
+        out = base.run_layer(previous, auditor=Turns(*auditor), writer=Turns(*writer))
+        return out, out["checked"]["world-model"]
+
+    def test_a_good_reason_stays(self):
+        self.assertEqual(self.go(auditor=[self.FINE])[1]["final"]["reason"], "Grew.")
+
+    def test_a_refused_reason_is_written_again_and_read_again(self):
+        out, r = self.go(auditor=[self.BAD, self.FINE], writer=[{"rows": [{"n": 0, "reason": "More groups use it."}, {"n": 7, "reason": "other"}]}])
+        self.assertEqual((r["final"]["reason"], r["tag"]), ("More groups use it.", "Agreed"))
+        self.assertIn("1 were written again, and 0 verdicts were withdrawn", out["audit"])
+
+    def test_no_reason_means_no_verdict(self):
+        for auditor, writer in (([self.BAD, self.BAD], [{"rows": [{"n": 0, "reason": "Still too much."}]}]), ([self.BAD], [{"rows": [{"n": 0, "reason": ""}]}])):
+            r = self.go(auditor=auditor, writer=writer)[1]
+            self.assertEqual((r["final"], r["tag"], r["level"]), (None, "No supported reason", "Unconfirmed"))
+            n = s.Notes()
+            s.check_verdicts(n, {"checked": {"world-model": r}}, None)
+            self.assertEqual(n.rows[0]["status"], s.PASS)
+
+    def test_stored_and_empty_reasons_are_read_once(self):
         first = base.run_layer()  # judged before this check existed
-        bad = base.Say({"unsupported": [{"n": 0, "why": "x"}]})
-        second = base.run_layer(first, auditor=bad)
-        self.assertEqual(second["checked"]["world-model"]["final"]["reason"], "")
-        class Never:
-            def ask(self, *a): raise AssertionError("asked again")
-        self.assertEqual(base.run_layer(second, auditor=Never())["audit"], second["audit"])
+        first["checked"]["world-model"]["final"] |= {"reason": ""}
+        second, r = self.go(first, [self.FINE, self.FINE], [{"rows": [{"n": 0, "reason": "More groups use it."}]}])
+        self.assertEqual(r["final"]["reason"], "More groups use it.")
+        self.assertEqual(self.go(second)[0]["audit"], second["audit"])
 
     def test_a_failed_audit_is_tried_again(self):
-        class Down:
-            def ask(self, *a): raise ModelError("503")
-        out = base.run_layer(auditor=Down())
-        self.assertEqual((out["audit"], out["audited_with"]), ("The reasons were not checked.", None))
+        out, r = self.go(auditor=[ModelError("503")])
+        self.assertEqual((out["audit"], out["audited_with"], r["final"]["reason"]), ("The reasons were not checked.", None, "Grew."))
 
 
 if __name__ == "__main__":

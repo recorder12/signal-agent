@@ -23,7 +23,7 @@ from pathlib import Path
 
 from . import filings, layer_3, report, trends, uspto
 from .budget import task_name
-from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
+from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
 from .phrases import STOP, fields_of
 from .web import SourceError, fetch, fetch_start
@@ -425,6 +425,8 @@ def check_verdicts(notes: Notes, data: dict, calls: list[dict] | None, auditor=N
             if not same or blind != (r["tag"] == AGREED):
                 bad_tag.append(r["name"])
         elif r["tag"] == DISPUTED and a and b and same_answer(a, b) and not r["note"]:
+            bad_tag.append(r["name"])
+        elif r["tag"] == NO_REASON and r["final"] is not None:
             bad_tag.append(r["name"])
         candidate = Candidate("", r["name"], r["evidence"])
         if any(v.quote_verified and not quote_exists(v.quote, candidate) for v in said.values()):

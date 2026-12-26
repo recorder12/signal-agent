@@ -92,7 +92,7 @@ def add_who(keywords: dict, latest: list[dict], shown: dict[str, str]) -> None:
     wanted = {r["phrase"] for r in rows}
     who, uses = {}, Counter()
     for p in latest:
-        for phrase in phrases.extract(p["title"], p["text"]) & wanted:
+        for phrase in phrases.extract(p["title"], p["text"], wanted) & wanted:
             uses[phrase] += 1
             if p.get("who"):
                 who.setdefault(phrase, Counter())[who_filed(p)] += 1
