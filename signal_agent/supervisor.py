@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import io
+import hashlib
 import json
 import os
 import random
@@ -316,6 +317,12 @@ def check_space(notes: Notes, stats: dict, parts: dict[str, dict] | None = None)
 
 
 # ---- did the models really judge, and honestly? --------------------------
+
+def reasons_key(judged: dict) -> str:
+    """Changes when a published reason, its evidence or the rules for reading them change."""
+    text = load_prompt("supervisor") + json.dumps([[k, (r["final"] or {}).get("reason"), [e["text"] for e in r["evidence"]]] for k, r in judged.items()])
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
 
 def check_verdicts(notes: Notes, data: dict, calls: list[dict] | None, auditor=None) -> None:
     name, checked = "Cross-check", data.get("checked") or {}

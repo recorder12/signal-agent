@@ -221,8 +221,9 @@ def run_supervisor() -> int:
         if db is not None:
             since = (now - timedelta(days=45)).isoformat(timespec="seconds")
             calls = list(db.calls.find({"at": {"$gte": since}}, {"_id": 0}))
-        # The model audit costs money, so each set of verdicts is audited once.
-        audited = (previous or {}).get("audited") == first["checked_at"]
+        # The model audit costs money, so the same reasons are read once. New reasons or new rules are read again.
+        reasons = supervisor.reasons_key(first["checked"])
+        audited = (previous or {}).get("audited") == reasons
         supervisor.check_verdicts(notes, first, calls, models.opus if models.ready and models.full and not audited else None)
         if audited:
             notes.rows += [r for r in previous["checks"] if r["check"] == "Reasons fit the evidence"]
@@ -245,7 +246,7 @@ def run_supervisor() -> int:
     restarted = supervisor.restart(list(dict.fromkeys(late + ordered)), github, previous, now)
     result = supervisor.summary(notes, now, previous, restarted, decision)
     if any(r["check"] == "Reasons fit the evidence" and r["status"] in (supervisor.PASS, supervisor.FAIL) for r in notes.rows):
-        result["audited"] = first["checked_at"]
+        result["audited"] = reasons
     result["space"] = space
     write("supervisor.json", result)
     for r in notes.rows:

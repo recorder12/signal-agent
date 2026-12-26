@@ -187,5 +187,12 @@ class LayerThreeTests(unittest.TestCase):
         self.assertEqual((look(60), look(90)), (s.PASS, s.FAIL))
 
 
+class ReasonsKeyTests(unittest.TestCase):
+    def test_a_changed_reason_is_read_again(self):
+        row = lambda reason: {"a": {"final": {"reason": reason}, "evidence": [{"text": "x"}]}, "b": {"final": None, "evidence": []}}
+        self.assertEqual(s.reasons_key(row("Grew.")), s.reasons_key(row("Grew.")))
+        self.assertNotEqual(s.reasons_key(row("Grew.")), s.reasons_key(row("")))
+
+
 if __name__ == "__main__":
     unittest.main()

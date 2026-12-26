@@ -10,7 +10,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 
 from . import papers, phrases, sec, trends
-from .budget import BudgetExceeded, task_name
+from .budget import BudgetExceeded
 from .crosscheck import NO_RESULT, Candidate, CrossChecker, load_prompt, signal_level
 from .models import ModelError
 from .web import SourceError
@@ -277,7 +277,7 @@ def run(previous: dict | None, *, recent, weeks, meta, names, fields=None, model
         out["checked"], out["checked_at"] = judge([collect(r, today, examples) for r in top], checker), at
         out["audited_with"] = None
     # Stored verdicts are read again too when the rules for this check change.
-    rules = task_name(load_prompt("supervisor"))
+    rules = hashlib.sha256(load_prompt("supervisor").encode()).hexdigest()[:16]
     if auditor and out["checked"] and out.get("audited_with") != rules:
         out["audit"], done = drop_unsupported(out["checked"], auditor)
         out["audited_with"] = rules if done else None

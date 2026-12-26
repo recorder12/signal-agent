@@ -20,7 +20,7 @@ function Judged({ r }: { r: Checked }) {
     <article className="theme">
       <h3>{r.name}</h3>
       <p className="verdict"><b>{answer}</b> · {r.tag}</p>
-      {v?.reason && <p>{v.reason}</p>}
+      {v && <p>{v.reason || "The written reason was removed because it said more than the evidence."}</p>}
       {v?.is_signal && source && <blockquote>{v.quote} <a href={source.url}>{source.title}</a></blockquote>}
       <details><summary>What each model said, and the evidence</summary>
         <ul className="plain">
