@@ -21,7 +21,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import filings, layer_3, report, trends
+from . import filings, layer_3, report, trends, uspto
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
@@ -30,7 +30,7 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 3: "Layer 3"}
 SLACK = timedelta(minutes=2)
@@ -350,6 +350,41 @@ def check_hiring(notes: Notes, data: dict | None, get=fetch, pick=random.sample)
         notes.attempt(name, "Job openings match the official total", official)
 
 
+def check_patents(notes: Notes, data: dict | None, box: dict | None, on_day=uspto.on_day, pick=random.sample) -> None:
+    name = "Patents"
+    if not data or not data.get("keywords"):
+        notes.add(name, "Application counts match USPTO", WAITING, "No patents have been published yet.")
+        return
+    end = trends.monday(date.fromisoformat(data["through"]))
+    shown = next(c for c in data["categories"] if c["code"] == "ALL")["periods"]["week"]["now"]
+
+    def last():
+        # USPTO's search is another service than the weekly files the agent reads.
+        real = on_day(data["through"])
+        return abs(shown - real) <= max(20, real * 0.02), f"{data['through']}: {shown:,} counted, {real:,} in USPTO's search."
+    notes.attempt(name, "Application counts match USPTO", last)
+    if box is None:
+        notes.add(name, "Past weeks match USPTO", UNKNOWN, "The database is not connected.")
+        return
+
+    def past():
+        week = date.fromisoformat(pick(data["weeks"][:-4], 1)[0])
+        day = (week + timedelta(days=3)).isoformat()
+        stored, real = box["weeks"][week.isoformat()]["papers"], on_day(day)
+        return abs(stored - real) <= max(30, real * 0.03), f"{day}, picked at random: {stored:,} stored, {real:,} in USPTO's search."
+    notes.attempt(name, "Past weeks match USPTO", past)
+
+    def words():
+        rows = data["keywords"]["month"]["rising"]
+        if not rows:
+            return True, "No keyword was reported."
+        latest = [p for k in trends.weeks_back(end, 0, 4) for p in box["recent"].week(k)]
+        counts = [(r["name"], r["now"], recount(r["phrase"], latest)) for r in pick(rows, min(5, len(rows)))]
+        wrong = [c for c in counts if abs(c[1] - c[2]) > max(3, c[2] * 0.1)]
+        return not wrong, "Counted again a second way: " + "; ".join(f"{n} {a} shown, {b} found" for n, a, b in (wrong or counts)) + "."
+    notes.attempt(name, "Keyword counts are right", words)
+
+
 SPACE_MB = 512  # MongoDB's free cluster
 
 
@@ -490,7 +525,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -507,6 +542,9 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if filed:
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
+    if patented and patented.get("keywords"):
+        out["Patents"] = {"run_at": patented["run_at"], "sources": patented["sources"], "through": patented["through"],
+                          "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "in_papers")} for r in patented["keywords"]["month"]["rising"][:12]]}
     if hired and hired.get("postings"):
         out["Hiring"] = {"run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
                          "occupations": [{"name": r["name"], "month": r["periods"]["month"], "record": r["record"]} for r in hired["postings"]["rows"] if r["record"] or r["name"] == "All postings"],

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -36,20 +37,33 @@ class RecentPapers:
         self.c.create_index("week")
         self.c.bulk_write([UpdateOne({"_id": p["id"]}, {"$setOnInsert": {
             "week": monday(date.fromisoformat(p["created"])).isoformat(), "created": p["created"], "category": p["category"],
-            "body": gzip.compress(json.dumps([p["title"], p["text"]]).encode())}}, upsert=True) for p in papers], ordered=False)
+            **({"who": p["who"]} if p.get("who") else {}), "body": gzip.compress(json.dumps([p["title"], p["text"]]).encode())}}, upsert=True) for p in papers], ordered=False)
 
     def week(self, week: str) -> list[dict]:
         out = []
         for d in self.c.find({"week": week}):
             title, text = json.loads(gzip.decompress(d["body"]))
-            out.append({"id": d["_id"], "created": d["created"], "category": d["category"], "title": title, "text": text})
+            out.append({"id": d["_id"], "created": d["created"], "category": d["category"], "title": title, "text": text, "who": d.get("who", "")})
         return out
 
     def forget_before(self, week: str) -> None:
         self.c.delete_many({"week": {"$lt": week}})
 
 
-def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed) -> int:
+def plain_who(name: str) -> str:
+    """"SAMSUNG ELECTRONICS CO., LTD." and "Samsung Electronics Co., Ltd." are one."""
+    return re.sub(r"[^a-z0-9&]+", " ", name.lower()).strip()
+
+
+def count_week(rows: list[dict], vocabulary=frozenset(), fields=None, minimum: int = 3, field_minimum: float = 3, tidy=None) -> tuple[dict, dict]:
+    """The shared counting rules, after `tidy` has marked words that no phrase may contain."""
+    whole, parts = phrases.count_week([tidy(p) for p in rows] if tidy else rows, vocabulary, fields, minimum, field_minimum)
+    if any("who" in p and p["who"] for p in rows):
+        whole["by_who"] = dict(Counter(plain_who(p["who"]) for p in rows if p.get("who")))
+    return whole, parts
+
+
+def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed, tidy=None) -> int:
     """Adds what arXiv listed since the last update and recounts the weeks that changed."""
     if "state" not in meta:
         raise SourceError("The paper history is not loaded yet: run the Load history workflow once")
@@ -68,7 +82,7 @@ def update(today: date, recent, weeks, meta, fields=None, read=arxiv.changed) ->
         added += len(new)
         touched |= {monday(date.fromisoformat(p["created"])).isoformat() for p in new}
     for week in sorted(touched):
-        stats, parts = phrases.count_week(recent.week(week), vocabulary, known)
+        stats, parts = count_week(recent.week(week), vocabulary, known, tidy=tidy)
         vocabulary |= {k for k, n in stats["counts"].items() if n >= 8}
         weeks[week] = stats
         if fields is not None:
@@ -101,22 +115,23 @@ def _read_lines(path: Path):
 
 _VOCABULARY: frozenset = frozenset()
 _FIELDS: dict[str, frozenset] = {}
+_TIDY = None
 
 
-def _prepare(vocabulary, fields) -> None:
+def _prepare(vocabulary, fields, tidy=None) -> None:
     """Sent to each worker once, not with every week."""
-    global _VOCABULARY, _FIELDS
-    _VOCABULARY, _FIELDS = vocabulary, fields
+    global _VOCABULARY, _FIELDS, _TIDY
+    _VOCABULARY, _FIELDS, _TIDY = vocabulary, fields, tidy
 
 
 def _count(job: tuple[Path, float]) -> tuple[str, dict, dict]:
     path, field_minimum = job
-    whole, parts = phrases.count_week(list(_read_lines(path)), _VOCABULARY, _FIELDS, 3, field_minimum)
+    whole, parts = count_week(list(_read_lines(path)), _VOCABULARY, _FIELDS, 3, field_minimum, _TIDY)
     return path.name.split(".")[0], whole, parts
 
 
 def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, hours: float = 5.0, read=arxiv.changed, workers: int = 4,
-                 years: int = 3) -> bool:
+                 years: int = 3, tidy=None, field_bytes: int = FIELD_BYTES) -> bool:
     """Returns False if time ran out. Finished months stay in `folder`, so the next run continues.
 
     `years` below 3 only downloads that many years. The database is filled when all three are there.
@@ -173,7 +188,7 @@ def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, ho
     chosen = sorted(f for f, n in sizes.items() if n >= FIELD_SIZE * 52) if fields is not None else []
     total, vocabulary = Counter(), set()
     field_total, words = {f: Counter() for f in chosen}, {f: set() for f in chosen}
-    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(), {f: frozenset() for f in chosen})) as pool:
+    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(), {f: frozenset() for f in chosen}, tidy)) as pool:
         for _, stats, parts in pool.map(_count, [(p, 2) for p in paths]):
             total.update(stats["counts"])
             vocabulary |= {k for k, n in stats["counts"].items() if n >= 8}
@@ -188,15 +203,15 @@ def load_history(today: date, folder: Path, recent, weeks, meta, fields=None, ho
     # Measure a few weeks first. If the fields would not fit, only the more common phrases stay.
     known = {f: frozenset(w) for f, w in words.items()}
     limit, sample = 1, paths[-8:-1:2]
-    _prepare(frozenset(vocabulary), known)
+    _prepare(frozenset(vocabulary), known, tidy)
     trial = [_count((p, 3))[2] for p in sample] if chosen else []
     packed = lambda n: sum(len(gzip.compress(json.dumps({f: {"counts": {k: v for k, v in s["counts"].items() if v >= n}} for f, s in t.items()}).encode()))
                            for t in trial) / max(1, len(trial)) * len(paths)
-    while chosen and packed(limit) > FIELD_BYTES and limit < 5:
+    while chosen and packed(limit) > field_bytes and limit < 5:
         limit += 1
     print(f"{len(chosen)} fields, about {packed(limit) / 1e6 if chosen else 0:.0f} MB, smallest weekly count kept {limit}", flush=True)
     size = 0
-    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(vocabulary), known)) as pool:
+    with ProcessPoolExecutor(workers, initializer=_prepare, initargs=(frozenset(vocabulary), known, tidy)) as pool:
         for week, stats, parts in pool.map(_count, [(p, 3) for p in paths]):
             weeks[week] = stats
             size += len(stats["counts"])

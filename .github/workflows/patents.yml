@@ -1,0 +1,34 @@
+name: Patents
+on:
+  schedule:
+    - cron: "27 12 * * *" # Every day 12:27 UTC
+  # New rules are applied at once.
+  push:
+    branches: [main]
+    paths: ["signal_agent/patents.py"]
+  workflow_run:
+    workflows: ["Load patents"]
+    types: [completed]
+  workflow_dispatch:
+# GitHub keeps only one waiting run per group, so agents must not share one.
+concurrency: { group: patents }
+jobs:
+  run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run patents
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          USPTO_API_KEY: ${{ secrets.USPTO_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: scripts/publish.sh "Patents run $(date -u +%F)" web/data

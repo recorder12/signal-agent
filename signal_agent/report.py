@@ -17,7 +17,7 @@ ROW = ("name", "plain", "now", "before", "change", "yoy")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None) -> dict:
+def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None) -> dict:
     papers = layer_1["papers"]
     pick = lambda rows, n: [{k: r[k] for k in ROW if r.get(k) is not None} for r in rows[:n]]
     total = next(c for c in papers["categories"] if c["code"] == "ALL")
@@ -45,6 +45,10 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
         start = (date.fromisoformat(papers["through"]) - timedelta(days=6)).isoformat()
         out["company_filings"] = [{"company": h["company"], "date": h["date"], "importance": h["importance"], "what_the_company_reports": h["what"]}
                                   for h in filed["highlights"] if h["date"] >= start][:12]
+    if patented and patented.get("keywords"):
+        out["patent_applications"] = {"published_through": patented["through"], "rising_over_13_weeks": [
+            {"keyword": r["name"], "what_it_is": r["plain"], "applications": r["now"], "change": r["change"], "yoy": r.get("yoy"), "most_from": [w["name"] for w in r.get("who", [])],
+             "also_rising_in_papers": bool(r.get("in_papers"))} for r in patented["keywords"]["quarter"]["rising"][:10]]}
     if hired and hired.get("postings"):
         rows = hired["postings"]["rows"]
         brief = lambda r: {"occupation": r["name"], "four_week_change": r["periods"]["month"]["change"], "yoy": r["periods"]["month"]["yoy"], "largest_in_two_years": r["record"]}

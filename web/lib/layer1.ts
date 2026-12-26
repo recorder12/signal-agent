@@ -8,6 +8,7 @@ export type Category = { code: string; name: string; periods: Record<Period, Sta
 export type Keyword = {
   phrase: string; name: string; kind: string; plain: string; also: string[]; now: number; before: number;
   change: number | null; yoy?: number | null; weekly: number[]; everywhere?: number | null; example: { title: string; url: string } | null;
+  who?: { name: string; count: number }[]; in_papers?: { period: Period; change: number | null } | null;
 };
 export type Moves = Record<Period, { rising: Keyword[]; falling: Keyword[] }>;
 export type Field = { code: string; name: string; through: string; keywords: Moves; note: string };

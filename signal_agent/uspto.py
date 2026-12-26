@@ -158,7 +158,10 @@ def class_names(get=fetch) -> dict[str, str]:
 
 def short_title(text: str) -> str:
     """"PICTORIAL COMMUNICATION, e.g. TELEVISION" becomes "Pictorial communication"."""
-    text = re.sub(r"\([^()]*\)|\{[^{}]*\}", " ", text)
-    text = re.split(r";|, e\.g\.|\be\.g\.|, i\.e\.", re.sub(r"\([^()]*\)", " ", text))[0]
+    for _ in range(2):  # brackets inside brackets
+        text = re.sub(r"\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]", " ", text)
+    text = re.sub(r",? e\.g\. [^,;]*(?:,(?! e\.g\.)[^,;]*)*?, (?=FOR |OF |IN |TO )", " ", text)
+    parts = re.split(r";", re.split(r",? e\.g\.|, i\.e\.", text)[0])
+    text = parts[0] if len(parts[0].strip()) > 14 or len(parts) == 1 else f"{parts[0].strip()};{parts[1]}"
     text = re.sub(r"\s+", " ", text).strip(" ,.")
     return text[:1].upper() + text[1:].lower() if text else ""

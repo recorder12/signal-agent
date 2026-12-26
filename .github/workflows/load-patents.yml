@@ -1,0 +1,35 @@
+name: Load patents
+# Reads three years of weekly USPTO files once, then counts. If it stops, press "Re-run failed jobs" and it continues.
+on:
+  workflow_dispatch:
+  # New counting rules need a new count of everything. The files are kept, so this is quicker than the first time.
+  push:
+    branches: [main]
+    paths: ["signal_agent/phrases.py", "signal_agent/patent_words.py", ".github/workflows/load-patents.yml"]
+concurrency: { group: load-patents }
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v6
+        with:
+          path: /tmp/patents/raw
+          key: patents-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: patents-raw-
+      - run: python -u -m signal_agent.run load-patents
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          USPTO_API_KEY: ${{ secrets.USPTO_API_KEY }}
+          RAW_DIR: /tmp/patents
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: /tmp/patents/raw
+          key: patents-raw-${{ github.run_id }}-${{ github.run_attempt }}

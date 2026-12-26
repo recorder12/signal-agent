@@ -136,3 +136,21 @@ def hiring_events(before: dict | None, after: dict) -> list[dict]:
     if not events:
         add("check", "No new hiring data", "Both sources were checked.")
     return events
+
+
+def patent_events(before: dict | None, after: dict) -> list[dict]:
+    at, before, events = after["run_at"], before or {}, []
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 1, "agent": "Patents", "kind": kind, "title": title, "detail": detail})
+
+    if after["sources"]["patents"]["status"] != "ok":
+        add("error", "Patent applications could not be read", "Last good data is still shown." if after.get("keywords") else "")
+    elif after["through"] != before.get("through"):
+        for r in [r for r in after["keywords"]["month"]["rising"] if r["kind"] not in ("product", "dataset")][:3]:
+            add("change", f"{r['name']} rises in patent applications", f"{r['now']:,} in four weeks, {r['before']:,.0f} expected.")
+        total = next(c for c in after["categories"] if c["code"] == "ALL")["periods"]["week"]["now"]
+        add("check", f"Counted {total:,} new patent applications", f"Published {after['through']}.")
+    else:
+        add("check", "No new patent applications", "USPTO publishes them on Thursdays.")
+    return events

@@ -131,8 +131,13 @@ def merge(rows: list[dict], names: dict[str, dict], limit: int) -> list[dict]:
     return ideas + [r for r in out.values() if r["kind"] in NAMED][:max(5, limit // 2)]
 
 
-def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -> tuple[dict, dict, dict]:
-    end = trends.last_full_week(today)
+def arxiv_link(p: dict) -> str:
+    return f"https://arxiv.org/abs/{p['id']}"
+
+
+def summarize(today: date, recent, weeks, names: dict[str, str], model, cache, end: date | None = None, link=arxiv_link) -> tuple[dict, dict, dict]:
+    """Patents are counted the same way, with another last week and other links."""
+    end = end or trends.last_full_week(today)
     keys = trends.weeks_back(end, 0, trends.NEEDED)
     missing = [k for k in keys if k not in weeks]
     if missing:
@@ -152,14 +157,14 @@ def summarize(today: date, recent, weeks, names: dict[str, str], model, cache) -
                 # Papers per 10,000, so growth of arXiv itself does not look like a trend.
                 r["weekly"] = [round(data[k]["counts"].get(r["phrase"], 0) / data[k]["papers"] * 10000, 1) for k in ordered]
                 e = examples.get(r["phrase"])
-                r["example"] = {"title": e[0]["title"], "url": f"https://arxiv.org/abs/{e[0]['id']}"} if e else None
+                r["example"] = {"title": e[0]["title"], "url": link(e[0])} if e else None
     return {"through": (end + timedelta(days=6)).isoformat(), "weeks": ordered, "categories": trends.categories(data, end, names),
             "keywords": result, "note": note}, examples, whole
 
 
-def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: dict, model, cache) -> dict[str, dict]:
+def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: dict, model, cache, end: date | None = None, link=arxiv_link) -> dict[str, dict]:
     """The same ranking inside each field. `everywhere` tells whether the rise is only there."""
-    end = trends.last_full_week(today)
+    end = end or trends.last_full_week(today)
     ordered = sorted(trends.weeks_back(end, 0, trends.NEEDED))
     found = {f: trends.movers(s, trends.FIELD_MINIMUM, 3.5, 18, 9, whole)
              for f, s in trends.add_up(fields, end, lambda w: w).items()}
@@ -183,7 +188,7 @@ def summarize_fields(today: date, recent, fields, names: dict[str, str], whole: 
                 for r in rows:
                     r["weekly"] = weekly[f][r["phrase"]]
                     e = examples[f].get(r["phrase"])
-                    r["example"] = {"title": e[0]["title"], "url": f"https://arxiv.org/abs/{e[0]['id']}"} if e else None
+                    r["example"] = {"title": e[0]["title"], "url": link(e[0])} if e else None
         out[f] = {"code": f, "name": names.get(f, f), "through": (end + timedelta(days=6)).isoformat(), "keywords": result, "note": note}
     return out
 
