@@ -73,6 +73,7 @@ def save_fields(made: dict[str, dict]) -> None:
 def run_layer_1() -> int:
     db = need_database()
     models, box, previous = Models(db), paper_store(db), read("layer_1.json")
+    print("packed again:", box["weeks"].compact() + box["fields"].compact() + box["meta"].compact())
     if "categories" not in box["meta"]:
         box["meta"]["categories"] = arxiv.category_names()
     checker = CrossChecker(models.lite, models.haiku, models.sonnet if models.full else None,
@@ -214,7 +215,7 @@ def run_supervisor() -> int:
         supervisor.check_layer_3(notes, third)
     filed = read("filings.json")
     supervisor.check_filings(notes, filed)
-    space = supervisor.check_space(notes, db.command("dbStats")) if db is not None else None
+    space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None)
     if db is not None and read("usage.json"):

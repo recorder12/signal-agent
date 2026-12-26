@@ -272,13 +272,14 @@ def check_filings(notes: Notes, data: dict | None, get=fetch, read=fetch_start, 
 SPACE_MB = 512  # MongoDB's free cluster
 
 
-def check_space(notes: Notes, stats: dict) -> dict:
+def check_space(notes: Notes, stats: dict, parts: dict[str, dict] | None = None) -> dict:
     """Free clusters count data and indexes. Above 70% it is time to clean up or pay."""
     used = (stats["storageSize"] + stats["indexSize"]) / 1e6
     data = (stats["dataSize"] + stats["indexSize"]) / 1e6
     share = max(used, data) / SPACE_MB
     notes.test("Database", "There is room left", share < 0.7, f"{max(used, data):.0f} MB of {SPACE_MB} MB used ({share:.0%}).")
-    return {"used_mb": round(max(used, data), 1), "limit_mb": SPACE_MB, "share": round(share, 3)}
+    return {"used_mb": round(max(used, data), 1), "limit_mb": SPACE_MB, "share": round(share, 3),
+            "parts_mb": {k: round((v["size"] + v.get("totalIndexSize", 0)) / 1e6, 1) for k, v in sorted((parts or {}).items(), key=lambda i: -i[1]["size"])}}
 
 
 # ---- did the models really judge, and honestly? --------------------------
