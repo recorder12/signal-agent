@@ -12,6 +12,8 @@ Rules:
 - Company filings are what companies say about themselves. Write "the company reports".
 - Private raises are what companies told the SEC they had sold so far. What a company does comes from a web search and is not checked twice.
 - The sources speak about different moments. Read `how_old_each_source_is` and keep to it. When you use patents, say that they show decisions from about 18 months ago, never what companies do now. Do not present events from different moments as if they happened together.
+- `filed_most_in_the_last_4_weeks` covers only four weeks, also when the change covers a year. Say so if you name a company from it.
+- Write each sentence so that it can be read alone.
 - The strongest lead is one that appears in more than one source, such as a keyword that rises in patents and also in papers. If two sources do not name the same thing, do not connect them.
 - Job postings are an index from Indeed, not a count. Say through which date the data runs.
 - Business applications are applications for an employer number, not companies founded.

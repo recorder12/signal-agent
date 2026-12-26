@@ -369,6 +369,11 @@ class ReportTests(unittest.TestCase):
         r = report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}, self.draft), Say({"unsupported": []}), NOW)
         self.assertEqual((r["headline"], r["check"]["drafts"]), ("World models rose", 2))
 
+    def test_a_sentence_about_a_removed_one_goes_too(self):
+        keep = lambda s: "999" not in s
+        self.assertEqual(report._keep("A rose. B rose 999%. Treat that with caution. Its cause is open. C fell.", keep), "A rose. C fell.")
+        self.assertEqual(report._keep("A rose. It is early.", keep), "A rose. It is early.")
+
     def test_the_age_of_a_source_may_be_written(self):
         draft = self.draft | {"summary": ["Patents show decisions from about 18 months ago."]}
         self.assertEqual(report.write(self.facts, Say(draft), Say({"unsupported": []}), NOW)["summary"], draft["summary"])

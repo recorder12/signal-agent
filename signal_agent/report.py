@@ -49,8 +49,8 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
                                   for h in filed["highlights"] if h["date"] >= start][:12]
     if patented and patented.get("keywords"):
         out["patent_applications"] = {"published_through": patented["through"]} | {name: [
-            {"keyword": r["name"], "what_it_is": r["plain"], "applications": r["now"], "change": r["change"], "yoy": r.get("yoy"), "most_from": [w["name"] for w in r.get("who", [])],
-             "also_rising_in_papers": bool(r.get("in_papers"))} for r in [r for r in patented["keywords"][period]["rising"] if not r.get("one")][:10]]
+            {"keyword": r["name"], "what_it_is": r["plain"], "applications": r["now"], "change": r["change"], "yoy": r.get("yoy"), "filed_most_in_the_last_4_weeks": [f"{w['name']}: {w['count']}" for w in r.get("who", [])],
+             "same_words_in_papers_over_the_same_period": {"papers": r["in_papers"]["now"], "change": r["in_papers"]["change"]} if r.get("in_papers") else "not rising there"} for r in [r for r in patented["keywords"][period]["rising"] if not r.get("one")][:10]]
             for name, period in (("rising_over_13_weeks", "quarter"), ("rising_over_52_weeks", "year"))}
     if hired and hired.get("postings"):
         rows = hired["postings"]["rows"]
@@ -106,9 +106,22 @@ def _draft(raw: dict) -> dict:
     return out
 
 
+BACK = re.compile(r"(?:\w+ )?(?:this|that|these|those|it|its|they|their|both|such)\b", re.I)
+
+
+def _keep(text: str, keep) -> str:
+    """A sentence that points back to a removed one ("Treat that with caution") goes too."""
+    out, lost = [], False
+    for s in sentences(text):
+        lost = not keep(s) or lost and bool(BACK.match(s))
+        if not lost:
+            out.append(s)
+    return " ".join(out)
+
+
 def _map(report: dict, keep) -> dict:
     """Rebuilds the report with only the sentences for which keep(sentence) is true."""
-    clean = lambda texts: [t for t in (" ".join(s for s in sentences(p) if keep(s)) for p in texts) if t]
+    clean = lambda texts: [t for t in (_keep(p, keep) for p in texts) if t]
     sections = [{"title": s["title"], "paragraphs": clean(s["paragraphs"])} for s in report["sections"]]
     return report | {"summary": clean(report["summary"]), "sections": [s for s in sections if s["paragraphs"]],
                      "doubts": clean(report["doubts"]), "watch": clean(report["watch"])}
