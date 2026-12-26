@@ -114,7 +114,10 @@ class LookupTests(unittest.TestCase):
 
     def test_failure_is_tried_again(self):
         notes = {}
-        self.assertEqual((f.look_up([raise_(1, 5)], notes, Finder(ModelError("503")))["failed"], notes), (1, {}))
+        self.assertEqual((f.look_up([raise_(1, 5)], notes, Finder(ModelError("503")))["failed"], notes), (1, {"1 tries": 1}))
+        for _ in range(3):
+            last = f.look_up([raise_(1, 5)], notes, Finder(ModelError("503")))
+        self.assertEqual((last["failed"], notes), (0, {"1 tries": 3}))
 
     def test_a_rate_limit_is_waited_out(self):
         waits, notes, model = [], {}, Finder(GOOD)
@@ -131,6 +134,18 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(found, {"https://a": "A"})
         self.assertAlmostEqual(budget.spent(), 0.0201)
         self.assertAlmostEqual(reply.cost_usd, 0.0201)
+
+    def test_a_search_without_an_answer_is_asked_once_more(self):
+        import tempfile, pathlib
+        sent = []
+        def post(url, headers, body, **k):
+            sent.append(body)
+            return {"id": "x", "usage": {"input_tokens": 1_000, "output_tokens": 0}, "stop_reason": "end_turn",
+                    "content": [{"type": "web_search_tool_result", "content": [{"url": "https://a", "title": "A"}]}] if len(sent) == 1 else [{"type": "text", "text": "{}" if len(sent) == 2 else "?"}]}
+        model = Claude("k", HAIKU, Budget(FileLedger(pathlib.Path(tempfile.mkdtemp()) / "b.json"), 20, lambda: "2026-12", "claude"), post=post)
+        self.assertEqual((model.search("i", "c")[1], len(sent), sent[1]["tool_choice"], len(sent[1]["messages"])), ({"https://a": "A"}, 2, {"type": "none"}, 3))
+        with self.assertRaises(ModelError):
+            model.search("i", "c")
 
 
 class RunTests(unittest.TestCase):

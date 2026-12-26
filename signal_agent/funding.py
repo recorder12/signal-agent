@@ -29,6 +29,7 @@ PAUSE = 0.15
 MINUTES = 100        # then it saves and stops. The next run goes on.
 SHOWN_DAYS = 45
 LOOKUPS_A_RUN = 25
+TRIES = 3            # Each try costs money, so a company that fails three times is left alone.
 FUNDS = "Pooled Investment Fund"
 # Money that is not a company building something.
 FINANCE = {FUNDS, "Investing", "Investment Banking", "Commercial Banking", "Other Banking and Financial Services", "REITS and Finance",
@@ -233,14 +234,15 @@ def unusual(weeks: dict[str, list[dict]], today: date) -> list[dict]:
                 why.append("rare")
             if why:
                 out.append(r | {"why": why, "usual": int(usual), "larger_than": round(share * 100, 1), "compared_with": len(amounts), "big_raises": big})
-    return sorted(out, key=lambda r: (-len(r["why"]), -r["sold"]))
+    return sorted(out, key=lambda r: -r["sold"])
 
 
 # ---- what the company does -----------------------------------------------
 
 def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN, sleep=time.sleep) -> dict:
     """Searches the web once for each listed company. Links must be among the search results."""
-    todo = [r for r in rows if r["id"] not in notes]
+    tries = lambda r: notes[r["id"] + " tries"] if r["id"] + " tries" in notes else 0
+    todo = [r for r in rows if r["id"] not in notes and tries(r) < TRIES]
     count = {"searched": 0, "failed": 0, "left": max(0, len(todo) - limit), "errors": []}
     for r in todo[:limit]:
         facts = {"company": r["name"], "city": r["city"], "state": r["state"], "industry_on_form": r["industry"], "founded": r["founded"] or "more than five years ago",
@@ -258,7 +260,7 @@ def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN, sleep=ti
             links = [{"title": found[u][:120], "url": u} for u in dict.fromkeys(a.get("sources") or []) if u in found]
             known = a.get("found") is True and bool(links) and bool(str(a.get("does", "")).strip())
             notes[r["id"]] = {"found": True, "does": str(a["does"])[:240], "technology": str(a.get("technology", ""))[:80], "investors": str(a.get("investors", ""))[:160],
-                              "same": str(a.get("why_same", ""))[:200], "sources": links[:3]} if known else {"found": False}
+                              "sources": links[:3]} if known else {"found": False}
             count["searched"] += 1
         except BudgetExceeded:
             count["left"] += len(todo[:limit]) - count["searched"] - count["failed"]
@@ -266,6 +268,7 @@ def look_up(rows: list[dict], notes, model, limit: int = LOOKUPS_A_RUN, sleep=ti
         except (ModelError, Rejected, ValueError, TypeError, KeyError) as e:
             count["errors"].append(f"{r['name']}: {type(e).__name__} {str(e)[:120]}")
             count["failed"] += 1
+            notes[r["id"] + " tries"] = tries(r) + 1
     return count
 
 
@@ -297,6 +300,6 @@ def run(previous: dict | None, weeks, meta, notes, model=None, now: datetime | N
     out["through"] = (end + timedelta(days=6)).isoformat()
     out["industries"] = statistics({k: data[k] for k in keys}, end)
     out["highlights"] = [{k: r[k] for k in ("id", "date", "name", "city", "state", "industry", "founded", "sold", "offered", "why", "usual", "larger_than", "compared_with", "big_raises")}
-                         | {"note": notes[r["id"]] if r["id"] in notes else None,
+                         | {"note": {k: v for k, v in notes[r["id"]].items() if k != "same"} if r["id"] in notes else None,
                             "url": f"{BASE}/edgar/data/{r['cik']}/{r['id'].replace('-', '')}/{r['id']}-index.htm"} for r in rows]
     return out

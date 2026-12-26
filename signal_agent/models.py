@@ -128,26 +128,32 @@ class Claude:
         return (fresh + written + read, tokens_out), cost
 
     def search(self, instructions: str, content: str, searches: int = 3, max_output_tokens: int = 2048) -> tuple[Reply, dict[str, str]]:
-        """Like ask, with web search. Also returns {address: title} of every page the search found."""
-        # Pages found on the way count as input, so far more is reserved than the question itself needs.
-        reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens)
-                                          + cost_usd(self.model, 150_000, 0) + searches * WEB_SEARCH_USD)
-        try:
-            data = self.post(
-                "https://api.anthropic.com/v1/messages",
-                {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
-                {"model": self.model, "max_tokens": max_output_tokens, "system": instructions,
-                 "messages": [{"role": "user", "content": content}],
-                 "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": searches}]})
-        except Rejected:
-            self.budget.release(reservation)
-            raise
-        used, cost = self._pay(reservation, data, instructions)
-        blocks, found = data.get("content", []), {}
-        for b in blocks:
-            if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), list):
-                found.update({r["url"]: r.get("title") or r["url"] for r in b["content"] if r.get("url")})
-        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
-        if not text:
-            raise ModelError("Claude returned no text")
-        return Reply(text, self.model, *used, cost), found
+        """Like ask, with web search, for prompts that answer in JSON. Also returns {address: title} of every page the search found."""
+        messages, found = [{"role": "user", "content": content}], {}
+        tokens_in = tokens_out = total = 0
+        for last in (False, True):
+            # Pages found on the way count as input, so far more is reserved than the question itself needs.
+            reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens)
+                                              + cost_usd(self.model, 150_000, 0) + (0 if last else searches * WEB_SEARCH_USD))
+            try:
+                data = self.post(
+                    "https://api.anthropic.com/v1/messages",
+                    {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
+                    {"model": self.model, "max_tokens": max_output_tokens, "system": instructions, "messages": messages,
+                     "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": searches}]}
+                    | ({"tool_choice": {"type": "none"}} if last else {}))
+            except Rejected:
+                self.budget.release(reservation)
+                raise
+            used, cost = self._pay(reservation, data, instructions)
+            tokens_in, tokens_out, total = tokens_in + used[0], tokens_out + used[1], total + cost
+            blocks = data.get("content", [])
+            for b in blocks:
+                if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), list):
+                    found.update({r["url"]: r.get("title") or r["url"] for r in b["content"] if r.get("url")})
+            text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+            if "{" in text and "}" in text:
+                return Reply(text, self.model, tokens_in, tokens_out, total), found
+            # It can use up its searches and stop without an answer. It is asked once more, with what it found.
+            messages = messages + [{"role": "assistant", "content": blocks}, {"role": "user", "content": "Stop searching. Answer now with only the JSON."}]
+        raise ModelError(f"Claude gave no answer after searching, stop reason {data.get('stop_reason')}")

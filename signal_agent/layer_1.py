@@ -227,7 +227,7 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
 
 
 def drop_unsupported(checked: dict[str, dict], auditor) -> str:
-    """A larger model reads each reason next to its evidence. A reason that says more is removed before anyone sees it."""
+    """The model that supervises reads each reason next to its evidence. A reason that says more is removed before anyone sees it."""
     rows = [(k, r) for k, r in checked.items() if r["final"] and r["final"]["reason"]]
     if not rows or auditor is None:
         return ""
