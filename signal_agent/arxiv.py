@@ -99,7 +99,8 @@ def all_papers(span: tuple[date, date], ask=query) -> list[dict]:
 
 def paper_phrases(paper: dict) -> set[str]:
     found = set()
-    for sentence in re.split(r"[.;:,()\[\]?!]\s|[.;:,()\[\]?!]$", f"{paper['title']}. {paper['text']}".lower()):
+    text = re.sub(r"\S*(?:https?:|www\.|\.com|\.io)\S*", " . ", f"{paper['title']}. {paper['text']}".lower())
+    for sentence in re.split(r"[.;:,()\[\]?!]\s|[.;:,()\[\]?!]$", text):
         words = re.findall(r"[a-z][a-z0-9\-]*[a-z0-9]|\d+[a-z]+", sentence)
         for n in (2, 3):
             for i in range(len(words) - n + 1):
