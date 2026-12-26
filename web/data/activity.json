@@ -1,5 +1,19 @@
 [
  {
+  "at": "2026-12-26T16:06:40+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked arXiv",
+  "detail": "2,003 papers read. The open week is counted when it ends."
+ },
+ {
+  "at": "2026-12-26T16:06:40+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Two models judged 8 rising keywords",
+  "detail": "4 judged a real change. Agreed: 3, Agreed after debate: 5."
+ },
+ {
   "at": "2026-12-26T16:06:27+00:00",
   "layer": 1,
   "agent": "Filings",
