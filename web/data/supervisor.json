@@ -1,37 +1,32 @@
 {
- "at": "2026-12-26T20:22:17+00:00",
+ "at": "2026-12-26T20:31:36+00:00",
  "pass": 37,
- "fail": 2,
- "unknown": 0,
+ "fail": 1,
+ "unknown": 1,
  "waiting": 2,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Most of what is published matches its outside sources, but one Layer 1 field count is proven wrong. One cross-check verdict, Camera trajectory, is also published with no reason. Treat keyword counts by field with care until Layer 1 is corrected and checked again.",
+  "summary": "Most published numbers match their outside sources, and no check fails now. But the Camera trajectory verdict is published as a signal with no reason given. The Hiring changes could not be checked, and a Layer 1 field count problem from earlier today has no recorded fix.",
   "findings": [
    {
-    "agent": "Layer 1",
-    "problem": "The check 'Keyword counts by field are right' failed: for root mean square error in physics the site shows 23, but the recount found 27, which is outside the 10% allowance.",
+    "agent": "Cross-check",
+    "problem": "The Camera trajectory verdict is published as a spreading signal, tagged \"Agreed after debate\", but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
-    "agent": "Cross-check",
-    "problem": "Camera trajectory is published as a spreading signal, 'Agreed after debate', but its reason is blank, and the reasons check read only 7 reasons for 8 verdicts.",
+    "agent": "Layer 1",
+    "problem": "\"Keyword counts by field are right\" failed in the 20:22 supervisor check and passes now, but the log shows no Layer 1 paper run after 20:14 that could have fixed it.",
     "serious": false
    },
    {
-    "agent": "Cross-check",
-    "problem": "Six of the seven earlier supervisor checks today list 'Claude found a problem' for Cross-check, and none of them records a restart; the latest one lists no problem.",
+    "agent": "Layer 1",
+    "problem": "The Hiring check \"Changes are right\" is unknown because its source returned HTTP 503, so the published +3.3% record rise in Production & Manufacturing postings is unconfirmed.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 1",
-    "why": "Recount keywords by field; physics root mean square error shows 23, recount found 27."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -134,13 +129,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-03-09, picked at random: 6,861 papers stored, 6,859 at arXiv."
+   "detail": "Week of 2026-01-12, picked at random: 5,494 papers stored, 5,494 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Linear Gaussian 32 shown, 32 found; Camera trajectory 62 shown, 62 found; Visual token 210 shown, 210 found; Gaia 342 shown, 345 found; Gripper 137 shown, 137 found."
+   "detail": "Counted again a second way: GPT-6.2 53 shown, 53 found; reflection symmetry 37 shown, 37 found; Physical plausibility 37 shown, 37 found; Keyframe 107 shown, 107 found; Camera trajectory 62 shown, 62 found."
   },
   {
    "agent": "Layer 1",
@@ -151,8 +146,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "fail",
-   "detail": "42 fields. physics, root mean square error: 23 shown, 27 found."
+   "status": "pass",
+   "detail": "42 fields. hep-th, point correlator: 12 shown, 12 found; cs.RO, Tool call: 13 shown, 13 found; cs.CV, Action chunk: 15 shown, 15 found; cs.IT, memoryless channel: 13 shown, 13 found; cs, ACL2: 16 shown, 16 found; cs.RO, differentiable world model: 23 shown, 23 found."
   },
   {
    "agent": "Cross-check",
@@ -194,7 +189,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -206,7 +201,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-14: 233 stored, 233 at SEC."
+   "detail": "2026-12-07: 126 stored, 126 at SEC."
   },
   {
    "agent": "Funding",
@@ -223,8 +218,8 @@
   {
    "agent": "Hiring",
    "check": "Changes are right",
-   "status": "pass",
-   "detail": "Counted again from Indeed's file: Construction, Medical Technician, Data & Analytics, Personal Care & Home Health."
+   "status": "unknown",
+   "detail": "Could not check: SourceError raw.githubusercontent.com: HTTP 503 503 Backend.max_conn reached Error 503 Backend.max_conn reached Backend.max_conn rea"
   },
   {
    "agent": "Hiring",
@@ -242,13 +237,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-08-07, picked at random: 6,874 stored, 6,874 in USPTO's search."
+   "detail": "2025-08-14, picked at random: 6,357 stored, 6,358 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: potassium 63 shown, 63 found; Language model 492 shown, 492 found; Nanowire 35 shown, 35 found; Voltage regulator 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found; Nanowire 35 shown, 35 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Database",
@@ -266,7 +261,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$5.43 recorded, $5.32 shown at the last run, cap $20."
+   "detail": "$5.61 recorded, $5.32 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -275,13 +270,25 @@
    "detail": "$0.71 recorded, $0.71 shown at the last run, cap $20."
   },
   {
-   "agent": "Layer 1",
+   "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check 'Keyword counts by field are right' failed: for root mean square error in physics the site shows 23, but the recount found 27, which is outside the 10% allowance."
+   "detail": "The Camera trajectory verdict is published as a spreading signal, tagged \"Agreed after debate\", but its reason is empty, and the reasons check read only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T20:31:36+00:00",
+   "pass": 37,
+   "fail": 1,
+   "unknown": 1,
+   "waiting": 2,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T20:22:17+00:00",
    "pass": 37,
