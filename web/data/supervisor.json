@@ -1,37 +1,37 @@
 {
- "at": "2026-12-26T20:32:51+00:00",
- "pass": 37,
- "fail": 3,
+ "at": "2026-12-26T20:36:10+00:00",
+ "pass": 42,
+ "fail": 0,
  "unknown": 0,
- "waiting": 2,
+ "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Most published numbers matched their outside sources, including the total paper count. Layer 1's keyword counts by field failed a recount, so do not rely on them yet. The Camera trajectory verdict is also published without a reason.",
+  "summary": "All of today's checks pass, and the published counts match their sources. One keyword verdict is published without a reason. The Layer 1 field counts failed twice earlier today, and the log shows no new Layer 1 run since then, so treat those counts with care.",
   "findings": [
    {
+    "agent": "Cross-check",
+    "problem": "The verdict for \"Camera trajectory\" is published as a spreading signal, \"Agreed after debate\", but its reason is empty; the reasons check read only 7 reasons for 8 verdicts.",
+    "serious": false
+   },
+   {
     "agent": "Layer 1",
-    "problem": "The check 'Keyword counts by field are right' failed: for physics, 'root mean square error' shows 23 papers but the recount found 27, and the same check also failed at 20:22 UTC today.",
-    "serious": true
+    "problem": "\"Keyword counts by field are right\" failed at 20:22 and 20:32 and passes now, but the last logged Layer 1 run was at 20:14, so nothing shows that the earlier fault was fixed.",
+    "serious": false
    },
    {
     "agent": "Cross-check",
-    "problem": "The verdict for 'Camera trajectory' says it is a spreading signal, 'Agreed after debate', but its reason is empty, and the check on reasons read only 7 for 8 verdicts.",
-    "serious": true
+    "problem": "A Cross-check problem was reported in 5 of the 7 earlier supervisor checks today, so the same agent keeps failing review.",
+    "serious": false
    },
    {
-    "agent": "Cross-check",
-    "problem": "'Gaia' is the only keyword of the 8 rated 'Emerging', yet company filings that use the phrase fell from 11 to 1 against last year, and its reason does not mention this.",
+    "agent": "Weekly report",
+    "problem": "The headline says humanoid robots and hollow-core fiber are rising in patents and papers, but neither is in the Patents or Layer 1 rising lists supplied here; the Patents list runs to 2026-12-24 and the report only to 2026-12-20, so the claim is unconfirmed, not disproven.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 1",
-    "why": "Recount keywords by field; physics 'root mean square error' shows 23, recount found 27."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -109,14 +109,20 @@
   {
    "agent": "Weekly report",
    "check": "Ran on time",
-   "status": "waiting",
-   "detail": "It has what it needs, but has not published yet."
+   "status": "pass",
+   "detail": "Last successful run ended 0 hours ago."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "The update time is real",
+   "status": "pass",
+   "detail": "It says it updated at 2026-12-26T20:35 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "54 entries compared with GitHub's record."
+   "detail": "55 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -134,13 +140,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-09, picked at random: 5,608 papers stored, 5,608 at arXiv."
+   "detail": "Week of 2026-02-09, picked at random: 6,265 papers stored, 6,265 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Epoch astrometry 43 shown, 43 found; MiniMax-H3 36 shown, 36 found; Camera trajectory 62 shown, 62 found; reflection symmetry 37 shown, 37 found; Keyframe 107 shown, 107 found."
+   "detail": "Counted again a second way: Visual token 210 shown, 210 found; Action model 404 shown, 404 found; segmentation model 91 shown, 91 found; Gripper 137 shown, 137 found; MiniMax-H3 36 shown, 36 found."
   },
   {
    "agent": "Layer 1",
@@ -151,8 +157,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "fail",
-   "detail": "42 fields. physics, root mean square error: 23 shown, 27 found."
+   "status": "pass",
+   "detail": "42 fields. cs.CL, looped language model: 12 shown, 12 found; hep-th, Oscillator: 16 shown, 16 found; cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; cs.CV, motion capture: 32 shown, 32 found; astro-ph, astrometric orbit: 23 shown, 23 found; eess.SY, spacecraft: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -194,7 +200,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -206,7 +212,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-01: 203 stored, 204 at SEC."
+   "detail": "2026-12-09: 182 stored, 182 at SEC."
   },
   {
    "agent": "Funding",
@@ -224,7 +230,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Community & Social Service, Marketing, Sales, Data & Analytics."
+   "detail": "Counted again from Indeed's file: Social Science, Legal, Project Management, Loading & Stocking."
   },
   {
    "agent": "Hiring",
@@ -242,13 +248,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-01-08, picked at random: 6,308 stored, 6,308 in USPTO's search."
+   "detail": "2025-07-10, picked at random: 6,815 stored, 6,815 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Integrated circuit structure 36 shown, 36 found; Center cooling system 34 shown, 34 found; potassium 63 shown, 63 found."
+   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Alkali metal salt 35 shown, 35 found; Client device 217 shown, 217 found; potassium 63 shown, 63 found; Center cooling system 34 shown, 34 found."
   },
   {
    "agent": "Database",
@@ -258,36 +264,40 @@
   },
   {
    "agent": "Weekly report",
+   "check": "The PDF is a real file",
+   "status": "pass",
+   "detail": "50 KB."
+  },
+  {
+   "agent": "Weekly report",
    "check": "Numbers come from the data",
-   "status": "waiting",
-   "detail": "No report has been written yet."
+   "status": "pass",
+   "detail": "Every number was found in the data it was written from."
   },
   {
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$5.73 recorded, $5.32 shown at the last run, cap $20."
+   "detail": "$5.90 recorded, $5.90 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.71 recorded, $0.71 shown at the last run, cap $20."
-  },
-  {
-   "agent": "Layer 1",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The check 'Keyword counts by field are right' failed: for physics, 'root mean square error' shows 23 papers but the recount found 27, and the same check also failed at 20:22 UTC today."
-  },
-  {
-   "agent": "Cross-check",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The verdict for 'Camera trajectory' says it is a spreading signal, 'Agreed after debate', but its reason is empty, and the check on reasons read only 7 for 8 verdicts."
+   "detail": "$0.72 recorded, $0.72 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T20:36:10+00:00",
+   "pass": 42,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T20:32:51+00:00",
    "pass": 37,
