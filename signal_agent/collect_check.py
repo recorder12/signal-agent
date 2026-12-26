@@ -1,39 +1,35 @@
 """Reads each new source a little and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
-import csv
-import io
+import json
 import sys
-import zipfile
-from datetime import date, timedelta
+import urllib.request
 
-from . import filings
-from .web import fetch
+from .web import agent, fetch
 
-
-def zipped() -> str:
-    raw = fetch("https://www.sec.gov/files/datastandardsinnovation/data/form-d-data-sets/2026q3_d.zip")
-    z = zipfile.ZipFile(io.BytesIO(raw))
-    out = [f"{len(raw)} bytes", str([(i.filename, i.file_size) for i in z.infolist()])]
-    for i in z.infolist():
-        if i.filename.upper().endswith(("SUBMISSION.TSV", "ISSUERS.TSV", "OFFERING.TSV")):
-            rows = csv.DictReader(io.TextIOWrapper(z.open(i), "utf-8", errors="replace"), delimiter="\t")
-            first = next(rows)
-            out.append(f"{i.filename}: {dict(list(first.items())[:60])}")
-    return " || ".join(out)
+CODES = "000000 100000 110099 230000 300000 400000 420000 440000 480099 510000 510099 520000 530000 540099 600000 610000 620000 700000 710000 720000 810000 900000".split()
 
 
-def daily() -> str:
-    days = filings.listed_days(date.today() - timedelta(days=10), date.today())
-    lines = [l.split("|") for l in fetch(f"{filings.quarter(days[-1])}/master.{days[-1]:%Y%m%d}.idx").decode("latin-1").splitlines() if l.count("|") == 4]
-    found = [l for l in lines if l[2] in ("D", "D/A")]
-    text = fetch(f"{filings.BASE}/{next(l for l in found if l[2] == 'D')[4]}").decode("utf-8", "replace")
-    return f"{days[-1]}: {sum(l[2] == 'D' for l in found)} D, {len(found)} with changes. {text[text.find('<edgarSubmission'):][:6000]}"
+def names() -> str:
+    return fetch("https://download.bls.gov/pub/time.series/jt/jt.industry").decode()
+
+
+def openings() -> str:
+    body = {"seriesid": [f"JTS{c}000000000JOL" for c in CODES], "startyear": "2024", "endyear": "2026"}
+    request = urllib.request.Request("https://api.bls.gov/publicAPI/v1/timeseries/data/", data=json.dumps(body).encode(),
+                                     headers={"User-Agent": agent(), "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=60) as r:
+        d = json.loads(r.read())
+    return f"{d['status']} {d['message']} " + " ; ".join(f"{s['seriesID']} {len(s['data'])} {[(x['year'], x['period'], x['value'], x['footnotes']) for x in s['data'][:2]]}" for s in d["Results"]["series"])
+
+
+def fred() -> str:
+    return " | ".join(fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={i}&cosd=2026-09-01").decode()[-160:] for i in ("IHLIDXUS", "IHLIDXUSTPSOFTDEVE", "JTSJOL", "JTS510000000000000JOL"))
 
 
 def main() -> int:
     failed = 0
-    for name, job in (("Form D zip", zipped), ("Form D day", daily)):
+    for name, job in (("BLS industries", names), ("BLS openings", openings), ("FRED", fred)):
         try:
             text = " ".join(job().split())
             for i in range(0, min(len(text), 9000), 3000):
