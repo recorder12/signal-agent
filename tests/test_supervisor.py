@@ -120,6 +120,31 @@ class LayerOneTests(unittest.TestCase):
         self.assertEqual(self.verdicts(self.data, auditor=base.Say(base.ModelError("503")))["Reasons fit the evidence"], s.UNKNOWN)
 
 
+class ClaudeTests(unittest.TestCase):
+    def decide(self, reply, fail=False):
+        n = s.Notes()
+        n.test("Layer 3", "Ran on time", not fail, "x")
+        return n, s.verdict(n, s.claims_for(base.run_layer(), None, None, [], None), reply)
+
+    def test_claude_decides(self):
+        n, d = self.decide(base.Say({"verdict": "trust", "summary": "All good.", "findings": [], "orders": []}))
+        self.assertEqual((d["verdict"], d["by"], len(n.rows)), ("trust", "m", 1))
+
+    def test_claude_cannot_talk_away_a_proven_failure(self):
+        _, d = self.decide(base.Say({"verdict": "trust", "summary": "Fine.", "findings": [], "orders": []}), fail=True)
+        self.assertEqual(d["verdict"], "careful")
+
+    def test_a_serious_finding_fails_and_orders_are_limited(self):
+        n, d = self.decide(base.Say({"verdict": "do_not_trust", "summary": "Bad.", "findings": [{"agent": "Layer 1", "problem": "Same data twice.", "serious": True}, {"agent": "Someone", "problem": "x"}],
+                                     "orders": [{"agent": "Layer 1", "why": "stale"}, {"agent": "delete everything", "why": "x"}]}))
+        self.assertEqual((n.rows[-1]["status"], len(d["findings"]), [o["agent"] for o in d["orders"]]), (s.FAIL, 1, ["Layer 1"]))
+
+    def test_silent_claude_is_visible(self):
+        for claude in (None, base.Say(base.ModelError("503")), base.Say({"verdict": "great"})):
+            _, d = self.decide(claude)
+            self.assertEqual((d["by"], d["verdict"]), (None, "careful"))
+
+
 class LayerThreeTests(unittest.TestCase):
     def test_census(self):
         head = "sa,naics_sector,series,geo,year,jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec\n"

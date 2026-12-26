@@ -2,7 +2,8 @@
 
 Every claim is compared with something the agent could not have written itself: GitHub's own
 record of runs, the database, the original source, or the receipts of the model companies.
-Plain code decides. A model is asked only whether a written reason fits its evidence.
+Code measures. Claude is the supervisor: it reads the measurements and the claims, gives the
+verdict and the orders. It can add problems, but it cannot talk away one that code has proven.
 """
 from __future__ import annotations
 
@@ -283,12 +284,62 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
         notes.test("Weekly report", "Numbers come from the data", not extra, "Every number was found in the data." if not extra else f"Not in the data: {', '.join(sorted(extra)[:6])}.")
 
 
-def summary(notes: Notes, now: datetime, previous: dict | None, restarted: list[str]) -> dict:
+TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
+
+
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None) -> dict:
+    out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
+        {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
+    if first and first.get("papers"):
+        papers = first["papers"]
+        row = lambda r: {k: r.get(k) for k in ("name", "now", "before", "change", "yoy")}
+        out["Layer 1"] = {
+            "run_at": first["run_at"], "through": papers["through"], "papers_added": first["added"], "note": papers["note"],
+            "all_papers": next(c for c in papers["categories"] if c["code"] == "ALL")["periods"],
+            "rising": {p: [row(r) for r in papers["keywords"][p]["rising"][:8]] for p in papers["keywords"]},
+            "falling_month": [row(r) for r in papers["keywords"]["month"]["falling"][:5]],
+            "verdicts": [{"name": r["name"], "tag": r["tag"], "level": r["level"], "note": r["note"],
+                          "final": r["final"] and {k: r["final"][k] for k in ("is_signal", "stage", "reason")},
+                          "counts": [e["text"] for e in r["evidence"] if e["kind"] == "count"]} for r in first["checked"].values()]}
+    if third:
+        out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
+    if latest:
+        out["Weekly report"] = {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
+    return out
+
+
+def verdict(notes: Notes, claims: dict, claude) -> dict:
+    """Claude's decision. Code keeps it inside its limits."""
+    proven = any(r["status"] == FAIL for r in notes.rows)
+    if claude is None:
+        return {"by": None, "verdict": CAREFUL, "summary": "Claude was not available, so only the measured checks below were made.", "findings": [], "orders": []}
+    try:
+        reply = claude.ask(load_prompt("supervisor_verdict"), f"<checks>\n{json.dumps(notes.rows, ensure_ascii=False)}\n</checks>\n"
+                           f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 3000)
+        raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.text.strip()))
+        names = {*AGENTS, "Cross-check", "Activity log", "Budget"}
+        findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
+                    for f in raw["findings"] if f.get("agent") in names and f.get("problem")]
+        orders = [{"agent": o["agent"], "why": str(o.get("why", ""))[:160]} for o in raw["orders"] if o.get("agent") in AGENTS]
+        out = {"by": reply.model, "verdict": raw["verdict"], "summary": str(raw["summary"])[:700], "findings": findings, "orders": orders}
+        if out["verdict"] not in (TRUST, CAREFUL, DO_NOT):
+            raise ValueError("unknown verdict")
+    except Exception as e:  # a silent supervisor must be visible, not a crash
+        return {"by": None, "verdict": CAREFUL, "summary": f"Claude gave no usable verdict ({type(e).__name__}), so only the measured checks below were made.", "findings": [], "orders": []}
+    if out["verdict"] == TRUST and (proven or any(f["serious"] for f in findings)):
+        out["verdict"] = CAREFUL
+    for f in findings:
+        if f["serious"]:
+            notes.add(f["agent"], "Claude found a problem", FAIL, f["problem"])
+    return out
+
+
+def summary(notes: Notes, now: datetime, previous: dict | None, restarted: list[str], decision: dict | None = None) -> dict:
     count = {s: sum(r["status"] == s for r in notes.rows) for s in (PASS, FAIL, UNKNOWN, WAITING)}
     at = now.isoformat(timespec="seconds")
     problems = [f"{r['agent']}: {r['check']}" for r in notes.rows if r["status"] == FAIL]
-    day = {"at": at, **count, "problems": problems, "restarted": restarted}
-    return {"at": at, **count, "restarted": restarted, "checks": notes.rows, "history": [day, *(previous or {}).get("history", [])][:90]}
+    day = {"at": at, **count, "problems": problems, "restarted": restarted, "verdict": (decision or {}).get("verdict")}
+    return {"at": at, **count, "restarted": restarted, "decision": decision, "checks": notes.rows, "history": [day, *(previous or {}).get("history", [])][:90]}
 
 
 def restart(late: list[str], github, previous: dict | None, now: datetime) -> list[str]:

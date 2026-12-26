@@ -22,7 +22,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
 - **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
-- **Supervisor.** After every run it compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. It starts a missed agent again.
+- **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. A missed agent is started again.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
 ## Run it

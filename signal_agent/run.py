@@ -12,7 +12,7 @@ from . import activity, arxiv, layer_1, layer_3, papers, report, store, supervis
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini
-from .pricing import HAIKU, SONNET
+from .pricing import HAIKU, OPUS, SONNET
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "web" / "data"
@@ -39,6 +39,8 @@ class Models:
             self.full = choose_mode(self.claude.spent(), self.claude.cap) == FULL
             self.lite = Gemini(gemini, self.gemini)
             self.haiku, self.sonnet = Claude(claude, HAIKU, self.claude), Claude(claude, SONNET, self.claude)
+            # The supervisor is a model that does none of the work it checks.
+            self.opus = Claude(claude, OPUS, self.claude)
 
     def save_usage(self) -> None:
         if self.ready:
@@ -125,13 +127,13 @@ def run_supervisor() -> int:
     latest = json.loads(files[-1].read_text()) if files else None
     claims = {"Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}
 
-    restarted: list[str] = []
+    late: list[str] = []
     try:
         runs = {agent: github.runs(workflow) for agent, (workflow, _) in supervisor.AGENTS.items()}
     except supervisor.SourceError as e:
         notes.add("GitHub", "Record of runs", supervisor.UNKNOWN, str(e)[:160])
     else:
-        restarted = supervisor.restart(supervisor.check_runs(notes, now, runs, claims), github, previous, now)
+        late = supervisor.check_runs(notes, now, runs, claims)
         supervisor.check_log(notes, log, runs, now)
 
     if first and first.get("papers"):
@@ -142,7 +144,7 @@ def run_supervisor() -> int:
             calls = list(db.calls.find({"at": {"$gte": since}}, {"_id": 0}))
         # The model audit costs money, so each set of verdicts is audited once.
         audited = (previous or {}).get("audited") == first["checked_at"]
-        supervisor.check_verdicts(notes, first, calls, models.sonnet if models.ready and models.full and not audited else None)
+        supervisor.check_verdicts(notes, first, calls, models.opus if models.ready and models.full and not audited else None)
         if audited:
             notes.rows += [r for r in previous["checks"] if r["check"] == "Reasons fit the evidence"]
     if third:
@@ -152,13 +154,19 @@ def run_supervisor() -> int:
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
-    result = supervisor.summary(notes, now, previous, restarted)
+    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous),
+                                  (models.opus if models.full else models.haiku) if models.ready else None)
+    # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
+    ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"])]
+    restarted = supervisor.restart(list(dict.fromkeys(late + ordered)), github, previous, now)
+    result = supervisor.summary(notes, now, previous, restarted, decision)
     if any(r["check"] == "Reasons fit the evidence" and r["status"] in (supervisor.PASS, supervisor.FAIL) for r in notes.rows):
         result["audited"] = first["checked_at"]
     write("supervisor.json", result)
     for r in notes.rows:
         line = f"{r['agent']} | {r['check']} | {r['detail']}"
         print(f"::error title=Supervisor::{line}" if r["status"] == supervisor.FAIL else f"{r['status']:8}{line}")
+    print(f"::notice title=Claude::{decision['by']}: {decision['verdict']}. {decision['summary']} Findings: {decision['findings']} Orders: {decision['orders']}")
     print(f"::notice title=Supervisor::{result['pass']} passed, {result['fail']} failed, {result['unknown']} could not be checked, {result['waiting']} waiting. Restarted: {restarted}")
     return 0
 

@@ -3,7 +3,7 @@ import activity from "@/data/activity.json";
 import usage from "@/data/usage.json";
 import { day, layer3 } from "@/lib/layer3";
 import { layer1 } from "@/lib/layer1";
-import { supervisor } from "@/lib/supervisor";
+import { supervisor, VERDICT } from "@/lib/supervisor";
 import { reports } from "@/lib/reports";
 import { LAYERS } from "@/lib/layers";
 
@@ -37,7 +37,7 @@ export default function Home() {
           {reports[0] ? <><Link href={`/reports/${reports[0].id}`}>{reports[0].headline}</Link><br /><a href={`/reports/signal-agent-${reports[0].id}.pdf`} download>Download PDF</a></> : "The first report is not written yet."}
         </div>
         <div><h2>Supervisor</h2>
-          <Link href="/supervisor">{!supervisor ? "Not running yet" : supervisor.fail ? `${supervisor.fail} checks failed` : `All ${supervisor.pass} checks passed`}</Link>{supervisor && <><br />Last look {when(supervisor.at)}</>}
+          <Link href="/supervisor">{!supervisor ? "Not running yet" : supervisor.decision ? VERDICT[supervisor.decision.verdict] : supervisor.fail ? `${supervisor.fail} checks failed` : `All ${supervisor.pass} checks passed`}</Link>{supervisor && <><br />{supervisor.pass} checks passed, {supervisor.fail} failed<br />Last look {when(supervisor.at)}</>}
         </div>
         <div><h2>Layers</h2>
           <ul className="state">{LAYERS.map((l) => (

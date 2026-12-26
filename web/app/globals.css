@@ -56,3 +56,4 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .checks .pass > span { color:#1d7a4f; } .checks .fail > span { color:#b3261e; } @media (prefers-color-scheme:dark) { .checks .pass > span { color:#6fd0a0; } .checks .fail > span { color:#ff9a92; } } @media (max-width:560px) { .checks li { grid-template-columns:1fr; } }
 .warning { border:1.5px solid #b3261e; border-radius:8px; padding:10px 14px; margin:20px 0 0; max-width:none; }
 .top a:nth-last-child(3) { color:var(--soft); }
+.decision { border-top:1px solid var(--line); margin-top:18px; padding-top:18px; } .lead .decision p { color:var(--ink); } .lead .decision .note { color:var(--soft); } .decision li { max-width:66ch; margin-bottom:6px; }
