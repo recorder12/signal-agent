@@ -67,8 +67,11 @@ def layer_1_events(before: dict | None, after: dict) -> list[dict]:
     signals = sum(bool(r["final"] and r["final"]["is_signal"]) for r in checked.values())
     add("check", f"Checked {len(theme)} technology themes",
         f"{len(checked)} moved enough to be judged. {signals} judged to be a real change.")
-    new = {p["phrase"] for p in (after.get("discovery") or {}).get("phrases", [])}
+    unproven = sum(r["tag"] == "No verified quote" for r in checked.values())
+    if unproven:
+        add("check", f"{unproven} themes had no verified quote", "They are not shown as signals.")
+    new = [p["phrase"] for p in (after.get("discovery") or {}).get("phrases", [])]
     seen = {p["phrase"] for p in (before.get("discovery") or {}).get("phrases", [])}
-    if after["sources"].get("discovery", {}).get("status") == "ok" and new - seen:
-        add("change", "New phrases are rising in papers", ", ".join(sorted(new - seen)[:5]) + ".")
+    if after["sources"].get("discovery", {}).get("status") == "ok" and set(new) - seen:
+        add("change", "New phrases are rising in papers", ", ".join([p for p in new if p not in seen][:5]) + ".")
     return events

@@ -24,7 +24,7 @@ such than that the their them then there these they this those through to two un
 what when where which while will with without within yet also across between among all based been during further high
 low large small many different existing recent novel approach method methods results result work study present
 introduce demonstrate achieve achieves improve improves significantly state-of-the-art experiments extensive
-respectively compared code available""".split())
+respectively compared code available same uses""".split())
 
 
 def window(end: date, days: int) -> tuple[date, date]:
@@ -117,7 +117,7 @@ def phrase_counts(papers: list[dict], minimum: int = 3) -> dict:
 
 
 def rising(now: dict, base: list[dict], known: list[str], papers: list[dict], top: int = 10) -> list[dict]:
-    """Phrases in at least 12 papers this week and three times their usual share."""
+    """Phrases in at least 12 papers this week and four times their usual share."""
     base_papers = sum(b["papers"] for b in base)
     if not base_papers or not now["papers"]:
         return []
@@ -128,7 +128,7 @@ def rising(now: dict, base: list[dict], known: list[str], papers: list[dict], to
         # A phrase below the stored minimum is counted at that minimum, not at zero.
         before = sum(b["counts"].get(phrase, b["minimum"] - 1) for b in base)
         expected = before * scale
-        if n >= 3 * expected:
+        if n >= 4 * expected:
             rows.append((n / expected, n, expected, phrase))
     rows.sort(key=lambda r: (r[1] - r[2]) / r[2] ** 0.5, reverse=True)
     out: list[dict] = []

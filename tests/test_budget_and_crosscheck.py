@@ -213,7 +213,21 @@ class CrossCheckTests(unittest.TestCase):
     def test_invented_quote_cannot_agree(self):
         fake = "supply is completely sold out forever"
         r = self.one(Fake(v(quote=fake), v(quote=fake)), Fake(v(quote=fake), v(quote=fake)))
-        self.assertEqual(r.tag, cc.DISPUTED)
+        self.assertEqual((r.tag, r.final), (cc.NO_QUOTE, None))
+        self.assertEqual(cc.signal_level(r, CAND), "Unconfirmed")
+
+    def test_counts_are_sent_apart_from_quotable_text(self):
+        c = cc.Candidate("t1", "T", [{"kind": "count", "text": "Papers: 80", "url": ""}] + CAND.evidence)
+        a = Fake(v())
+        cc.CrossChecker(a, Fake(v())).run([c])
+        row = json.loads(a.prompts[0].split("<evidence>\n")[-1].split("\n</evidence>")[0])[0]
+        self.assertEqual(row["measured_by_code"], ["Papers: 80"])
+        self.assertNotIn("count", {e["kind"] for e in row["evidence"]})
+
+    def test_blind_answers_are_kept(self):
+        r = self.one(Fake(v(), v()), Fake(v(False), v()))
+        self.assertFalse(r.blind["second"].is_signal)
+        self.assertTrue(r.opinions["second"].is_signal)
 
     def test_budget_reached_uses_gemini_only(self):
         b = budget(cap=0.0)

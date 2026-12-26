@@ -18,6 +18,7 @@ AGREED = "Agreed"
 AGREED_AFTER_DEBATE = "Agreed after debate"
 DISPUTED = "Disputed"
 NOT_CROSS_CHECKED = "Not cross-checked"
+NO_QUOTE = "No verified quote"
 NO_RESULT = "No result"
 
 STAGES = ("early", "spreading", "consensus", "fading")
@@ -48,6 +49,7 @@ class Result:
     final: Verdict | None
     opinions: dict[str, Verdict] = field(default_factory=dict)
     note: str = ""
+    blind: dict[str, Verdict] = field(default_factory=dict)  # answers before either saw the other
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -86,17 +88,21 @@ def parse(text: str, candidates: list[Candidate]) -> dict[str, Verdict]:
     return found
 
 
+def same_answer(a: Verdict, b: Verdict) -> bool:
+    return a.is_signal == b.is_signal and (not a.is_signal or a.stage == b.stage)
+
+
 def agree(a: Verdict, b: Verdict) -> bool:
-    if a.is_signal != b.is_signal:
-        return False
-    if not a.is_signal:
-        return True
     # A claimed signal needs a real quote from both sides.
-    return a.stage == b.stage and a.quote_verified and b.quote_verified
+    return same_answer(a, b) and (not a.is_signal or (a.quote_verified and b.quote_verified))
 
 
 def _payload(candidates: list[Candidate]) -> str:
-    return json.dumps([asdict(c) for c in candidates], ensure_ascii=False)
+    """Counts go in their own field, so a model cannot mistake them for text to quote."""
+    return json.dumps([{
+        "id": c.id, "theme": c.theme,
+        "measured_by_code": [e["text"] for e in c.evidence if e["kind"] == "count"],
+        "evidence": [e for e in c.evidence if e["kind"] != "count"]} for c in candidates], ensure_ascii=False)
 
 
 def load_prompt(name: str) -> str:
@@ -171,7 +177,8 @@ class CrossChecker:
             if a is None or b is None:
                 results[c.id] = self._single(c, a, "Second model gave no usable answer")
             elif agree(a, b):
-                results[c.id] = Result(c.id, c.theme, AGREED, a, {"primary": a, "second": b})
+                both = {"primary": a, "second": b}
+                results[c.id] = Result(c.id, c.theme, AGREED, a, both, blind=both)
             else:
                 open_items.append(c)
 
@@ -191,10 +198,15 @@ class CrossChecker:
             disputed = []
             for c in open_items:
                 opinions = {"primary": a2[c.id], "second": b2[c.id]}
+                blind = {"primary": first[c.id], "second": second[c.id]}
                 if not note and agree(a2[c.id], b2[c.id]):
-                    results[c.id] = Result(c.id, c.theme, AGREED_AFTER_DEBATE, a2[c.id], opinions)
+                    results[c.id] = Result(c.id, c.theme, AGREED_AFTER_DEBATE, a2[c.id], opinions, blind=blind)
+                elif not note and same_answer(a2[c.id], b2[c.id]):
+                    # Not a dispute: the answers match, but a quote is not in the sources.
+                    results[c.id] = Result(c.id, c.theme, NO_QUOTE, None, opinions,
+                                           "Both models gave the same answer, but a quote was not found in the sources", blind)
                 else:
-                    results[c.id] = Result(c.id, c.theme, DISPUTED, None, opinions, note)
+                    results[c.id] = Result(c.id, c.theme, DISPUTED, None, opinions, note, blind)
                     disputed.append(c)
             self._add_judge(disputed, results)
         return [results[c.id] for c in candidates]

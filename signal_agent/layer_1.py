@@ -128,7 +128,7 @@ def judge(candidates: list[Candidate], checker: CrossChecker | None) -> dict[str
             continue
         for c in batch:
             r = results[c.id].to_dict()
-            out[c.id] = {k: r[k] for k in ("tag", "final", "opinions", "note")} | {
+            out[c.id] = {k: r[k] for k in ("tag", "final", "opinions", "note", "blind")} | {
                 "level": signal_level(results[c.id], c), "evidence": c.evidence}
     return out
 

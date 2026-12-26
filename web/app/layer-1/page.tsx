@@ -14,7 +14,7 @@ function change(m?: Move) {
 
 function Theme({ name, r }: { name: string; r: Checked }) {
   const v = r.final;
-  const answer = v ? (v.is_signal ? `${r.level} signal, ${v.stage}` : "Not a real change") : r.tag === "Disputed" ? "The models disagree" : "Not judged";
+  const answer = v ? (v.is_signal ? `${r.level} signal, ${v.stage}` : "Not a real change") : r.tag === "Disputed" ? "The models disagree" : r.tag === "No verified quote" ? "Not shown as a signal" : "Not judged";
   const source = v?.quote_verified ? r.evidence.find((e) => e.kind !== "count" && e.text.toLowerCase().includes(v.quote.toLowerCase())) : undefined;
   return (
     <article className="theme">
