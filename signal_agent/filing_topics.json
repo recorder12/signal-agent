@@ -3,5 +3,6 @@
  {"id": "large-contract", "name": "Large contract", "phrases": ["awarded a contract", "contract award", "contract valued at", "purchase order", "supply agreement", "multi-year agreement", "long-term agreement", "offtake agreement"]},
  {"id": "capital-investment", "name": "Factory or equipment investment", "phrases": ["new manufacturing facility", "new production facility", "new factory", "new plant", "expand capacity", "capacity expansion", "expand production", "data center campus", "break ground", "broke ground", "groundbreaking"]},
  {"id": "supply-shortage", "name": "Supply shortage", "phrases": ["supply shortage", "shortage of", "supply constraint", "constrained supply", "supply constrained", "capacity constraint", "sold out", "on allocation"]},
- {"id": "acquisition", "name": "Merger or acquisition", "phrases": ["agreement and plan of merger", "definitive agreement to acquire", "agreed to acquire", "completed the acquisition", "completed its acquisition", "asset purchase agreement", "stock purchase agreement", "business combination agreement"]}
+ {"id": "acquisition", "name": "Merger or acquisition", "phrases": ["agreement and plan of merger", "definitive agreement to acquire", "agreed to acquire", "completed the acquisition", "completed its acquisition", "asset purchase agreement", "stock purchase agreement", "business combination agreement"]},
+ {"id": "memory", "name": "Memory", "phrases": ["Memory"]}
 ]
