@@ -1,147 +1,87 @@
-"""arXiv: counts, recent papers and phrases that are rising. No model involved."""
+"""arXiv: every new paper, through its bulk metadata service (OAI-PMH)."""
 from __future__ import annotations
 
 import re
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections import Counter
-from datetime import date, timedelta
+from datetime import date
+from typing import Iterator
 
 from .web import SourceError, fetch
 
-URL = "https://export.arxiv.org/api/query"
-NS = {"a": "http://www.w3.org/2005/Atom", "o": "http://a9.com/-/spec/opensearch/1.1/"}
+URL = "https://oaipmh.arxiv.org/oai"
+OAI = "{http://www.openarchives.org/OAI/2.0/}"
+AX = "{http://arxiv.org/OAI/arXiv/}"
 PAUSE = 3.1  # arXiv asks for three seconds between calls
-PAGE = 1000
-CATEGORIES = ["cs.CV", "cs.AR", "cs.DC", "cs.ET", "cs.RO", "cs.LG", "cs.AI", "eess.IV", "eess.SP",
-              "physics.optics", "physics.app-ph", "physics.ins-det", "cond-mat.mtrl-sci", "cond-mat.mes-hall"]
-
-# Function words and stock phrases of abstracts. They cannot start or end a phrase.
-STOP = set("""a an and any are as at be been both but by can could do does each for from has have how however if in
-into is it its may more most much new no not of on one only or our out over paper propose proposed show shows
-such than that the their them then there these they this those through to two under up us use used using via was we were
-what when where which while will with without within yet also across between among all based been during further high
-low large small many different existing recent novel approach method methods results result work study present
-introduce demonstrate achieve achieves improve improves significantly state-of-the-art experiments extensive
-respectively compared code available same uses""".split())
 
 
-def window(end: date, days: int) -> tuple[date, date]:
-    """`days` full days, the last one being `end`."""
-    return end - timedelta(days=days - 1), end
-
-
-def dates(start: date, end: date) -> str:
-    return f"submittedDate:[{start:%Y%m%d}0000 TO {end:%Y%m%d}2359]"
-
-
-def phrases(terms: list[str]) -> str:
-    return "(" + " OR ".join(f'ti:"{t}" OR abs:"{t}"' for t in terms) + ")"
-
-
-def query(search: str, start: int = 0, size: int = 1, get=fetch, sleep=time.sleep) -> tuple[int, list[dict]]:
-    url = f"{URL}?" + urllib.parse.urlencode({
-        "search_query": search, "start": start, "max_results": size,
-        "sortBy": "submittedDate", "sortOrder": "descending"})
-    for attempt in range(4):
-        sleep(PAUSE if attempt == 0 else 15 * 2 ** attempt)
+def _call(params: dict, get=fetch, sleep=time.sleep) -> ET.Element:
+    url = f"{URL}?{urllib.parse.urlencode(params)}"
+    for attempt in range(6):
+        sleep(PAUSE if attempt == 0 else min(300, 20 * 2 ** attempt))
         try:
-            total, papers = parse(get(url))
-        except SourceError:
-            if attempt == 3:
+            return ET.fromstring(get(url))
+        except SourceError as e:
+            if attempt == 5:
                 raise
-            continue
-        # arXiv sometimes answers with an empty page although results exist.
-        if papers or total <= start:
-            return total, papers
-    raise SourceError("arXiv returned an empty page for a query with results")
+            print(f"arXiv: {str(e)[:100]}, trying again")
+        except ET.ParseError as e:
+            if attempt == 5:
+                raise SourceError(f"arXiv reply was not valid XML: {e}") from e
+    raise AssertionError("unreachable")
 
 
-def parse(xml: bytes) -> tuple[int, list[dict]]:
-    try:
-        root = ET.fromstring(xml)
-    except ET.ParseError as e:
-        raise SourceError(f"arXiv reply was not valid XML: {e}") from e
-    total = root.findtext("o:totalResults", None, NS)
-    if total is None:
-        raise SourceError("arXiv reply had no total")
-    papers = []
-    for e in root.findall("a:entry", NS):
-        link = e.findtext("a:id", "", NS)
-        if "/api/errors" in link:
-            raise SourceError("arXiv rejected the query: " + e.findtext("a:summary", "", NS)[:120])
-        clean = lambda tag: re.sub(r"\s+", " ", e.findtext(tag, "", NS)).strip()
-        papers.append({"title": clean("a:title"), "text": clean("a:summary"),
-                       "url": link.replace("http://", "https://"), "date": clean("a:published")[:10]})
-    return int(total), papers
+def _clean(text: str | None) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
 
 
-def count(terms: list[str] | None, span: tuple[date, date], ask=query) -> int:
-    search = dates(*span) if terms is None else f"{phrases(terms)} AND {dates(*span)}"
-    return ask(search)[0]
+def _paper(record: ET.Element) -> dict | None:
+    m = record.find(f"{OAI}metadata/{AX}arXiv")
+    if m is None:  # a withdrawn record has no metadata
+        return None
+    get = lambda tag: _clean(m.findtext(AX + tag))
+    if not (get("id") and get("created") and get("categories")):
+        return None
+    return {"id": get("id"), "created": get("created")[:10], "category": get("categories").split()[0],
+            "title": get("title"), "text": get("abstract")}
 
 
-def all_papers(span: tuple[date, date], ask=query) -> list[dict]:
-    search = "(" + " OR ".join(f"cat:{c}" for c in CATEGORIES) + f") AND {dates(*span)}"
-    out: dict[str, dict] = {}
-    start, total = 0, 1
-    while start < total:
-        total, page = ask(search, start, PAGE)
-        if not page:
+def changed(start: date, end: date | None = None, get=fetch, sleep=time.sleep) -> Iterator[list[dict]]:
+    """Pages of papers added or changed in arXiv between two days, whenever they were first submitted."""
+    params = {"verb": "ListRecords", "metadataPrefix": "arXiv", "from": start.isoformat()}
+    if end:
+        params["until"] = end.isoformat()
+    while True:
+        root = _call(params, get, sleep)
+        error = root.find(f"{OAI}error")
+        if error is not None:
+            if error.get("code") == "noRecordsMatch":
+                return
+            raise SourceError(f"arXiv: {error.get('code')} {_clean(error.text)[:120]}")
+        records = root.find(f"{OAI}ListRecords")
+        if records is None:
+            raise SourceError("arXiv reply had no record list")
+        yield [p for p in map(_paper, records.findall(f"{OAI}record")) if p]
+        token = _clean(records.findtext(f"{OAI}resumptionToken"))
+        if not token:
+            return
+        params = {"verb": "ListRecords", "resumptionToken": token}
+
+
+def category_names(get=fetch, sleep=time.sleep) -> dict[str, str]:
+    """{"cs.CV": "Computer Vision and Pattern Recognition", ...} from arXiv's own list."""
+    names, params = {}, {"verb": "ListSets"}
+    while True:
+        root = _call(params, get, sleep)
+        for s in root.iter(f"{OAI}set"):
+            parts = (s.findtext(f"{OAI}setSpec") or "").split(":")
+            code = f"{parts[1]}.{parts[2]}" if len(parts) == 3 else parts[-1]
+            names[code] = _clean(s.findtext(f"{OAI}setName"))
+        token = _clean(root.findtext(f"{OAI}ListSets/{OAI}resumptionToken"))
+        if not token:
             break
-        out.update({p["url"]: p for p in page})
-        start += len(page)
-    if total and len(out) < total * 0.95:
-        raise SourceError(f"arXiv returned {len(out)} of {total} papers")
-    return list(out.values())
-
-
-def paper_phrases(paper: dict) -> set[str]:
-    found = set()
-    text = re.sub(r"\S*(?:https?:|www\.|\.com|\.io)\S*", " . ", f"{paper['title']}. {paper['text']}".lower())
-    for sentence in re.split(r"[.;:,()\[\]?!]\s|[.;:,()\[\]?!]$", text):
-        words = re.findall(r"[a-z][a-z0-9\-]*[a-z0-9]|\d+[a-z]+", sentence)
-        for n in (2, 3):
-            for i in range(len(words) - n + 1):
-                w = words[i:i + n]
-                if w[0] not in STOP and w[-1] not in STOP:
-                    found.add(" ".join(w))
-    return found
-
-
-def phrase_counts(papers: list[dict], minimum: int = 3) -> dict:
-    counts = Counter(p for paper in papers for p in paper_phrases(paper))
-    return {"papers": len(papers), "minimum": minimum,
-            "counts": {k: v for k, v in counts.items() if v >= minimum}}
-
-
-def rising(now: dict, base: list[dict], known: list[str], papers: list[dict], top: int = 10) -> list[dict]:
-    """Phrases in at least 12 papers this week and four times their usual share."""
-    base_papers = sum(b["papers"] for b in base)
-    if not base_papers or not now["papers"]:
-        return []
-    scale, rows = now["papers"] / base_papers, []
-    for phrase, n in now["counts"].items():
-        if n < 12 or any(k.lower() in phrase or phrase in k.lower() for k in known):
-            continue
-        # A phrase below the stored minimum is counted at that minimum, not at zero.
-        before = sum(b["counts"].get(phrase, b["minimum"] - 1) for b in base)
-        expected = before * scale
-        if n >= 4 * expected:
-            rows.append((n / expected, n, expected, phrase))
-    rows.sort(key=lambda r: (r[1] - r[2]) / r[2] ** 0.5, reverse=True)
-    out: list[dict] = []
-    for ratio, n, expected, phrase in rows:
-        # "a b" and "a b c" are usually one idea.
-        if any(phrase in o["phrase"] or o["phrase"] in phrase or len(set(phrase.split()) & set(o["phrase"].split())) > 1
-               for o in out):
-            continue
-        example = next((p for p in papers if phrase in f"{p['title']} {p['text']}".lower()), None)
-        if example is None:
-            continue
-        out.append({"phrase": phrase, "papers": n, "usual": round(expected, 1),
-                    "example": {"title": example["title"], "url": example["url"]}})
-        if len(out) == top:
-            break
-    return out
+        params = {"verb": "ListSets", "resumptionToken": token}
+    if len(names) < 50:
+        raise SourceError("arXiv category list looks incomplete")
+    return names

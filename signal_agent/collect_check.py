@@ -1,39 +1,36 @@
-"""Reads every Layer 1 source once and reports what came back. Uses no model and saves nothing."""
+"""Reads each source a little and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
 import sys
-from datetime import date
+import time
+from collections import Counter
+from datetime import date, timedelta
 
-from . import arxiv, layer_1, sec
+from . import arxiv
 
 
 def main() -> int:
-    today, failed = date.today(), 0
-    theme = next(t for t in layer_1.THEMES if t["id"] == "silicon-photonics")
-    span = arxiv.window(today, 28)
+    failed = 0
 
-    def themes():
-        out = layer_1.papers(today)
-        top = sorted(out["themes"].items(), key=lambda r: -abs(r[1]["z"]))[:12]
-        picked = [t["id"] for t in layer_1.pick(layer_1.THEMES, out["themes"], {})]
-        return f"{out['from']} to {out['to']}, {out['total']} papers, judged {picked}, top {top}"
+    def pages(start: date, end: date | None, limit: int):
+        t, n, months, late, size = time.time(), [], Counter(), 0, 0
+        for page in arxiv.changed(start, end):
+            n.append(len(page))
+            for p in page:
+                months[p["created"][:7]] += 1
+                size += len(p["text"]) + len(p["title"])
+                late += p["id"][:4].isdigit() and p["created"][2:4] + p["created"][5:7] > p["id"][:4]
+            if len(n) == limit:
+                break
+        return f"pages {n}, {time.time() - t:.0f}s, bytes {size}, created {months.most_common(8)}, created after id month {late}, sample {page[0]}"
 
-    def week():
-        out = layer_1.discover(today, {})
-        return f"{out['papers']} papers, {[(p['phrase'], p['papers'], p['usual']) for p in out['phrases']]}"
-
-    def filing():
-        total, hits = sec.search(theme["filings"], span)
-        found = sec.evidence(hits, theme["filings"], 2)
-        return f"{total} filings, {len(hits)} listed, {len(found)} passages, first {[(f['title'], f['text'][:160]) for f in found[:1]]}"
-
-    def paper():
-        total, rows = arxiv.query(f"{arxiv.phrases(theme['papers'])} AND {arxiv.dates(*span)}", 0, 3)
-        return f"{total} papers, all arXiv {arxiv.count(None, span)}, newest {rows[0]['date']} {rows[0]['title'][:80]}"
-
-    for name, job in (("arXiv theme", paper), ("SEC", filing), ("arXiv themes", themes), ("arXiv phrases", week)):
+    today = date.today()
+    for name, job in (("arXiv names", lambda: str(list(arxiv.category_names().items())[:170:8])),
+                      ("arXiv last days", lambda: pages(today - timedelta(days=2), None, 4)),
+                      ("arXiv two years ago", lambda: pages(date(2024, 12, 2), date(2024, 12, 31), 4)),
+                      ("arXiv bulk change", lambda: pages(date(2025, 6, 2), date(2025, 6, 30), 4))):
         try:
-            print(f"::notice title={name}::{job()}")
+            print(f"::notice title={name}::{job()[:1800]}")
         except Exception as e:
             failed = 1
             print(f"::error title={name}::{type(e).__name__}: {e}")
