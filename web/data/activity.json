@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-26T16:56:08+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "Guidewire Software, Inc.: Guidewire completed the acquisition of hyperexponential for a base purchase price of $1.7 billion in cash.",
+  "detail": "8-K filed 2026-12-16."
+ },
+ {
+  "at": "2026-12-26T16:56:08+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 0 new company filings",
+  "detail": "23 had a keyword and were judged. 1 new highlights."
+ },
+ {
   "at": "2026-12-26T16:40:42+00:00",
   "layer": 1,
   "kind": "check",
