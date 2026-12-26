@@ -1,74 +1,71 @@
 {
  "id": "2026-W51",
  "through": "2026-12-20",
- "written_at": "2026-12-26T21:47:26+00:00",
- "headline": "Humanoid robots and hollow-core fiber rise in patents and papers",
+ "written_at": "2026-12-26T21:51:35+00:00",
+ "headline": "Humanoid robots stand out, rising in both patents and papers",
  "summary": [
-  "Humanoid robots and hollow-core fiber (optical fiber with an air-filled center) are rising both in patent applications and in research papers.",
-  "In AI research, papers on recursive self improvement (systems that improve their own abilities) rose sharply over 13 weeks.",
-  "US postings for industrial and electrical engineering jobs are well above a year ago, in data that runs through 2026-12-04."
+  "\"Humanoid robot\" rose in patent applications, which reflect decisions from about 18 months ago, and also in research papers.",
+  "Fast-rising AI research phrases include \"recursive self improvement\", meaning systems that improve their own abilities.",
+  "Job postings through 2026-12-04 show engineering and production well above a year earlier."
  ],
  "sections": [
   {
-   "title": "Two topics show up in both patents and papers",
+   "title": "Two topics show up in two sources",
    "paragraphs": [
-    "Patent applications mentioning humanoid robots rose 327.6% over 52 weeks, to 122. Papers using the same words also rose over the same period, by 31.5%, to 580. The patents reflect decisions made about 18 months ago and do not show what companies are doing now.",
-    "Figure AI Inc. filed the most humanoid robot applications in the last four weeks of patent data, with 3. That is a very small count over a much shorter window than the 52-week rise.",
-    "Patent applications mentioning hollow-core fiber rose 114.1% over 52 weeks, to 138. Papers using the same words rose 26.3%, to 67."
+    "Published patent applications using \"humanoid robot\" numbered 122 over 52 weeks, a rise of 327.6% on the period before. Patents show what companies decided to protect about 18 months ago. Figure AI Inc. filed the most in the last four weeks alone, with only 3.",
+    "Research papers using \"humanoid robot\" numbered 580, up 31.5%. Papers reflect recently finished research. The match suggests lasting interest in the topic, but it does not show sales or working products.",
+    "\"Hollow core\" fiber, an optical fiber that guides light through an air-filled center, also rose in both sources. It appeared in 138 patent applications, up 114.1%, and in 67 papers, up 26.3%."
    ],
    "figure": "two_sources"
   },
   {
-   "title": "Other patent rises have no matching rise in papers",
+   "title": "AI research: new phrases are climbing",
    "paragraphs": [
-    "Applications mentioning retrieval-augmented generation (AI that looks up outside facts before answering) rose 213.3% over 52 weeks, to 384. Applications mentioning generative AI rose 113.7%, to 1321. Papers using these words were not rising over the same period.",
-    "Over the shorter 13-week window, applications mentioning lithium nickel, a compound commonly used in battery electrodes, rose 139.4%, to 64. They were up 693.1% on the same weeks a year earlier. Samsung SDI filed the most in the last four weeks, with only 5."
-   ],
-   "figure": "patents"
-  },
-  {
-   "title": "AI and astronomy research are moving",
-   "paragraphs": [
-    "Recursive self improvement appeared in 341 papers over 13 weeks, where 65.4 were expected. It was up 5019.9% on the same weeks a year earlier. Weight space programming (changing an AI model by editing its internal settings directly) appeared in 89 papers, up from 0.0 expected. The two judging models gave no verdict on either term.",
-    "Papers mentioning Gaia, a European star-mapping space observatory, reached 342 in four weeks, where 173.8 were expected. Both models see a real change, and one links it to a new data release called Gaia DR4. This is a signal about astronomy research, with no clear market meaning in the facts.",
-    "Camera trajectory control (steering the path of a virtual or real camera) also passed both models as a real change, after debate. It appeared in 62 papers in four weeks, up 84.5% on a year earlier. Both models still rate it unconfirmed, and no company filing used the phrase in the last 28 days."
+    "Over 13 weeks, \"recursive self improvement\" appeared in 341 papers against 65.4 expected. \"GPU hour\", a unit of computing time on graphics chips, appeared in 187 papers against 52.9 expected. The two models did not judge either phrase.",
+    "Both models saw a real change in \"token compression\", which cuts the data an AI model must process to save memory. Both also saw one in \"camera trajectory\", the path of a camera through a scene. Both topics are still rated unconfirmed."
    ],
    "figure": "papers"
   },
   {
-   "title": "Engineering and factory hiring stands out",
+   "title": "A space data release is driving astronomy papers",
    "paragraphs": [
-    "Indeed's index of job postings, through 2026-12-04, shows industrial engineering up 44.4% from a year earlier and electrical engineering up 37.2%.",
-    "Production and manufacturing postings were up 20.6% from a year earlier. Their latest four-week rise of 3.3% was the largest in two years. A posting shows that an employer wants to hire, not that anyone was hired."
+    "Both models rated Gaia, a European star-mapping mission, as an emerging signal. Papers using the word numbered 342 in four weeks against 173.8 expected. One model points to the new Gaia DR4 data release. This is a signal about science, and the facts show little commercial link."
    ],
-   "figure": "jobs"
+   "figure": ""
   },
   {
-   "title": "One very large raise for AI search",
+   "title": "Money and deals",
    "paragraphs": [
-    "A web search, not checked twice, says it builds a search engine for AI agents (software that carries out tasks on its own) and for AI language models.",
-    "VDYNE reported 105.1 million dollars sold. A web search says it develops a heart valve replacement delivered through a catheter, a thin tube."
+    "Duos Technologies reports it closed a $50 million bridge financing, a short-term loan or similar funding, for a 20 MW data center campus. Microbot Medical reports its first purchase order for multiple LIBERTY robotic systems used inside blood vessels, from its distribution partner in Israel."
    ],
    "figure": "raises"
+  },
+  {
+   "title": "Engineering hiring is well up on a year ago",
+   "paragraphs": [
+    "Indeed's index of job postings runs through 2026-12-04. Industrial engineering was up 44.4% from a year earlier, electrical engineering 37.2%, and production and manufacturing 20.6%. All postings were up 5.7%.",
+    "Postings show what employers want, not who they hired. The facts do not tie this rise to any technology in this report."
+   ],
+   "figure": "jobs"
   }
  ],
  "doubts": [
-  "The overlap between patents and papers rests on matching words. It does not show that the patents and the papers describe the same technology, and the patents are about 18 months old.",
-  "The total number of papers was up 86.7% over four weeks against a year earlier. Keyword changes are corrected for this, but such a large shift in the base could still distort comparisons.",
-  "The astronomy surge is tied largely to new data releases and may fade. The two models also judged the jump in brown dwarf papers (objects between planets and stars) as not a real change.",
-  "The AI paper terms with the biggest rises are new or narrow phrases. A rise may reflect new wording more than new work, and it shows research interest only."
+  "The patent and paper matches rest on shared words, which may not describe the same work.",
+  "The two models judged only some keywords, and they did not judge humanoid robots or hollow core fiber.",
+  "A large rise from a small starting count can fade quickly, and a rise in papers does not show demand.",
+  "Company filings and private raises are the companies' own statements."
  ],
  "watch": [
-  "Check whether recursive self improvement keeps rising in papers, and have the two models judge it.",
-  "Check whether humanoid robot and hollow-core fiber keep rising in both patents and papers.",
-  "Check the next Indeed data to see whether the rise in production and manufacturing postings holds.",
-  "Microbot Medical reports a first purchase order for multiple LIBERTY endovascular (inside blood vessels) robotic systems from its Israeli distributor. Look for further orders."
+  "Whether \"humanoid robot\" keeps rising in both patent applications and papers.",
+  "Whether company filings start to mention token compression or camera trajectory, which showed none in the last 28 days.",
+  "Whether Gaia papers stay high after the first reaction to the data release.",
+  "Whether newer Indeed data still shows engineering postings well above a year earlier."
  ],
  "check": {
   "second_model": true,
-  "sentences": 48,
-  "removed": 2,
-  "drafts": 1
+  "sentences": 39,
+  "removed": 1,
+  "drafts": 2
  },
  "tables": {
   "rising": [
@@ -1588,6 +1585,7 @@
   }
  ],
  "more_figures": [
+  "patents",
   "ai_jobs"
  ]
 }
