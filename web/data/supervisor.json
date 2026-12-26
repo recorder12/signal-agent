@@ -1,23 +1,33 @@
 {
- "at": "2026-12-26T19:17:40+00:00",
+ "at": "2026-12-26T19:42:29+00:00",
  "pass": 33,
  "fail": 1,
  "unknown": 0,
- "waiting": 2,
+ "waiting": 4,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "The numbers for papers, filings, funding, hiring and Census data all pass their checks. One published verdict, Camera trajectory, is called a spreading signal but gives no reason, so do not rely on it yet. Cross-check was also flagged in all seven earlier supervisor checks today, and no agent was restarted.",
+  "summary": "Every measured check that could run passed, and the counts match their outside sources. The cross-check verdicts need care: \"Camera trajectory\" is published as a signal with no reason. The last seven supervisor checks all flagged a Cross-check problem, and no agent was restarted.",
   "findings": [
    {
     "agent": "Cross-check",
-    "problem": "The Camera trajectory verdict is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" covered only 7 reasons for 8 verdicts.",
+    "problem": "\"Camera trajectory\" is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the reasons check covered only 7 reasons for 8 verdicts.",
     "serious": true
    },
    {
     "agent": "Cross-check",
-    "problem": "All seven earlier supervisor checks listed today, from 18:44 to 19:16 UTC, recorded a Cross-check problem, and none of them restarted an agent.",
+    "problem": "All seven earlier supervisor checks listed, from 18:50 to 19:17 UTC, report \"Cross-check: Claude found a problem\", and none restarted an agent.",
+    "serious": false
+   },
+   {
+    "agent": "Cross-check",
+    "problem": "\"Brown dwarf\" is rejected because new survey and data releases explain its surge, yet \"Gaia\" and \"Epoch astrometry\" are accepted as signals with reasons that also rest on Gaia data releases.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "Funding highlights Tractian Inc. as \"young\", founded 2025, while its own sources describe a $130M Series D at a $1.4B valuation, so the \"young\" label is doubtful.",
     "serious": false
    }
   ],
@@ -25,10 +35,16 @@
  },
  "checks": [
   {
+   "agent": "Patents",
+   "check": "Ran on time",
+   "status": "waiting",
+   "detail": "It has not published anything yet."
+  },
+  {
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Hiring",
@@ -52,7 +68,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Filings",
@@ -64,7 +80,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -112,13 +128,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-09-07, picked at random: 8,089 papers stored, 8,089 at arXiv."
+   "detail": "Week of 2025-06-30, picked at random: 5,174 papers stored, 5,174 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; GPT-6.2 53 shown, 53 found; Video large language model (Video LLM) 43 shown, 43 found; Epoch astrometry 43 shown, 43 found; Hand object interaction 45 shown, 45 found."
+   "detail": "Counted again a second way: Linear Gaussian 32 shown, 32 found; Camera trajectory 62 shown, 62 found; Physical plausibility 37 shown, 37 found; Keyframe 107 shown, 107 found; Video large language model (Video LLM) 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -130,7 +146,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; cs.RO, Tool call: 13 shown, 13 found; cs.CV, Action chunk: 15 shown, 15 found; astro-ph.SR, Astrometry: 47 shown, 47 found; quant-ph, magnet: 17 shown, 17 found; physics, energy dissipation: 17 shown, 17 found."
+   "detail": "42 fields. astro-ph, dormant black hole: 16 shown, 16 found; quant-ph, postprocessing: 12 shown, 12 found; astro-ph, Gaia: 334 shown, 337 found; astro-ph.HE, maximum mass: 14 shown, 13 found; cs.AI, Error propagation: 12 shown, 12 found; cond-mat.str-el, Hubbard: 70 shown, 71 found."
   },
   {
    "agent": "Cross-check",
@@ -172,7 +188,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -184,7 +200,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-01: 203 stored, 204 at SEC."
+   "detail": "2026-11-30: 137 stored, 134 at SEC."
   },
   {
    "agent": "Funding",
@@ -202,7 +218,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Personal Care & Home Health, Mechanical Engineering, Security & Public Safety, IT Systems & Solutions."
+   "detail": "Counted again from Indeed's file: Installation & Maintenance, Security & Public Safety, Medical Technician, Pharmacy."
   },
   {
    "agent": "Hiring",
@@ -211,10 +227,16 @@
    "detail": "2026-10: 7,739,000 shown, 7,739,000 at the St. Louis Fed. The industries add up to 7,740,000."
   },
   {
+   "agent": "Patents",
+   "check": "Application counts match USPTO",
+   "status": "waiting",
+   "detail": "No patents have been published yet."
+  },
+  {
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "151 MB of 512 MB used (30%)."
+   "detail": "152 MB of 512 MB used (30%)."
   },
   {
    "agent": "Weekly report",
@@ -226,7 +248,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.38 recorded, $4.26 shown at the last run, cap $20."
+   "detail": "$4.48 recorded, $4.26 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -238,10 +260,22 @@
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The Camera trajectory verdict is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the check \"Reasons fit the evidence\" covered only 7 reasons for 8 verdicts."
+   "detail": "\"Camera trajectory\" is published as a spreading signal, \"Agreed after debate\", but its reason is empty, and the reasons check covered only 7 reasons for 8 verdicts."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-26T19:42:29+00:00",
+   "pass": 33,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 4,
+   "problems": [
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-26T19:17:40+00:00",
    "pass": 33,
@@ -723,6 +757,7 @@
    "calls": 0.1,
    "hiring": 0.1,
    "verdicts": 0.1,
+   "patent_meta": 0.0,
    "raise_notes": 0.0,
    "filing_days": 0.0,
    "raise_meta": 0.0,
