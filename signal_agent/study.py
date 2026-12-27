@@ -11,10 +11,11 @@ import json
 import re
 import sys
 import time
+from math import log
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import communities as c, trends
+from . import communities as c, lasting, trends
 from .web import SourceError, fetch
 
 FOLDER = Path(__file__).resolve().parent.parent / "research"
@@ -113,12 +114,49 @@ def collect(part: str, get=fetch, sleep=time.sleep, clock=time.time) -> int:
     return 0 if len(done) == len(topics(part)) else 1
 
 
+def _weeks(volume: dict[str, int], day: str, n: int) -> list[int]:
+    first = trends.monday(date.fromisoformat(day))
+    return [volume[(first + timedelta(weeks=i)).isoformat()[:7]] for i in range(n)]
+
+
+def grade(rows: list[dict], volume: dict[str, int], rule: dict) -> dict:
+    """What the rule says about every topic, against what happened. Written before the sealed half was read."""
+    out: dict = {"rows": [{"name": r["words"], "from": r["from"], "stayed": lasted(r, volume), "weekly": r["people"]} for r in rows], "ages": {}}
+    stayed = [r["stayed"] for r in out["rows"]]
+    for age, w in rule["ages"].items():
+        signs = [lasting.signs(r["people"], r["fresh"], _weeks(volume, r["from"], int(age)), int(age)) for r in rows]
+        result = {}
+        for name, scores in (("rule", [lasting.score(s, w["weights"]) for s in signs]), ("size_alone", [w["size_alone"]["start"] + w["size_alone"]["small"] * s["small"] for s in signs])):
+            found, false = sum(s > 0 and y for s, y in zip(scores, stayed)), sum(s > 0 and not y for s, y in zip(scores, stayed))
+            good, bad = sum(stayed), len(stayed) - sum(stayed)
+            pairs = [(scores[i] > scores[j]) + 0.5 * (scores[i] == scores[j]) for i in range(len(rows)) for j in range(len(rows))
+                     if stayed[i] and not stayed[j] and abs(signs[i]["small"] - signs[j]["small"]) < log(2)]
+            result[name] = {"found": found, "stayed": good, "false_alarms": false, "faded": bad, "right": found + bad - false, "all": len(rows),
+                            "balanced": round((found / good + 1 - false / bad) / 2, 3), "same_size_pairs": round(sum(pairs) / len(pairs), 3) if pairs else None}
+            if name == "rule":
+                for row, s in zip(out["rows"], scores):
+                    row[f"said_{age}"] = s > 0
+        out["ages"][age] = result
+    first = out["ages"]["26"]
+    out["passed"] = first["rule"]["balanced"] >= 0.65 and first["rule"]["balanced"] > first["size_alone"]["balanced"] and (first["rule"]["same_size_pairs"] or 0) >= 0.6
+    return out
+
+
+def finished(r: dict, today: date) -> bool:
+    return trends.monday(date.fromisoformat(r["from"])) + timedelta(weeks=156) <= today.replace(day=1)
+
+
 if __name__ == "__main__":
     # The sealed half opens only when the rule has been written down.
     part = "sealed" if (FOLDER / "rule.json").exists() else "practice"
     try:
-        volume()
-        collect(part)
+        volumes = volume()
+        if collect(part) == 0 and part == "sealed" and not (FOLDER / "result.json").exists():
+            today = datetime.now(timezone.utc).date()
+            read = lambda half: [r for r in json.loads((FOLDER / f"{half}.json").read_text()) if finished(r, today)]
+            out = {half: grade(read(half), volumes, lasting.rule()) for half in ("sealed", "practice")} | {"read_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            (FOLDER / "result.json").write_text(json.dumps(out) + "\n")
+            print(f"::notice title=Sealed half::passed {out['sealed']['passed']} {out['sealed']['ages']}")
     except SourceError as e:
         print(f"::warning title=Study::{str(e)[:200]}")
     sys.exit(0)

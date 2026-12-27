@@ -1,6 +1,6 @@
 import json, unittest, urllib.parse
 
-from signal_agent import study
+from signal_agent import lasting, study
 
 
 class Study(unittest.TestCase):
@@ -27,6 +27,14 @@ class Study(unittest.TestCase):
         row = {"from": "2020-01-06", "posts_1": 50}
         self.assertFalse(study.lasted(row | {"posts_3": 100}, volume))
         self.assertTrue(study.lasted(row | {"posts_3": 160}, volume))
+
+    def test_grade_counts_both_kinds_of_mistake(self):
+        volume = {f"{y}-{m:02d}": 1000 for y in range(2019, 2025) for m in range(1, 13)}
+        row = lambda name, people, fresh, later: {"words": name, "from": "2020-01-06", "people": people, "fresh": fresh, "posts_1": 100, "posts_3": later}
+        rows = [row("quiet, people return", [4] * 52, [4] + [0] * 51, 200), row("loud, nobody returns", [300] * 4 + [5] * 48, [300] * 4 + [5] * 48, 10)]
+        out = study.grade(rows, volume, lasting.rule())
+        self.assertEqual([(r["stayed"], r["said_26"]) for r in out["rows"]], [(True, True), (False, False)])
+        self.assertEqual(out["ages"]["26"]["rule"]["right"], 2)
 
 
 if __name__ == "__main__":

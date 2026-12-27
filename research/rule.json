@@ -1,0 +1,32 @@
+{
+ "written": "2026-12-27, before the sealed half was read",
+ "tried": "About 60 rules and signs were compared on the practice half.",
+ "passes_if": "At 26 weeks, on the sealed half: the average of right among lasted and right among faded is 0.65 or more, it is better than size alone, and between topics of the same size it orders 0.60 or more of the pairs right.",
+ "if_not": "The site says that the test failed, and no topic is called a signal.",
+ "ages": {
+  "26": {
+   "weights": {
+    "start": 3.9492,
+    "small": 1.0168,
+    "back": 7.8367,
+    "growth": 0.2961
+   },
+   "size_alone": {
+    "start": 4.047,
+    "small": 0.7941
+   }
+  },
+  "52": {
+   "weights": {
+    "start": 3.4516,
+    "small": 1.0846,
+    "back": 9.456,
+    "growth": 0.5685
+   },
+   "size_alone": {
+    "start": 3.4883,
+    "small": 0.665
+   }
+  }
+ }
+}
