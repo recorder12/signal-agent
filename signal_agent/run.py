@@ -166,7 +166,7 @@ def run_spread() -> int:
 def run_shortage() -> int:
     db = need_database()
     models, previous = Models(db), read("shortage.json")
-    model = {"lite": models.lite, "haiku": models.haiku, "sonnet": models.sonnet if models.full else models.haiku} if models.ready else {}
+    model = {"lite": models.lite, "haiku": models.haiku, "sonnet": models.sonnet} if models.ready else {}
     result = shortage.run(previous, store.MongoDict(db.shortage), **model, known=shortage.from_layer_1(read("layer_1.json"), read("funding.json"), read("patents.json")))
     write("shortage.json", result, None)
     activity.append(DATA / "activity.json", activity.shortage_events(previous, result))

@@ -170,6 +170,19 @@ class Run(unittest.TestCase):
         self.assertEqual((models["lite"].calls, models["haiku"].calls), (0, 0))
         self.assertEqual(again["bottlenecks"][0]["name"], self.row["name"])
 
+    def test_a_broken_answer_does_not_tear_the_list_apart(self):
+        class Broken(Model):
+            def ask(self, rules, text, limit=0):
+                return type("R", (), {"text": '{"rows": [{"name": "Half'}) if "<facts>" in text else super().ask(rules, text, limit)
+        self.box.update({k: v for k, v in self.box.items()})
+        for k in [k for k in self.box if k.startswith("join:")]:
+            del self.box[k]
+        again = go(self.box, self.out, sonnet=Broken())["bottlenecks"][0]
+        self.assertEqual((again["name"], again["places"]), (self.row["name"], self.row["places"]))
+
+    def test_readable_rows_of_a_damaged_answer_are_kept(self):
+        self.assertEqual([r["name"] for r in sh._rows('{"rows": [{"name": "A", "facts": [1]}, {"name": "B" "facts": [2]}, {"name": "C", "facts": [3]}, {"na')], ["A", "C"])
+
     def test_lost_source_keeps_the_last_good_numbers(self):
         def web(url):
             if "wp.data" in url:
@@ -183,7 +196,7 @@ class Run(unittest.TestCase):
     def test_without_models_numbers_still_show(self):
         out = go(lite=None, haiku=None, sonnet=None)
         self.assertEqual({b["places"][0] for b in out["bottlenecks"]}, {"numbers"})
-        self.assertIn("could not be joined", out["note"])
+        self.assertIn("not joined", out["note"])
 
 
 class Refuses(Model):

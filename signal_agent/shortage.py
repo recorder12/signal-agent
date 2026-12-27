@@ -377,25 +377,61 @@ def news(box, model, today: date, sleep=time.sleep) -> dict:
 
 # ---- one product, all places -----------------------------------------------
 
-def join(facts: list[dict], names: list[str], model, cache) -> tuple[list[dict], str]:
-    """Different words for one product become one row. The model only sorts: it cannot add a fact or drop one unseen."""
-    rules, body = load_prompt("shortage_join"), json.dumps({"earlier_names": names, "facts": [{"n": i, "where": f["where"], "item": f["item"], "note": f.get("note", "")} for i, f in enumerate(facts)]}, ensure_ascii=False)
-    alone = lambda i: {"name": facts[i]["item"], "plain": "", "facts": [i]}
-    key = "join:" + hashlib.sha256((rules + body).encode()).hexdigest()[:24]
+def _rows(text: str) -> list[dict]:
+    """The rows of an answer. If one comma is wrong or the end is missing, the rows that can be read are kept."""
     try:
-        if key not in cache:
+        return _json(text)["rows"]
+    except (ValueError, KeyError, TypeError):
+        out = []
+        for m in re.finditer(r"\{[^{}]*\"facts\"[^{}]*\}", text):
+            try:
+                out.append(json.loads(m[0]))
+            except ValueError:
+                continue
+        return out
+
+
+def join(facts: list[dict], names: list[str], model, cache) -> tuple[list[dict], str]:
+    """Different words for one product become one row. The model only sorts: it cannot add a fact or drop one unseen.
+
+    What it sorted before is remembered. So a bad answer cannot tear the list apart, and only new words are left alone.
+    """
+    rules, body = load_prompt("shortage_join"), json.dumps({"earlier_names": names, "facts": [{"n": i, "where": f["where"], "item": f["item"], "note": f.get("note", "")} for i, f in enumerate(facts)]}, ensure_ascii=False)
+    key, known = "join:" + hashlib.sha256((rules + body).encode()).hexdigest()[:24], dict(cache["sorted"]) if "sorted" in cache else {}
+    rows, why = cache[key] if key in cache else [], ""
+    for _ in range(0 if rows or not facts else 2):
+        try:
             if model is None:
                 raise ModelError("no model is configured")
-            cache[key] = _json(model.ask(rules, f"<facts>\n{body}\n</facts>", 12_000).text)["rows"]
-        used, out = set(), []
-        for r in cache[key]:
-            mine = [n for n in dict.fromkeys(r.get("facts") or []) if isinstance(n, int) and 0 <= n < len(facts) and n not in used]
-            used |= set(mine)
-            if mine and str(r.get("name", "")).strip() and r.get("specific") is not False:
-                out.append({"name": str(r["name"]).strip()[:60], "plain": str(r.get("plain", ""))[:140], "facts": mine})
-        return out + [alone(i) for i in range(len(facts)) if i not in used], ""
-    except (ModelError, BudgetExceeded, ValueError, KeyError, TypeError, AttributeError) as e:
-        return [alone(i) for i in range(len(facts))], f"Names of the same product could not be joined ({type(e).__name__})."
+            rows = [r for r in _rows(model.ask(rules, f"<facts>\n{body}\n</facts>", 12_000).text) if isinstance(r, dict) and isinstance(r.get("facts"), list)]
+            if sum(len(r["facts"]) for r in rows) >= 0.8 * len(facts):
+                cache[key] = rows
+                break
+            why = "the answer was not complete"
+        except BudgetExceeded:
+            why = "the month's limit was reached"
+            break
+        except ModelError as e:
+            why = str(e)[:80]
+    used, out = set(), []
+    for r in rows:
+        mine = [n for n in dict.fromkeys(r["facts"]) if isinstance(n, int) and 0 <= n < len(facts) and n not in used]
+        used |= set(mine)
+        if mine and str(r.get("name", "")).strip() and r.get("specific") is not False:
+            out.append({"name": str(r["name"]).strip()[:60], "plain": str(r.get("plain", ""))[:140], "facts": mine})
+            known |= {f"{facts[n]['where']}:{facts[n]['item'].lower()}": [out[-1]["name"], out[-1]["plain"]] for n in mine}
+    if rows:
+        cache["sorted"] = known
+    by = {g["name"]: g for g in out}
+    for i, f in enumerate(facts):
+        if i in used:
+            continue
+        name, plain = known.get(f"{f['where']}:{f['item'].lower()}", (f["item"], ""))
+        if name not in by:
+            by[name] = {"name": name, "plain": plain, "facts": []}
+            out.append(by[name])
+        by[name]["facts"].append(i)
+    return out, f"New names were not joined this time ({why})." if why and key not in cache and facts else ""
 
 
 def first_name(company: str) -> str:
@@ -531,6 +567,11 @@ def run(previous: dict | None, box, *, lite=None, haiku=None, sonnet=None, known
     facts += [{"where": "news", "kind": r["kind"], "item": r["item"], "note": r["says"][:160], "row": r} for r in read["rows"]]
     groups, note = join(facts, [b["name"] for b in previous.get("bottlenecks", [])], sonnet, box) if facts else ([], "")
     rows = put_together(groups, facts)[:SHOWN]
+    # Shortages do not end all on one day. If most of them are gone, the sorting failed, and the last good list stays.
+    strong = lambda bs: {b["name"] for b in bs if b["places"] != ["numbers"]}
+    old = strong(previous.get("bottlenecks", []))
+    if len(old) >= 4 and len(old & strong(rows)) < len(old) / 3 and note:
+        return out | {k: previous[k] for k in previous if k not in ("run_at", "sources", "note")} | {"note": f"{note} The list of the last good run is shown."}
     looked = look_up(rows, box, haiku, today, sleep)
     doubt = solvers(rows, known or [], lite, haiku, box)
     was = {b["name"]: b for b in previous.get("bottlenecks", [])}

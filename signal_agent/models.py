@@ -84,6 +84,10 @@ class Gemini:
         return Reply(text, self.model, tokens_in, tokens_out, cost)
 
 
+class CutOff(ModelError):
+    """The answer used up its limit."""
+
+
 class Claude:
     """Every call goes through the budget. There is no way to call it without one."""
 
@@ -93,6 +97,13 @@ class Claude:
         self.api_key, self.model, self.budget, self.post = api_key, model, budget, post
 
     def ask(self, instructions: str, content: str, max_output_tokens: int = 4096) -> Reply:
+        """Thinking counts toward the limit, so an answer can be cut off or missing. Then it is asked once more with twice the room."""
+        try:
+            return self._ask(instructions, content, max_output_tokens)
+        except CutOff:
+            return self._ask(instructions, content, max_output_tokens * 2)
+
+    def _ask(self, instructions: str, content: str, max_output_tokens: int) -> Reply:
         reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens))
         system: dict = {"type": "text", "text": instructions}
         if len(instructions) >= CACHE_MIN_CHARS:
@@ -108,8 +119,10 @@ class Claude:
             raise
         used, cost = self._pay(reservation, data, instructions)
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+        if data.get("stop_reason") == "max_tokens":
+            raise CutOff(f"Claude's answer was cut off at {max_output_tokens} tokens")
         if not text:
-            raise ModelError("Claude returned no text")
+            raise ModelError(f"Claude returned no text, stop reason {data.get('stop_reason')}")
         return Reply(text, self.model, *used, cost)
 
     def _pay(self, reservation: float, data: dict, instructions: str) -> tuple[tuple[int, int], float]:
@@ -132,14 +145,15 @@ class Claude:
         messages, found = [{"role": "user", "content": content}], {}
         tokens_in = tokens_out = total = 0
         for last in (False, True):
+            limit = max_output_tokens * (2 if last else 1)
             # Pages found on the way count as input, so far more is reserved than the question itself needs.
-            reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens)
+            reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, limit)
                                               + cost_usd(self.model, 150_000, 0) + (0 if last else searches * WEB_SEARCH_USD))
             try:
                 data = self.post(
                     "https://api.anthropic.com/v1/messages",
                     {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
-                    {"model": self.model, "max_tokens": max_output_tokens, "system": instructions, "messages": messages,
+                    {"model": self.model, "max_tokens": limit, "system": instructions, "messages": messages,
                      "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": searches}]}
                     | ({"tool_choice": {"type": "none"}} if last else {}))
             except Rejected:

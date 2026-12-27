@@ -135,6 +135,16 @@ class LookupTests(unittest.TestCase):
         self.assertAlmostEqual(budget.spent(), 0.0201)
         self.assertAlmostEqual(reply.cost_usd, 0.0201)
 
+    def test_a_cut_off_answer_is_asked_again_with_more_room(self):
+        import tempfile, pathlib
+        budget, limits = Budget(FileLedger(pathlib.Path(tempfile.mkdtemp()) / "b.json"), 20, lambda: "2026-12", "claude"), []
+
+        def post(url, headers, body, **k):
+            limits.append(body["max_tokens"])
+            done = len(limits) > 1
+            return {"id": "x", "usage": {"input_tokens": 10, "output_tokens": 10}, "stop_reason": "end_turn" if done else "max_tokens", "content": [{"type": "thinking", "thinking": ""}] + ([{"type": "text", "text": "{}"}] if done else [])}
+        self.assertEqual((Claude("k", HAIKU, budget, post=post).ask("i", "c", 1000).text, limits), ("{}", [1000, 2000]))
+
     def test_a_search_without_an_answer_is_asked_once_more(self):
         import tempfile, pathlib
         sent = []

@@ -3,6 +3,7 @@
 - Python agents in `signal_agent/`, prompts in `prompts/*.md`, Next.js site in `web/`. No agent framework: keep it that way.
 - Test: `python -m unittest discover -s tests`. Build: `cd web && npm run build`. Run both before a commit.
 - Layers: 1 Technology (built: papers, company filings, funding, hiring, patents), 2 Spread (built: communities and experts), 3 Formation (built), 4 Bottlenecks (built). The site only reads `web/data/*.json`; agents write it.
+- Claude thinks by default, and thinking counts toward `max_tokens`. `Claude.ask` asks a cut-off answer again with twice the room. Test new prompts also in economy mode, which starts at 60% of the budget and uses Haiku.
 - Every Claude and Gemini API call goes through its own `Budget` ($20 a month each, hard cap). Never add a call that skips it. Prices live in `pricing.py`.
 - Layer 1 has no list of topics. Everything new is counted (`phrases.py`, `trends.py`), and models only clean names and judge what the numbers picked. Never add preset themes.
 - Keywords are also counted inside each field with 60 or more papers a week (`paper_field_weeks`). The fields come from the data.
