@@ -135,6 +135,11 @@ def spread_events(before: dict | None, after: dict) -> list[dict]:
             add("change", f"{t['name']}: several signs at once", f"Score {t['score']}. Rising in {where}, named by {t['expert_count']} experts, and the public is just starting to look.")
         elif t["signal"] and not was.get("signal"):
             add("change", f"{t['name']} passed all four tests", f"Score {t['score']}. Rising in {where}.")
+    shown = {t["phrase"]: t for t in after["topics"]}
+    for phrase, t in old.items():
+        now = shown.get(phrase, {})
+        if (t["signal"] or t["jackpot"]) and not (now.get("signal") or now.get("jackpot")):
+            add("change", f"{t['name']} no longer passes the tests", f"Score {now['score']}, {t['score']} before." if now else "It is not followed any more.")
     if after.get("through") != before.get("through"):
         early = [t["name"] for t in after["topics"] if t["stage"] == "early"]
         add("check", f"Communities counted through {after['through']}", f"{len(early)} topics rise slowly" + (f": {', '.join(early[:5])}." if early else "."))

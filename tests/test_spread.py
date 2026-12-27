@@ -145,6 +145,8 @@ class Run(unittest.TestCase):
     def test_events(self):
         titles = [e["title"] for e in activity.spread_events(None, self.out)]
         self.assertTrue(any("several signs" in t for t in titles), titles)
+        later = self.out | {"topics": [t for t in self.out["topics"] if t["phrase"] != "glass weaving"]}
+        self.assertIn("Glass weaving no longer passes the tests", [e["title"] for e in activity.spread_events(self.out, later)])
 
 
 class SecondLook(unittest.TestCase):
