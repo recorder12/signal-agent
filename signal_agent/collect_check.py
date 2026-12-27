@@ -1,69 +1,62 @@
-"""Tries possible new sources once and reports what came back. Uses no model and saves nothing."""
+"""Tries the sources planned for Layer 4 once and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
 import json
 import sys
 import time
-from datetime import datetime, timezone
 
-from . import communities as c, store
 from .web import fetch
 
-FORUMS = ["https://labautomation.io", "https://forum.image.sc", "https://discuss.pytorch.org", "https://forum.kicad.info", "https://community.openenergymonitor.org", "https://forum.opencores.org", "https://discuss.ai.google.dev", "https://forum.qiskit.org", "https://forum.arduino.cc"]
-FEEDS = ["https://karpathy.bearblog.dev/feed/", "https://www.righto.com/feeds/posts/default", "https://www.blopig.com/blog/feed/", "https://evjang.com/feed.xml", "https://www.writingruxandrabio.com/feed", "https://eugeneyan.com/rss/",
-         "https://huyenchip.com/feed.xml", "https://www.ben-evans.com/benedictevans?format=rss", "https://thezvi.wordpress.com/feed/", "https://www.zach.be/feed", "https://www.lesswrong.com/feed.xml?view=curated"]
+PLAIN = ["https://download.bls.gov/pub/time.series/wp/", "https://download.bls.gov/pub/time.series/pc/", "https://download.bls.gov/pub/time.series/wp/wp.item",
+         "https://www.federalreserve.gov/releases/g17/ipdisk/utl_sa.txt", "https://www.census.gov/econ_datasets/", "https://www.census.gov/econ/currentdata/datasets/M3ADV-mf.zip", "https://www.census.gov/econ_getzippedfile/?programCode=M3",
+         "https://www.census.gov/econ/currentdata/datasets/", "https://api.census.gov/data/timeseries/eits/m3?get=cell_value,data_type_code,time_slot_id,error_data,category_code,seasonally_adj&time=2026-10"]
 
 
-def forums() -> str:
+def pages() -> str:
     out = []
-    for url in FORUMS:
+    for u in PLAIN:
         time.sleep(1)
         try:
-            d = json.loads(fetch(url + "/about.json"))["about"]["stats"]
-            posts = json.loads(fetch(url + "/posts.json"))["latest_posts"]
-            out.append(f"{url} people/30d {d.get('participating_users_30_days')} posts/30d {d.get('posts_30_days')} read {len(posts)}")
+            raw = fetch(u)
+            out.append(f"{u[8:]} {len(raw)} bytes: {raw[:350]!r}" if len(raw) < 3_000_000 else f"{u[8:]} {len(raw)} bytes {raw[:120]!r}")
         except Exception as e:
-            out.append(f"{url} {str(e)[:70]}")
+            out.append(f"{u[8:]} {str(e)[:120]}")
     return " | ".join(out)
 
 
-def feeds() -> str:
+def filings() -> str:
     out = []
-    for url in FEEDS:
-        try:
-            rows = c.feed(fetch(url))
-            out.append(f"{url} {len(rows)} newest {max(r['at'] for r in rows)}")
-        except Exception as e:
-            out.append(f"{url} {str(e)[:70]}")
+    for q in ("supply shortage", "capacity constrained", "longer lead times", "supply constraints", "sold out", "on allocation", "demand exceeds supply", "extended lead times", "component shortages"):
+        for a, b in (("2026-10-01", "2026-12-26"), ("2025-10-01", "2025-12-26")):
+            time.sleep(0.3)
+            try:
+                d = json.loads(fetch(f"https://efts.sec.gov/LATEST/search-index?q=%22{q.replace(' ', '%20')}%22&forms=10-Q,10-K,8-K&dateRange=custom&startdt={a}&enddt={b}"))
+                h = d["hits"]
+                out.append(f"{q} {a[:4]}: {h['total']}" + (f" {json.dumps(h['hits'][0]['_source'])[:500]} {list(d.get('aggregations', {}))}" if q == "supply shortage" and a[:4] == "2026" else ""))
+            except Exception as e:
+                out.append(f"{q} {str(e)[:100]}")
     return " | ".join(out)
 
 
-def odd_rows() -> str:
-    a, found, bad, empty = int(datetime(2026, 6, 22, tzinfo=timezone.utc).timestamp()), 0, [], []
-    for i in range(84 * 2):
-        time.sleep(0.3)
-        x = a + i * 3600
-        d = json.loads(fetch(f"https://hn.algolia.com/api/v1/search_by_date?tags=(story,comment)&hitsPerPage=1000&attributesToHighlight=none&attributesToRetrieve=author,created_at_i,title,story_id&numericFilters=created_at_i%3E%3D{x},created_at_i%3C{x + 3600}"))
-        if "nbHits" not in d:
-            empty.append(str(d)[:150])
-            continue
-        found += len(d["hits"])
-        bad += [h for h in d["hits"] if "author" not in h or "created_at_i" not in h]
-    return f"{found} rows, {len(bad)} without author or time {bad[:3]}, {len(empty)} other answers {empty[:2]}"
-
+def news() -> str:
+    out = []
+    for q in ("%22supply%20shortage%22", "%22in%20short%20supply%22", "%22shortage%20of%22%20sourcecountry:US"):
+        time.sleep(6)
+        try:
+            d = json.loads(fetch(f"https://api.gdeltproject.org/api/v2/doc/doc?query={q}%20sourcelang:english&mode=artlist&maxrecords=250&timespan=7d&format=json"))
+            a = d.get("articles", [])
+            out.append(f"{q} {len(a)} articles, {len({x['domain'] for x in a})} sites: {[x['title'][:90] for x in a[:12]]}")
+        except Exception as e:
+            out.append(f"{q} {str(e)[:150]}")
+    return " | ".join(out)
 
 
 def main() -> int:
-    failed = 0
-    for name, job in (("Forums", forums), ("Feeds", feeds), ("Hacker News", odd_rows)):
-        try:
-            text = " ".join(job().split())
-            for i in range(0, min(len(text), 12000), 3000):
-                print(f"::notice title={name}::{text[i:i + 3000]}")
-        except Exception as e:
-            failed = 1
-            print(f"::error title={name}::{type(e).__name__}: {str(e)[:500]}")
-    return failed
+    for name, job in (("Numbers", pages), ("Filings", filings), ("News", news)):
+        text = " ".join(job().split())
+        for i in range(0, min(len(text), 12000), 3000):
+            print(f"::notice title={name}::{text[i:i + 3000]}")
+    return 0
 
 
 if __name__ == "__main__":
