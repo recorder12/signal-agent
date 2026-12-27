@@ -1,61 +1,35 @@
 {
- "at": "2026-12-27T21:30:13+00:00",
- "pass": 63,
+ "at": "2026-12-27T21:49:33+00:00",
+ "pass": 62,
  "fail": 3,
  "unknown": 0,
  "waiting": 0,
- "restarted": [
-  "Weekly report"
- ],
+ "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Every automated check passed, and the counts, dates and totals I could compare agree with their sources. The Layer 4 shortage ranking has a problem, though: a bottleneck's direction contradicts its own voice counts, and the row flipped twice in twelve minutes. The weekly report's headline depends on that row, so the headline cannot yet be relied on.",
+  "summary": "Most agents' numbers and sources check out, and Layer 4's memory-chip row is back after a mistaken withdrawal. The weekly report is the problem: it is missing from the site, and its headline figure was written from the run that lost that row.",
   "findings": [
    {
-    "agent": "Layer 4",
-    "problem": "Memory chips is labelled 'worse' but its voices are 8 worse, 19 steady and 2 easing; Electronic components is also labelled 'worse' with 1 worse against 5 steady.",
-    "serious": true
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Memory chips was dropped at 20:31:44 and re-added at 20:43:40 with no new evidence recorded, and the weekly report headline naming memory as the top bottleneck was written at 20:31:50.",
+    "agent": "Weekly report",
+    "problem": "The check that every report is kept failed: 2026-W51-r4 is in the database but not on the site.",
     "serious": true
    },
    {
     "agent": "Weekly report",
-    "problem": "The claim '19 companies report memory shortages' matches Layer 4's 'steady' voice count, not its 'worse' count, and the companies list for memory holds only 3 names.",
+    "problem": "The published report says 19 companies report memory shortages, but Layer 4 now counts 22, and the report was written minutes after Layer 4 withdrew the memory-chip row.",
     "serious": true
    },
    {
     "agent": "Layer 4",
-    "problem": "Memory chips reports 29 voices but said_by 22, and Copper mine supply and Diesel fuel report voices with said_by 0.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Bottleneck names are cut off mid-word on the site ('...modules and consu', '...oil seed ca').",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "The 301 and 8 filings reported as unjudged earlier now show 'left 0' with 'read 0' of 641 found, and no log entry records how they were resolved.",
-    "serious": false
-   },
-   {
-    "agent": "Hiring",
-    "problem": "The all-postings value is published as 107.6, but the check read 107.13 on the site; the gap is within tolerance but unexplained.",
+    "problem": "The name of the circuit-board row is cut off mid-word ('...modules and consu'), so the site shows an unfinished name.",
     "serious": false
    }
   ],
   "orders": [
    {
-    "agent": "Layer 4",
-    "why": "Memory direction contradicts its voices, and the row flipped in twelve minutes."
-   },
-   {
     "agent": "Weekly report",
-    "why": "Headline relies on the Layer 4 memory row, which needs fixing first."
+    "why": "Publish the missing r4 and rewrite the memory-chip figure from current data."
    }
   ]
  },
@@ -88,7 +62,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 4 hours ago."
+   "detail": "Last successful run ended 5 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -202,13 +176,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-04-06, picked at random: 6,529 papers stored, 6,529 at arXiv."
+   "detail": "Week of 2025-10-20, picked at random: 5,762 papers stored, 5,761 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found; Camera trajectory 62 shown, 62 found; Physical plausibility 37 shown, 37 found; Graviton 96 shown, 96 found."
+   "detail": "Counted again a second way: GPT-6.2 53 shown, 53 found; Gaia 342 shown, 344 found; Linear Gaussian 32 shown, 32 found; Astrometry 135 shown, 135 found; reflection symmetry 37 shown, 37 found."
   },
   {
    "agent": "Layer 1",
@@ -220,7 +194,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. gr-qc, waveform model: 26 shown, 26 found; gr-qc, Black hole horizon: 16 shown, 16 found; hep-th, Oscillator: 16 shown, 16 found; cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; cs, token compression: 37 shown, 37 found; quant-ph, postprocessing: 12 shown, 12 found."
+   "detail": "42 fields. cs.AI, visual question answering: 12 shown, 12 found; cs, ACL2: 16 shown, 16 found; math.AP, homogeneous Neumann boundary: 13 shown, 13 found; cs.CV, spatial localization: 20 shown, 20 found; astro-ph.HE, Gaia: 13 shown, 13 found; math, cokernel: 23 shown, 23 found."
   },
   {
    "agent": "Cross-check",
@@ -262,7 +236,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -274,7 +248,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-11-30: 137 stored, 134 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -292,7 +266,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Childcare, Human Resources, Administrative Assistance, Therapy."
+   "detail": "Counted again from Indeed's file: Installation & Maintenance, Legal, Therapy, Software Development."
   },
   {
    "agent": "Hiring",
@@ -310,13 +284,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-06-05, picked at random: 9,065 stored, 9,065 in USPTO's search."
+   "detail": "2025-10-23, picked at random: 6,516 stored, 6,516 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Language model 492 shown, 492 found; Voltage regulator 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; Nanowire 35 shown, 35 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Center cooling system 34 shown, 34 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -328,7 +302,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Qwen4 35B 46 shown, 45 found; GPT-6.3 Astra 69 shown, 69 found; discrete log 43 shown, 43 found."
+   "detail": "Different people in each of four weeks, counted a second way: Gemini Neon 109 shown, 109 found; Qwen4-35B-A3B 84 shown, 87 found; GPT-6.3 Astra 69 shown, 69 found."
   },
   {
    "agent": "Layer 2",
@@ -346,7 +320,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Scott Aaronson's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -358,13 +332,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
+   "detail": "Swine feed, supplements, concentrates, and premixes: 36.9% in a year shown, 36.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
+   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -394,13 +368,13 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Espey Mfg & Electronics Corp: ESP shown, ESP in the SEC's record of ESPEY MFG & ELECTRONICS CORP."
+   "detail": "Hain Celestial Group Inc: HAIN shown, HAIN in the SEC's record of HAIN CELESTIAL GROUP INC."
   },
   {
    "agent": "Weekly report",
    "check": "Every report is kept",
-   "status": "pass",
-   "detail": "3 on the site, 2 also in the database."
+   "status": "fail",
+   "detail": "3 on the site, 3 also in the database. Missing on the site: 2026-W51-r4."
   },
   {
    "agent": "Database",
@@ -430,34 +404,42 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$12.90 recorded, $12.86 shown at the last run, cap $20."
+   "detail": "$13.15 recorded, $12.86 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.26 recorded, $1.26 shown at the last run, cap $20."
-  },
-  {
-   "agent": "Layer 4",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "Memory chips is labelled 'worse' but its voices are 8 worse, 19 steady and 2 easing; Electronic components is also labelled 'worse' with 1 worse against 5 steady."
-  },
-  {
-   "agent": "Layer 4",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "Memory chips was dropped at 20:31:44 and re-added at 20:43:40 with no new evidence recorded, and the weekly report headline naming memory as the top bottleneck was written at 20:31:50."
+   "detail": "$1.28 recorded, $1.26 shown at the last run, cap $20."
   },
   {
    "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The claim '19 companies report memory shortages' matches Layer 4's 'steady' voice count, not its 'worse' count, and the companies list for memory holds only 3 names."
+   "detail": "The check that every report is kept failed: 2026-W51-r4 is in the database but not on the site."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The published report says 19 companies report memory shortages, but Layer 4 now counts 22, and the report was written minutes after Layer 4 withdrew the memory-chip row."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T21:49:33+00:00",
+   "pass": 62,
+   "fail": 3,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Weekly report: Every report is kept",
+    "Weekly report: Claude found a problem",
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T21:30:13+00:00",
    "pass": 63,
@@ -1479,9 +1461,9 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 249.0,
+  "used_mb": 249.1,
   "limit_mb": 512,
-  "share": 0.486,
+  "share": 0.487,
   "parts_mb": {
    "paper_field_weeks": 61.3,
    "papers": 55.9,
@@ -1496,8 +1478,8 @@
    "filings": 0.9,
    "keyword_names": 0.8,
    "shortage": 0.7,
+   "reports": 0.5,
    "calls": 0.4,
-   "reports": 0.3,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
    "companies": 0.1,
