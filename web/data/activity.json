@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-27T20:43:40+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Memory chips is running short",
+  "detail": "Seen in companies and news."
+ },
+ {
+  "at": "2026-12-27T20:43:40+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Printed circuit assemblies, loaded boards, modules and consu is running short",
+  "detail": "Seen in numbers and companies."
+ },
+ {
   "at": "2026-12-27T20:31:50+00:00",
   "layer": 0,
   "kind": "change",
