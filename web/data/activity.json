@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-27T20:45:41+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "change",
+  "title": "3 companies are now named by more than one layer",
+  "detail": "Apple Inc., Dell Products L.P., QUALCOMM Incorporated."
+ },
+ {
+  "at": "2026-12-27T20:45:41+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "check",
+  "title": "170 companies in the search",
+  "detail": "12 are new."
+ },
+ {
   "at": "2026-12-27T20:43:40+00:00",
   "layer": 4,
   "agent": "Layer 4",
