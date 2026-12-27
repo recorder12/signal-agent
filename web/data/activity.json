@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-27T15:46:28+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "error",
+  "title": "The orders source could not be read",
+  "detail": "The orders file had an unknown layout"
+ },
+ {
   "at": "2026-12-27T15:28:57+00:00",
   "layer": 0,
   "kind": "change",
