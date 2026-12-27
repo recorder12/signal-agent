@@ -418,7 +418,8 @@ def put_together(groups: list[dict], facts: list[dict]) -> list[dict]:
                 worse, easing = sum(r["way"] == "worse" for r in rows), sum(r["way"] == "easing" for r in rows)
                 votes.append("worse" if worse > len(rows) / 2 else "easing" if easing > len(rows) / 2 else "steady")
         up, down = votes.count("worse"), votes.count("easing")
-        out.append({"name": g["name"], "plain": g["plain"], "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
+        voices = [r["way"] for r in (*numbers, *companies, *reports)]
+        out.append({"name": g["name"], "plain": g["plain"], "voices": {w: voices.count(w) for w in ("worse", "steady", "easing")}, "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
                     "numbers": numbers[:6], "companies": companies, "news": reports[:8]})
     strength = lambda b: (len(b["places"]), len(b["companies"]) + len(b["news"]), max([n["beats"] for n in b["numbers"]], default=0), max([n["year"] for n in b["numbers"]], default=0))
     return sorted(out, key=strength, reverse=True)

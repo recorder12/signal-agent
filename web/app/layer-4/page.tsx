@@ -18,7 +18,7 @@ function Row({ b }: { b: Bottleneck }) {
   return (
     <li>
       <div className="head"><h3>{b.name}</h3><span className="score"><b>{b.places.length}</b> of 3 places</span></div>
-      <p>{b.plain && `${b.plain.replace(/\.$/, "")}. `}<b>{WAY[b.way]}.</b> Seen in {b.places.map((p) => PLACE[p]).join(b.places.length > 2 ? ", " : " and ")}.</p>
+      <p>{b.plain && `${b.plain.replace(/\.$/, "")}. `}<b>{WAY[b.way]}.</b> Seen in {b.places.map((p) => PLACE[p]).join(b.places.length > 2 ? ", " : " and ")}.{b.voices && b.voices.worse + b.voices.easing > 0 && ` Of ${b.voices.worse + b.voices.steady + b.voices.easing} pieces of evidence, ${b.voices.worse} say worse and ${b.voices.easing} say easing.`}</p>
       {b.note?.why && <p>{b.note.why} {b.note.source && <a href={b.note.source.url}>{b.note.source.title}</a>}</p>}
       {b.numbers.length > 0 && <ul className="plainlist">{b.numbers.slice(0, 3).map((n) => <li key={n.series}><Line values={n.line} /> {n.name}: {said(n)}</li>)}</ul>}
       {b.said_by + b.news.length > 0 && <details><summary>Evidence: {b.said_by} {b.said_by === 1 ? "company" : "companies"}, {b.news.length} {b.news.length === 1 ? "report" : "reports"}</summary>

@@ -164,6 +164,11 @@ def shortage_events(before: dict | None, after: dict) -> list[dict]:
         was = old.get(b["name"])
         if was and was["way"] == "worse" and b["way"] == "easing" and len(b["places"]) >= 2:
             add("change", f"The shortage of {b['name']} is easing")
+    failed = after["filings"].get("failed", 0)
+    if failed:
+        add("check", f"{failed} filings could not be judged", "They are asked about again in the next run.")
+    for name in [n for n, b in old.items() if len(b["places"]) >= 2 and n not in {x["name"] for x in after["bottlenecks"]}][:3]:
+        add("change", f"{name} is not listed any more", "Its evidence ended, or it is now part of another row.")
     if not events:
         add("check", "Shortages checked", f"{len(after['bottlenecks'])} are followed, and nothing important changed.")
     return events

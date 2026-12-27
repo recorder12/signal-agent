@@ -690,7 +690,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if short and short.get("bottlenecks"):
         out["Layer 4"] = {k: short[k] for k in ("run_at", "sources", "numbers", "filings", "news", "note")} | {"bottlenecks": [
-            {k: b[k] for k in ("name", "plain", "places", "way", "said_by")} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
+            {k: b[k] for k in ("name", "plain", "places", "way", "voices", "said_by") if k in b} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
              "companies": [{k: c[k] for k in ("company", "item", "side", "quote")} for c in b["companies"][:3]], "news": [{k: n[k] for k in ("item", "says", "date", "title")} for n in b["news"][:3]],
              "solvers": [s["name"] for s in b["solvers"]], "next": [n["item"] for n in (b["note"] or {}).get("next", [])]} for b in short["bottlenecks"][:15]]}
     if spread and spread.get("topics"):
