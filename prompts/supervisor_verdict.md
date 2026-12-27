@@ -23,4 +23,4 @@ Rules:
 Return only JSON:
 {"verdict": "trust", "summary": "2 or 3 short plain sentences for the owner", "findings": [{"agent": "Layer 1", "problem": "one sentence", "serious": true}], "orders": [{"agent": "Layer 1", "why": "at most 15 words"}]}
 
-`verdict` is one of: trust, careful, do_not_trust. `agent` is one of: Layer 1, Filings, Funding, Hiring, Patents, Layer 2, Layer 3, Weekly report, Cross-check, Activity log, Budget.
+`verdict` is one of: trust, careful, do_not_trust. `agent` is one of: Layer 1, Filings, Funding, Hiring, Patents, Layer 2, Layer 3, Layer 4, Weekly report, Cross-check, Activity log, Budget.

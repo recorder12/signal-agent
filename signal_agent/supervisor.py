@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import hashlib
+import html
 import json
 import os
 import random
@@ -22,7 +23,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import communities, filings, layer_3, report, trends, uspto
+from . import communities, filings, hiring, layer_3, report, shortage, trends, uspto
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
@@ -31,9 +32,9 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
-BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3"}
+BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3", 4: "Layer 4"}
 SLACK = timedelta(minutes=2)
 
 
@@ -390,6 +391,51 @@ def check_patents(notes: Notes, data: dict | None, box: dict | None, on_day=uspt
     notes.attempt(name, "Keyword counts are right", words)
 
 
+def check_shortage(notes: Notes, data: dict | None, get=fetch, pick=random.sample, bls=None) -> None:
+    name = "Layer 4"
+    if not data:
+        notes.add(name, "Every source was read", WAITING, "Nothing has been published yet.")
+        return
+    bad = [f"{k}: {s['message'][:80]}" for k, s in data["sources"].items() if s["status"] != "ok"]
+    notes.test(name, "Every source was read", not bad, f"{len(data['sources']) - len(bad)} of {len(data['sources'])} sources were read." + (f" {'; '.join(bad)}" if bad else ""))
+    rows = data["bottlenecks"]
+
+    def price():
+        found = [n for b in rows for n in b["numbers"] if n["kind"] == "price"]
+        if not found:
+            return True, "No price is shown."
+        n = pick(found, 1)[0]
+        # The agent reads a file of all prices. This asks the government's other service for one.
+        answer = (bls or hiring.post)(hiring.BLS, {"seriesid": [n["series"]]})
+        values = {f"{r['year']}-{r['period'][1:]}": float(r["value"]) for r in answer["Results"]["series"][0]["data"] if r["period"] != "M13" and r["value"] != "-"}
+        last = data["numbers"]["prices"]["month"]
+        real = (values[last] / values[f"{int(last[:4]) - 1}{last[4:]}"] - 1) * 100
+        return abs(real - n["year"]) <= 0.2, f"{n['name']}: {n['year']}% in a year shown, {real:.1f}% at the government's other service."
+    notes.attempt(name, "Prices are right", price)
+
+    waiting = [n for b in rows for n in b["numbers"] if n["kind"] == "orders" and n.get("official") is not None]
+    wrong = [n["name"] for n in waiting if abs(n["months"] - n["official"]) > 0.02]
+    notes.test(name, "Unfilled orders are right", not wrong, f"{len(waiting)} compared with the ratio that the Census Bureau publishes itself." + (f" Wrong: {', '.join(wrong[:3])}" if wrong else ""))
+
+    def said():
+        found = [(b, c) for b in rows for c in b["companies"]]
+        if not found:
+            return True, "No company is quoted."
+        lost = []
+        chosen = pick(found, min(3, len(found)))
+        for b, c in chosen:
+            text = " ".join(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|ix:header).*?</\1>", " ", get(c["url"]).decode("utf-8", "replace"))).split())
+            plain = lambda t: re.sub(r"[^a-z0-9]+", "", html.unescape(t).lower())
+            if plain(c["quote"]) not in plain(text):
+                lost.append(c["company"])
+        return not lost, f"{len(chosen)} filings were opened again and searched for the quoted words." + (f" Not found: {', '.join(lost)}." if lost else "")
+    notes.attempt(name, "Companies really said it", said)
+
+    broken = [b["name"] for b in rows if ("numbers" in b["places"]) != bool(b["numbers"]) or ("companies" in b["places"]) != (b["said_by"] >= shortage.AGREE)
+              or ("news" in b["places"]) != (len({shortage.site(n["url"]) for n in b["news"]}) >= shortage.AGREE) or not b["places"]]
+    notes.test(name, "Every row has its evidence", not broken, f"{len(rows)} rows counted again." if not broken else f"Wrong: {', '.join(broken[:5])}.")
+
+
 def check_spread(notes: Notes, data: dict | None, get=fetch, sleep=time.sleep, pick=random.sample) -> None:
     name = "Layer 2"
     if not data:
@@ -611,7 +657,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None, short: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -628,6 +674,11 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if filed:
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
+    if short and short.get("bottlenecks"):
+        out["Layer 4"] = {k: short[k] for k in ("run_at", "sources", "numbers", "filings", "news", "note")} | {"bottlenecks": [
+            {k: b[k] for k in ("name", "plain", "places", "way", "said_by")} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
+             "companies": [{k: c[k] for k in ("company", "item", "side", "quote")} for c in b["companies"][:3]], "news": [{k: n[k] for k in ("item", "says", "date", "title")} for n in b["news"][:3]],
+             "solvers": [s["name"] for s in b["solvers"]], "next": [n["item"] for n in (b["note"] or {}).get("next", [])]} for b in short["bottlenecks"][:15]]}
     if spread and spread.get("topics"):
         out["Layer 2"] = {"run_at": spread["run_at"], "through": spread["through"], "sources": spread["sources"], "failed_experts": [e["name"] for e in spread["experts"] if e["status"] != "ok"],
                           "topics": [{k: t[k] for k in ("name", "kind", "plain", "score", "parts", "stage", "streak", "joined", "people", "expert_count", "wikipedia", "builders", "gates", "signal", "jackpot")} for t in spread["topics"][:20]]}

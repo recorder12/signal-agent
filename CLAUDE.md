@@ -2,7 +2,7 @@
 
 - Python agents in `signal_agent/`, prompts in `prompts/*.md`, Next.js site in `web/`. No agent framework: keep it that way.
 - Test: `python -m unittest discover -s tests`. Build: `cd web && npm run build`. Run both before a commit.
-- Layers: 1 Technology (built: papers, company filings, funding, hiring, patents), 2 Spread (built: communities and experts), 3 Formation (built), 4 Bottlenecks. The site only reads `web/data/*.json`; agents write it.
+- Layers: 1 Technology (built: papers, company filings, funding, hiring, patents), 2 Spread (built: communities and experts), 3 Formation (built), 4 Bottlenecks (built). The site only reads `web/data/*.json`; agents write it.
 - Every Claude and Gemini API call goes through its own `Budget` ($20 a month each, hard cap). Never add a call that skips it. Prices live in `pricing.py`.
 - Layer 1 has no list of topics. Everything new is counted (`phrases.py`, `trends.py`), and models only clean names and judge what the numbers picked. Never add preset themes.
 - Keywords are also counted inside each field with 60 or more papers a week (`paper_field_weeks`). The fields come from the data.
@@ -18,6 +18,8 @@
 - Does early talk last? (`study.py`, `lasting.py`, `research/`) The rule was fixed before the sealed half was read on December 27, 2026, and it failed: 47 of 73 right after 26 weeks, the same as size alone. Two rules before it failed too. So the test "it will last" stays open and nothing is called a signal. Never tune a rule on the sealed half: a new rule needs new topics.
 - Hacker News search only guesses `nbHits` for long spans without words. Add up single days.
 - A site that answers with a bot check is replaced, never worked around (Rapamycin News and `*.substack.com` did).
+- Layer 4 (`shortage.py`): official numbers, company filings and news count the same (BK's choice), and one is enough to be listed. No list of products. Both models must see a shortage now, not a warning. A price alone is not called a shortage. What may run short next is an AI estimate and must say so, with a page that supports it. Startups and technologies may only come from Layer 1.
+- GDELT was tried for news and is not used: wrong articles, and often refused.
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.

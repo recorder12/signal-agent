@@ -148,6 +148,27 @@ def spread_events(before: dict | None, after: dict) -> list[dict]:
     return events
 
 
+def shortage_events(before: dict | None, after: dict) -> list[dict]:
+    at, events, old = after["run_at"], [], {b["name"]: b for b in (before or {}).get("bottlenecks", [])}
+
+    def add(kind: str, title: str, detail: str = "") -> None:
+        events.append({"at": at, "layer": 4, "agent": "Layer 4", "kind": kind, "title": title, "detail": detail})
+
+    for name, s in after["sources"].items():
+        if s["status"] != "ok":
+            add("error", f"The {name} source could not be read", s.get("message", "")[:120])
+    new = [b for b in after["bottlenecks"] if b["name"] not in old and len(b["places"]) >= 2]
+    for b in new[:3]:
+        add("change", f"{b['name']} is running short", f"Seen in {' and '.join(b['places'])}." )
+    for b in after["bottlenecks"]:
+        was = old.get(b["name"])
+        if was and was["way"] == "worse" and b["way"] == "easing" and len(b["places"]) >= 2:
+            add("change", f"The shortage of {b['name']} is easing")
+    if not events:
+        add("check", "Shortages checked", f"{len(after['bottlenecks'])} are followed, and nothing important changed.")
+    return events
+
+
 def hiring_events(before: dict | None, after: dict) -> list[dict]:
     at, before, events = after["run_at"], before or {}, []
 

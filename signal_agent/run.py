@@ -1,4 +1,4 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch"""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, spread, store, study, supervisor, uspto
+from . import activity, arxiv, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini, ModelError
@@ -163,6 +163,21 @@ def run_spread() -> int:
     return 1 if len(bad) == len(result["sources"]) else 0
 
 
+def run_shortage() -> int:
+    db = need_database()
+    models, previous = Models(db), read("shortage.json")
+    model = {"lite": models.lite, "haiku": models.haiku, "sonnet": models.sonnet if models.full else models.haiku} if models.ready else {}
+    result = shortage.run(previous, store.MongoDict(db.shortage), **model, known=shortage.from_layer_1(read("layer_1.json"), read("funding.json"), read("patents.json")))
+    write("shortage.json", result, None)
+    activity.append(DATA / "activity.json", activity.shortage_events(previous, result))
+    models.save_usage()
+    bad = {k: s["message"] for k, s in result["sources"].items() if s["status"] != "ok"}
+    print(f"::notice title=Layer 4::{len(result['bottlenecks'])} listed. Numbers {result['numbers']}. Filings {result['filings']}. News {result['news']}. Looked up {result['looked_up']}. {result['note']} Errors: {bad or 'none'}")
+    print("::notice title=Shortages::" + " | ".join(f"{b['name']} {'+'.join(b['places'])} {b['way']} n{len(b['numbers'])} c{b['said_by']} r{len(b['news'])}" for b in result["bottlenecks"]))
+    # One source that is down must not hold back the others. The site shows it, and the supervisor fails it.
+    return 1 if len(bad) == len(result["sources"]) else 0
+
+
 def run_patents() -> int:
     db = need_database()
     models, box, previous = Models(db), patent_store(db), read("patents.json")
@@ -204,7 +219,7 @@ def run_report() -> int:
     if not models.ready:
         raise SystemExit("A model key is missing")
     try:
-        facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"), read("spread.json"))
+        facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"), read("spread.json"), read("shortage.json"))
         charts = figures.build(first, read("funding.json"), read("hiring.json"), read("patents.json"))
         result = report.write(facts, models.sonnet if models.full else models.haiku, models.lite)
     except ModelError as e:
@@ -236,14 +251,15 @@ def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     filed, raised, hired = read("filings.json"), read("funding.json"), read("hiring.json")
     patented = read("patents.json")
     spreading = read("spread.json")
-    return {"Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+    short = read("shortage.json")
+    return {"Layer 4": short and short["run_at"], "Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
     if db is None:
         return set()
     # Filings need nothing but the database.
-    always = {"Filings", "Funding", "Hiring", "Layer 2"}
+    always = {"Filings", "Funding", "Hiring", "Layer 2", "Layer 4"}
     pats = store.MongoDict(db.patent_meta)
     loaded = pats["state"] if "state" in pats else {}
     if loaded.get("rules") == phrases.rules() and loaded.get("words") == patents.patent_words.rules():
@@ -309,15 +325,17 @@ def run_supervisor() -> int:
     supervisor.check_patents(notes, patented, patent_store(db) if db is not None else None)
     spreading = read("spread.json")
     supervisor.check_spread(notes, spreading)
+    short = read("shortage.json")
+    supervisor.check_shortage(notes, short)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
-    facts = report.facts(first, third, filed, raised, hired, patented, spreading) if first and first.get("papers") else None
+    facts = report.facts(first, third, filed, raised, hired, patented, spreading, short) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None,
                             read(f"report_facts/{latest['id']}.json") if latest else None, [at for name, at in claims.items() if at and name != "Weekly report"],
                             figures.build(first, raised, hired, patented) if first and first.get("papers") else None)
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
-    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading),
+    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading, short),
                                   (models.opus if models.full else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
     ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"])]
@@ -335,7 +353,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
