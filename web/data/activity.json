@@ -7,6 +7,30 @@
   "detail": "Week through 2026-12-20."
  },
  {
+  "at": "2026-12-27T15:28:48+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "error",
+  "title": "The orders source could not be read",
+  "detail": "The orders file had an unknown layout"
+ },
+ {
+  "at": "2026-12-27T15:28:48+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Memory chips is running short",
+  "detail": "Seen in companies and news."
+ },
+ {
+  "at": "2026-12-27T15:28:48+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Skilled craft workers is running short",
+  "detail": "Seen in companies and news."
+ },
+ {
   "at": "2026-12-27T10:32:05+00:00",
   "layer": 2,
   "agent": "Layer 2",
