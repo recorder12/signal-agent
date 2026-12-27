@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T20:53:40+00:00",
+ "at": "2026-12-27T21:12:00+00:00",
  "pass": 63,
  "fail": 0,
  "unknown": 0,
@@ -53,7 +53,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Patents",
@@ -77,7 +77,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Funding",
@@ -89,7 +89,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Filings",
@@ -101,7 +101,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -125,7 +125,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -155,13 +155,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-03-09, picked at random: 6,861 papers stored, 6,859 at arXiv."
+   "detail": "Week of 2025-12-08, picked at random: 5,807 papers stored, 5,807 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: View consistency 44 shown, 44 found; Epoch astrometry 43 shown, 43 found; Camera trajectory 62 shown, 62 found; MiniMax-H3 36 shown, 36 found; Astrometry 135 shown, 135 found."
+   "detail": "Counted again a second way: token compression 37 shown, 37 found; Astrometry 135 shown, 135 found; Graviton 96 shown, 96 found; Physical plausibility 37 shown, 37 found; Visual token 210 shown, 210 found."
   },
   {
    "agent": "Layer 1",
@@ -173,7 +173,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CR, Threat intelligence: 15 shown, 15 found; math, cokernel: 23 shown, 23 found; astro-ph, astrometric orbit: 23 shown, 23 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.AI, OCR: 17 shown, 17 found; cs.CV, Action chunk: 15 shown, 15 found."
+   "detail": "42 fields. cs.CV, motion capture: 32 shown, 32 found; cond-mat.str-el, Hubbard: 70 shown, 71 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; cs.AI, GPT-6.2: 19 shown, 19 found; cs.LG, multimodal model: 16 shown, 16 found; astro-ph.SR, Astrometry: 47 shown, 47 found."
   },
   {
    "agent": "Cross-check",
@@ -227,7 +227,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-04: 180 stored, 180 at SEC."
+   "detail": "2026-12-15: 184 stored, 184 at SEC."
   },
   {
    "agent": "Funding",
@@ -245,7 +245,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Cleaning & Sanitation, Community & Social Service, Pharmacy, Medical Information."
+   "detail": "Counted again from Indeed's file: Legal, Production & Manufacturing, Hospitality & Tourism, Cleaning & Sanitation."
   },
   {
    "agent": "Hiring",
@@ -263,13 +263,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-07-09, picked at random: 7,224 stored, 7,224 in USPTO's search."
+   "detail": "2025-10-30, picked at random: 7,345 stored, 7,345 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; potassium 63 shown, 63 found; Language model 492 shown, 492 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Imaging system 132 shown, 132 found; Alkali metal salt 35 shown, 35 found; potassium 63 shown, 63 found; Nanowire 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
@@ -281,7 +281,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: P-384 120 shown, 120 found; GPT-6.3 Astra 69 shown, 69 found; Qwen4-35B-A3B 84 shown, 87 found."
+   "detail": "Different people in each of four weeks, counted a second way: P-384 120 shown, 120 found; Curve25519 53 shown, 53 found; Post quantum crypto 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -299,7 +299,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
+   "detail": "SemiAnalysis's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
@@ -311,13 +311,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Corrugated shipping containers for metal and electrical machinery: 21.4% in a year shown, 21.4% at the government's other service."
+   "detail": "Specific-purpose industrial controls: 21.2% in a year shown, 21.2% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -347,7 +347,7 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Reservoir Media, Inc.: RSVR shown, RSVR in the SEC's record of Reservoir Media, Inc.."
+   "detail": "Marathon Petroleum: MPC shown, MPC in the SEC's record of Marathon Petroleum Corp."
   },
   {
    "agent": "Weekly report",
@@ -383,7 +383,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$12.87 recorded, $12.86 shown at the last run, cap $20."
+   "detail": "$12.88 recorded, $12.86 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -393,6 +393,16 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T21:12:00+00:00",
+   "pass": 63,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T20:53:40+00:00",
    "pass": 63,
