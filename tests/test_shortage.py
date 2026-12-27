@@ -27,7 +27,7 @@ def price_file():
 
 
 def order_file():
-    out = ["CATEGORIES", "cat_idx,cat_code,cat_desc,cat_indent", '1,MTU,"With Unfilled Orders",0', '2,35C,"Electrical Equipment Manufacturing",0', '3,33A,"Farm Machinery, all kinds",0', "", "DATA TYPES", "dt_idx,dt_code,dt_desc,dt_unit", '1,VS,"Shipments",M', '3,UO,"Unfilled",M', '9,US,"Ratio",R',
+    out = ["CATEGORIES", "cat_idx,cat_code,cat_desc,cat_indent", '1,MDM,"Durable Goods",0', '2,35C,"Electrical Equipment Manufacturing",0', '3,33A,"Farm Machinery, all kinds",0', "", "DATA TYPES", "dt_idx,dt_code,dt_desc,dt_unit", '1,VS,"Shipments",M', '3,UO,"Unfilled",M', '9,US,"Ratio",R',
            "", "TIME PERIODS", "per_idx,per_name"] + [f"{i},{NAMES[m - 1]}-{y}" for i, (y, m) in enumerate(MONTHS, 1)] + ["", "NOTES", "words", "DATA", "per_idx,cat_idx,dt_idx,geo_idx,is_adj,val"]
     for i in range(1, len(MONTHS) + 1):
         for cat, v in ((1, 200), (2, 200 + 10 * max(0, i - 150)), (3, 200)):
@@ -50,7 +50,7 @@ def factory_file():
 
 REAL = "During the quarter we were unable to meet demand for our power transformers and lead times grew to four years."
 RISK = "We could be affected if supply constraints were to appear."
-FILINGS = {f"000{i}-26-1:a{i}.htm": (f"Maker {i} Inc.", REAL if i < 3 else RISK) for i in range(4)}
+FILINGS = {f"000{i}-26-1:a{i}.htm": (f"Maker{i} Inc.", REAL if i < 3 else RISK) for i in range(4)}
 
 
 def get(url):
@@ -113,7 +113,7 @@ class Numbers(unittest.TestCase):
     def test_orders_and_factories(self):
         rows, facts = sh.orders(get)
         self.assertEqual([r["name"] for r in rows], ["Electrical Equipment Manufacturing"])
-        self.assertEqual((rows[0]["months"], rows[0]["official"]), (3.7, 3.7))
+        self.assertEqual(rows[0]["months"], 3.7)
         self.assertEqual([r["name"] for r in sh.factories(get)[0]], ["Semiconductor and other electronic component"])
 
     def test_unknown_layout_is_an_error(self):
@@ -144,6 +144,19 @@ class Run(unittest.TestCase):
     def test_both_models_must_agree(self):
         r = go(haiku=Model(agree=False))["bottlenecks"][0]
         self.assertEqual((r["places"], r["said_by"]), (["numbers", "news"], 0))
+
+    def test_a_company_and_its_bank_are_one_voice(self):
+        self.assertEqual(sh.first_name("DEERE & CO"), sh.first_name("DEERE JOHN CAPITAL CORP"))
+        self.assertNotEqual(sh.first_name("Applied Materials"), sh.first_name("APPLIED ENERGETICS, INC."))
+
+    def test_unreadable_answer_is_asked_again_in_halves(self):
+        class Short(Model):
+            def ask(self, rules, text, limit=0):
+                if len(json.loads(text.split("\n")[1])) > 1:
+                    raise ModelError("cut off")
+                return super().ask(rules, text, limit)
+        rows = [{"id": str(i), "company": "c", "date": "d", "passages": [REAL]} for i in range(5)]
+        self.assertEqual(sum(a["short"] for a in sh.ask_all(Short(), rows, "r").values()), 5)
 
     def test_invented_quote_is_refused(self):
         row = {"id": "x", "company": "c", "date": "d", "passages": ["Nothing here is short at all."]}

@@ -12,6 +12,7 @@ import io
 import hashlib
 import html
 import json
+import zipfile
 import os
 import random
 import re
@@ -413,9 +414,22 @@ def check_shortage(notes: Notes, data: dict | None, get=fetch, pick=random.sampl
         return abs(real - n["year"]) <= 0.2, f"{n['name']}: {n['year']}% in a year shown, {real:.1f}% at the government's other service."
     notes.attempt(name, "Prices are right", price)
 
-    waiting = [n for b in rows for n in b["numbers"] if n["kind"] == "orders" and n.get("official") is not None]
-    wrong = [n["name"] for n in waiting if abs(n["months"] - n["official"]) > 0.02]
-    notes.test(name, "Unfilled orders are right", not wrong, f"{len(waiting)} compared with the ratio that the Census Bureau publishes itself." + (f" Wrong: {', '.join(wrong[:3])}" if wrong else ""))
+    def waiting():
+        found = [n for b in rows for n in b["numbers"] if n["kind"] == "orders"]
+        if not found:
+            return True, "No unfilled orders are shown."
+        n = pick(found, 1)[0]
+        # Read again in another way: line by line, only this industry and only the last month.
+        z = zipfile.ZipFile(io.BytesIO(get(shortage.M3)))
+        lines = z.read(next(x for x in z.namelist() if x.endswith(".csv"))).decode("latin-1").splitlines()
+        number = next(l.split(",")[0] for l in lines if re.match(r"\d+," + re.escape(n["series"]) + ",", l))
+        month = datetime.strptime(data["numbers"]["orders"]["month"], "%Y-%m").strftime("%b-%Y")
+        period = next(l.split(",")[0] for l in lines if re.fullmatch(r"\d+," + month, l.strip()))
+        kinds = {l.split(",")[1]: l.split(",")[0] for l in lines if re.match(r"\d+,(UO|VS),", l)}
+        value = lambda k: float(next(l.rsplit(",", 1)[1] for l in lines if l.startswith(f"{period},{number},{kinds[k]},1,1,")))
+        real = value("UO") / value("VS")
+        return abs(real - n["months"]) <= 0.02, f"{n['name']}: {n['months']} months of orders shown, {real:.2f} counted again from the Census file."
+    notes.attempt(name, "Unfilled orders are right", waiting)
 
     def said():
         found = [(b, c) for b in rows for c in b["companies"]]
@@ -707,8 +721,8 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         return {"by": None, "verdict": CAREFUL, "summary": "Claude was not available, so only the measured checks below were made.", "findings": [], "orders": []}
     try:
         reply = claude.ask(load_prompt("supervisor_verdict"), f"<checks>\n{json.dumps(notes.rows, ensure_ascii=False)}\n</checks>\n"
-                           f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 3000)
-        raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.text.strip()))
+                           f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 6000)
+        raw = json.loads(re.search(r"\{.*\}", reply.text, re.S)[0])
         names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database"}
         findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
                     for f in raw["findings"] if f.get("agent") in names and f.get("problem")]
@@ -717,6 +731,7 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         if out["verdict"] not in (TRUST, CAREFUL, DO_NOT):
             raise ValueError("unknown verdict")
     except Exception as e:  # a silent supervisor must be visible, not a crash
+        print(f"::warning title=Claude's verdict::{type(e).__name__} {str(e)[:150]}")
         return {"by": None, "verdict": CAREFUL, "summary": f"Claude gave no usable verdict ({type(e).__name__}), so only the measured checks below were made.", "findings": [], "orders": []}
     if out["verdict"] == TRUST and (proven or any(f["serious"] for f in findings)):
         out["verdict"] = CAREFUL

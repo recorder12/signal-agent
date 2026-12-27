@@ -1,25 +1,69 @@
-"""Finds out why the orders file could not be read. Uses no model and saves nothing."""
+"""Tries possible new sources once and reports what came back. Uses no model and saves nothing."""
 from __future__ import annotations
 
-import csv
-import io
+import json
 import sys
-import zipfile
-from collections import Counter
+import time
+from datetime import datetime, timezone
 
-from .shortage import M3
+from . import communities as c, store
 from .web import fetch
+
+FORUMS = ["https://labautomation.io", "https://forum.image.sc", "https://discuss.pytorch.org", "https://forum.kicad.info", "https://community.openenergymonitor.org", "https://forum.opencores.org", "https://discuss.ai.google.dev", "https://forum.qiskit.org", "https://forum.arduino.cc"]
+FEEDS = ["https://karpathy.bearblog.dev/feed/", "https://www.righto.com/feeds/posts/default", "https://www.blopig.com/blog/feed/", "https://evjang.com/feed.xml", "https://www.writingruxandrabio.com/feed", "https://eugeneyan.com/rss/",
+         "https://huyenchip.com/feed.xml", "https://www.ben-evans.com/benedictevans?format=rss", "https://thezvi.wordpress.com/feed/", "https://www.zach.be/feed", "https://www.lesswrong.com/feed.xml?view=curated"]
+
+
+def forums() -> str:
+    out = []
+    for url in FORUMS:
+        time.sleep(1)
+        try:
+            d = json.loads(fetch(url + "/about.json"))["about"]["stats"]
+            posts = json.loads(fetch(url + "/posts.json"))["latest_posts"]
+            out.append(f"{url} people/30d {d.get('participating_users_30_days')} posts/30d {d.get('posts_30_days')} read {len(posts)}")
+        except Exception as e:
+            out.append(f"{url} {str(e)[:70]}")
+    return " | ".join(out)
+
+
+def feeds() -> str:
+    out = []
+    for url in FEEDS:
+        try:
+            rows = c.feed(fetch(url))
+            out.append(f"{url} {len(rows)} newest {max(r['at'] for r in rows)}")
+        except Exception as e:
+            out.append(f"{url} {str(e)[:70]}")
+    return " | ".join(out)
+
+
+def odd_rows() -> str:
+    a, found, bad, empty = int(datetime(2026, 6, 22, tzinfo=timezone.utc).timestamp()), 0, [], []
+    for i in range(84 * 2):
+        time.sleep(0.3)
+        x = a + i * 3600
+        d = json.loads(fetch(f"https://hn.algolia.com/api/v1/search_by_date?tags=(story,comment)&hitsPerPage=1000&attributesToHighlight=none&attributesToRetrieve=author,created_at_i,title,story_id&numericFilters=created_at_i%3E%3D{x},created_at_i%3C{x + 3600}"))
+        if "nbHits" not in d:
+            empty.append(str(d)[:150])
+            continue
+        found += len(d["hits"])
+        bad += [h for h in d["hits"] if "author" not in h or "created_at_i" not in h]
+    return f"{found} rows, {len(bad)} without author or time {bad[:3]}, {len(empty)} other answers {empty[:2]}"
+
 
 
 def main() -> int:
-    z = zipfile.ZipFile(io.BytesIO(fetch(M3)))
-    text = z.read("M3-mf.csv").decode("latin-1").splitlines()
-    rows = list(csv.reader(text))
-    start = next(i for i, r in enumerate(rows) if r and r[0].strip() == "DATA")
-    seen = Counter((r[1], r[2], r[4]) for r in rows[start + 2:] if len(r) == 6 and r[2] in ("1", "3", "9"))
-    print(f"::notice title=M3::{rows[0]} {rows[2:5]} {[r for r in rows if len(r) == 1][:12]} rows {len(rows) - start} "
-          f"UO categories {sorted({int(c) for c, t, a in seen if t == '3'})} adj {sorted({a for c, t, a in seen})} US {sorted({int(c) for c, t, a in seen if t == '9'})} {rows[start + 2]}")
-    return 0
+    failed = 0
+    for name, job in (("Forums", forums), ("Feeds", feeds), ("Hacker News", odd_rows)):
+        try:
+            text = " ".join(job().split())
+            for i in range(0, min(len(text), 12000), 3000):
+                print(f"::notice title={name}::{text[i:i + 3000]}")
+        except Exception as e:
+            failed = 1
+            print(f"::error title={name}::{type(e).__name__}: {str(e)[:500]}")
+    return failed
 
 
 if __name__ == "__main__":

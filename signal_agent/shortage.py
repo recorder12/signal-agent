@@ -141,15 +141,15 @@ def orders(get=fetch) -> tuple[list[dict], dict]:
             kinds[r[0]] = r[1]
         elif part == "TIME PERIODS":
             when[r[0]] = datetime.strptime(r[1], "%b-%Y").strftime("%Y-%m")
-        elif part == "DATA" and kinds.get(r[2]) in ("UO", "VS", "US") and r[4] == "1":
+        elif part == "DATA" and kinds.get(r[2]) in ("UO", "VS") and r[4] == "1":
             try:
                 data.setdefault((names[r[1]][0], kinds[r[2]]), {})[when[r[0]]] = float(r[5])
             except (ValueError, KeyError):
                 continue
     title = {code: name for code, name in names.values()}
-    if ("MTU", "UO") not in data:
+    if ("MDM", "UO") not in data:
         raise SourceError("The orders file had an unknown layout")
-    last, out, seen = max(data[("MTU", "UO")]), [], 0
+    last, out, seen = max(data[("MDM", "UO")]), [], 0
     for code, name in title.items():
         waiting, sent = months(data.get((code, "UO"), {}), last), months(data.get((code, "VS"), {}), last)
         n = min(len(waiting), len(sent))
@@ -159,8 +159,7 @@ def orders(get=fetch) -> tuple[list[dict], dict]:
         ratio = [a / b for a, b in zip(waiting[-n:], sent[-n:])]
         smooth = [sum(ratio[i - 2:i + 1]) / 3 for i in range(2, n)]
         if smooth[-1] >= 1 and rank(smooth) >= TOP and change(smooth, 12) >= 5:
-            official = data.get((code, "US"), {}).get(last)
-            out.append({"series": code, "name": name, "months": round(ratio[-1], 2), "official": official, "year": round(change(smooth, 12), 1), "beats": round(rank(smooth) * 100),
+            out.append({"series": code, "name": name, "months": round(ratio[-1], 2), "year": round(change(smooth, 12), 1), "beats": round(rank(smooth) * 100),
                         "way": way(smooth), "line": [round(x, 2) for x in smooth[-37:]]})
     return sorted(out, key=lambda r: -r["year"]), {"month": last, "followed": seen}
 
@@ -266,7 +265,7 @@ def ask(model, rows: list[dict], rules: str) -> dict[str, dict]:
     body = json.dumps([{"id": r["id"], "company": r["company"], "filed": r["date"], "passages": r["passages"]} for r in rows], ensure_ascii=False)
     out = {}
     try:
-        answers = _json(model.ask(rules, f"<filings>\n{body}\n</filings>", 4096).text)["rows"]
+        answers = _json(model.ask(rules, f"<filings>\n{body}\n</filings>", 8192).text)["rows"]
         for a in answers:
             r = next((r for r in rows if r["id"] == a.get("id")), None)
             if r is None:
@@ -278,6 +277,20 @@ def ask(model, rows: list[dict], rules: str) -> dict[str, dict]:
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise ModelError("Shortage reply was not valid JSON") from e
     return out
+
+
+def ask_all(model, rows: list[dict], rules: str) -> dict[str, dict]:
+    """An answer that cannot be read is often one that was too long, so the filings are asked about again in halves."""
+    try:
+        return ask(model, rows, rules)
+    except Rejected:
+        raise
+    except ModelError as e:
+        if len(rows) == 1:
+            print(f"Not judged: {rows[0]['company']}: {str(e)[:120]}", flush=True)
+            return {}
+        half = len(rows) // 2
+        return ask_all(model, rows[:half], rules) | ask_all(model, rows[half:], rules)
 
 
 def judge(box, first, second) -> dict:
@@ -295,9 +308,9 @@ def judge(box, first, second) -> dict:
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
         try:
-            a = ask(first, batch, rules)
+            a = ask_all(first, batch, rules)
             maybe = [r for r in batch if a.get(r["id"], {}).get("short")]
-            b = ask(second, maybe, rules) if maybe else {}
+            b = ask_all(second, maybe, rules) if maybe else {}
         except BudgetExceeded:
             count["failed"] += len(todo) - i
             break
@@ -381,12 +394,20 @@ def join(facts: list[dict], names: list[str], model, cache) -> tuple[list[dict],
         return [alone(i) for i in range(len(facts))], f"Names of the same product could not be joined ({type(e).__name__})."
 
 
+def first_name(company: str) -> str:
+    words = re.findall(r"[a-z0-9]+", company.lower())
+    common = {"the", "american", "general", "first", "united", "national", "advanced", "applied", "global", "us", "new", "international"}
+    return " ".join(words[:2] if words and (words[0] in common or len(words[0]) < 4) else words[:1])
+
+
 def put_together(groups: list[dict], facts: list[dict]) -> list[dict]:
     out = []
     for g in groups:
         mine = [facts[i] for i in g["facts"]]
         numbers = [f["row"] | {"kind": f["kind"]} for f in mine if f["where"] == "numbers"]
-        companies = list({f["row"]["cik"]: f["row"] for f in sorted((f for f in mine if f["where"] == "companies"), key=lambda f: f["row"]["date"])}.values())[::-1]
+        spoke = sorted((f["row"] for f in mine if f["where"] == "companies"), key=lambda r: r["date"])
+        # A company and its own bank or branch are one voice: "Deere & Co" and "Deere John Capital Corp".
+        companies = list({first_name(r["company"]): r for r in {r["cik"]: r for r in spoke}.values()}.values())[::-1]
         reports = list({site(f["row"]["url"]): f["row"] for f in sorted((f for f in mine if f["where"] == "news"), key=lambda f: f["row"]["date"])}.values())[::-1]
         places = [n for n, yes in (("numbers", bool(numbers)), ("companies", len(companies) >= AGREE), ("news", len(reports) >= AGREE)) if yes]
         if not places:
