@@ -20,7 +20,13 @@ class Study(unittest.TestCase):
             return json.dumps({"nbHits": 2, "hits": hits}).encode()
         r = study.look("foo", "2020-01-06", get, lambda x: None)
         self.assertEqual([r[k][0] for k in ("people", "threads", "aside", "fresh")], [2, 2, 1, 2])
-        self.assertEqual((r["fresh"][4], r["people"][1], r["year_1"]), (1, 0, 10000))
+        self.assertEqual((r["fresh"][4], r["people"][1], r["posts_1"]), (1, 0, 40))
+
+    def test_lasted_looks_at_the_share_not_the_number(self):
+        volume = {f"{y}-{m:02d}": 100 if y < 2022 else 300 for y in range(2019, 2025) for m in range(1, 13)}
+        row = {"from": "2020-01-06", "posts_1": 50}
+        self.assertFalse(study.lasted(row | {"posts_3": 100}, volume))
+        self.assertTrue(study.lasted(row | {"posts_3": 160}, volume))
 
 
 if __name__ == "__main__":

@@ -59,18 +59,45 @@ def look(words: str, day: str, get=fetch, sleep=time.sleep) -> dict:
     for w in weeks:
         fresh.append(len(w["people"] - known))
         known |= w["people"]
-    # Four parts of a year, so a very busy topic cannot reach the limit of what the search counts exactly.
-    share = {}
-    for name_, start in (("year_1", 0), ("year_3", 104)):
-        mine = sum(posts(words, at(start + i), at(start + i + 13), get, sleep) for i in range(0, 52, 13))
-        share[name_] = mine / sum(posts("", at(start + i), at(start + i + 13), get, sleep) for i in range(0, 52, 13)) * 1e6
-    return {"words": words, "from": day, **{k: [len(w[k]) for w in weeks] for k in ("people", "threads", "aside")}, "fresh": fresh, **{k: round(v, 2) for k, v in share.items()}}
+    return {"words": words, "from": day, **{k: [len(w[k]) for w in weeks] for k in ("people", "threads", "aside")}, "fresh": fresh, **mentions(words, day, get, sleep)}
+
+
+def mentions(words: str, day: str, get, sleep) -> dict:
+    """Posts that name the topic in the first and the third year. In parts, so none reaches the limit of what the search counts exactly."""
+    first = trends.monday(date.fromisoformat(day))
+    at = lambda week: _start(first + timedelta(weeks=week))
+    return {k: sum(posts(words, at(i), at(i + 13), get, sleep) for i in range(start, start + 52, 13)) for k, start in (("posts_1", 0), ("posts_3", 104))}
+
+
+def volume(get=fetch, sleep=time.sleep) -> dict[str, int]:
+    """All posts on Hacker News in one week of each month. The search only guesses the size of long spans, so single days are added up."""
+    path = FOLDER / "volume.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
+    for m in range(2007 * 12 + 4, 2026 * 12 + 11):
+        month = date(m // 12, m % 12 + 1, 8)
+        if month.isoformat()[:7] not in out:
+            a = _start(month)
+            out[month.isoformat()[:7]] = sum(posts("", a + i * 86400, a + (i + 1) * 86400, get, sleep) for i in range(7))
+            path.write_text(json.dumps(out, indent=0) + "\n")
+    return out
+
+
+def total(volume: dict[str, int], day: str, start: int, weeks: int) -> int:
+    first = trends.monday(date.fromisoformat(day))
+    return sum(volume[(first + timedelta(weeks=i)).isoformat()[:7]] for i in range(start, start + weeks))
+
+
+def lasted(r: dict, volume: dict[str, int]) -> bool:
+    """Its share of everything written there was at least as large in the third year as in the first."""
+    return r["posts_3"] / total(volume, r["from"], 104, 52) >= r["posts_1"] / total(volume, r["from"], 0, 52)
 
 
 def collect(part: str, get=fetch, sleep=time.sleep, clock=time.time) -> int:
     path, began = FOLDER / f"{part}.json", clock()
     done = {r["words"]: r for r in json.loads(path.read_text())} if path.exists() else {}
     for words, day in topics(part):
+        if words in done and "posts_1" not in done[words]:
+            done[words] = {k: v for k, v in done[words].items() if k not in ("year_1", "year_3")} | mentions(words, day, get, sleep)
         if words in done or clock() - began > MINUTES * 60:
             continue
         for wait in (60, 0):
@@ -81,6 +108,7 @@ def collect(part: str, get=fetch, sleep=time.sleep, clock=time.time) -> int:
                 print(f"{words}: {str(e)[:120]}", flush=True)
                 sleep(wait)
         path.write_text("[\n" + ",\n".join(json.dumps(r) for r in done.values()) + "\n]\n")
+    path.write_text("[\n" + ",\n".join(json.dumps(r) for r in done.values()) + "\n]\n")
     print(f"::notice title=Study::{part}: {len(done)} of {len(topics(part))} topics")
     return 0 if len(done) == len(topics(part)) else 1
 
@@ -88,5 +116,9 @@ def collect(part: str, get=fetch, sleep=time.sleep, clock=time.time) -> int:
 if __name__ == "__main__":
     # The sealed half opens only when the rule has been written down.
     part = "sealed" if (FOLDER / "rule.json").exists() else "practice"
-    collect(part)
+    try:
+        volume()
+        collect(part)
+    except SourceError as e:
+        print(f"::warning title=Study::{str(e)[:200]}")
     sys.exit(0)
