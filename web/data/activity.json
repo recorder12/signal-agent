@@ -8,6 +8,13 @@
   "detail": "30 are followed, and nothing important changed."
  },
  {
+  "at": "2026-12-27T21:48:04+00:00",
+  "layer": 0,
+  "kind": "change",
+  "title": "Weekly report: Memory chip shortage leads reports; science surge hasn't reached companies.",
+  "detail": "Week through 2026-12-20."
+ },
+ {
   "at": "2026-12-27T20:45:41+00:00",
   "layer": 0,
   "agent": "Companies",
@@ -45,6 +52,22 @@
   "kind": "change",
   "title": "Weekly report: Memory chip shortage is the bottleneck named most often this week.",
   "detail": "Week through 2026-12-20."
+ },
+ {
+  "at": "2026-12-27T20:31:44+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Memory chips is not listed any more",
+  "detail": "Its evidence ended, or it is now part of another row."
+ },
+ {
+  "at": "2026-12-27T20:31:44+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Printed circuit boards is not listed any more",
+  "detail": "Its evidence ended, or it is now part of another row."
  },
  {
   "at": "2026-12-27T20:31:44+00:00",
