@@ -382,7 +382,7 @@ def korean(report: dict, model, size: int = 25) -> dict[str, str]:
                 return out
             except (ModelError, KeyError, TypeError, ValueError) as e:
                 print(f"Not translated: {type(e).__name__} {str(e)[:120]}", flush=True)
-    print(f"{len(out)} of {len(todo)} texts are in Korean", flush=True)
+    print(f"::notice title=Korean::{len(out)} of {len(todo)} texts", flush=True)
     return out
 
 

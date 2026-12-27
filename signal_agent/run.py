@@ -213,7 +213,8 @@ def run_filing_keywords() -> int:
 
 
 def run_report() -> int:
-    models, first = Models(need_database()), read("layer_1.json")
+    db = need_database()
+    models, first = Models(db), read("layer_1.json")
     if not first or not first.get("papers"):
         raise SystemExit("Layer 1 has no data yet, so there is nothing to report")
     if not models.ready:
@@ -244,7 +245,7 @@ def run_report() -> int:
     for lang, end in (("en", ""), ("ko", "-ko")):
         report.pdf(result, ROOT / "web" / "public" / "reports" / f"signal-agent-{result['id']}{end}.pdf", lang)
     # A second copy outside the repository, so a report cannot be lost.
-    models.db.reports.replace_one({"_id": result["id"]}, {"_id": result["id"], "report": json.dumps(result, ensure_ascii=False), "facts": json.dumps(saved, ensure_ascii=False)}, upsert=True)
+    db.reports.replace_one({"_id": result["id"]}, {"_id": result["id"], "report": json.dumps(result, ensure_ascii=False), "facts": json.dumps(saved, ensure_ascii=False)}, upsert=True)
     activity.append(DATA / "activity.json", activity.report_events(result))
     print(f"::notice title=Weekly report::{result['id']} {result['headline']} {result['check']} chapters {[c['layer'] for c in result['chapters']]} missing {result['missing']} companies {[c['name'] for c in result['companies']]} Korean {len(result['ko'])}")
     return 0
