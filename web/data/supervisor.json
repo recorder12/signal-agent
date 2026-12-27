@@ -1,44 +1,49 @@
 {
- "at": "2026-12-27T16:23:32+00:00",
+ "at": "2026-12-27T17:16:40+00:00",
  "pass": 56,
- "fail": 1,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "All checks passed, and the counts, prices and amounts that were tested match outside sources. The weak spot is Layer 4: its labels for whether a shortage is getting worse or holding steady do not follow a consistent pattern. Do not rely on those labels until the rule behind them has been reviewed; another run is unlikely to fix this.",
+  "summary": "All the coded checks pass, and I found no serious problem outside Layer 4. In Layer 4, some \"worse\" labels do not fit the evidence shown beside them, and 8 filings are still not judged. Do not rely on the direction shown for Electronic components or Lubricants until this is settled.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The direction labels contradict each other: Electronic components is 'worse' with 1 worse and 6 steady voices, while Chip wafers and substrates (1 worse, 3 steady) and Semiconductors (1 worse, 1 steady) are 'steady'.",
+    "problem": "Electronic components is labelled \"worse\" with 1 worse and 6 steady voices, while Chip wafers and substrates is labelled \"steady\" with 1 worse and 3 steady, so the labels contradict each other.",
     "serious": true
    },
    {
     "agent": "Layer 4",
-    "problem": "The log said at 15:28 that the skilled craft workers shortage was seen in companies and news, but the published row shows news only and no companies, and the 15:52 entry said nothing important changed.",
+    "problem": "Lubricants and base oils is labelled \"worse\" with 1 worse and 1 easing voice, while Diesel has the same split and is labelled \"steady\".",
+    "serious": true
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "8 filings could not be judged in the latest run, and the published counts do not add up: 641 found, but only 592 read, 8 failed and 0 left.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "A Memory chips news item says DRAM waits fell to 14 weeks, but the title of its own source says 'DRAM 16 Weeks', so the figure needs to be checked against the article.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "8 filings still could not be judged in the latest run, so the company evidence is slightly incomplete.",
+    "problem": "The activity log says the Skilled craft workers shortage was \"Seen in companies and news\", but the published row lists only news and no companies.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 4",
+    "why": "Judge the 8 failed filings again and recount the filing totals."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -50,19 +55,19 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 6 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 2",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T10:32 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T17:08 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 19 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Patents",
@@ -74,7 +79,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Hiring",
@@ -86,7 +91,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Funding",
@@ -98,7 +103,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Filings",
@@ -110,7 +115,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 16 hours ago."
+   "detail": "Last successful run ended 17 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -122,7 +127,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 39 hours ago."
+   "detail": "Last successful run ended 40 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -134,7 +139,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -146,7 +151,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "77 entries compared with GitHub's record."
+   "detail": "78 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -164,13 +169,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-07-27, picked at random: 7,565 papers stored, 7,564 at arXiv."
+   "detail": "Week of 2025-06-30, picked at random: 5,174 papers stored, 5,174 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Camera trajectory 62 shown, 62 found; token compression 37 shown, 37 found; Linear Gaussian 32 shown, 32 found; GPT-6.2 53 shown, 53 found."
+   "detail": "Counted again a second way: Keyframe 107 shown, 107 found; Astrometry 135 shown, 135 found; MiniMax-H3 36 shown, 36 found; segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found."
   },
   {
    "agent": "Layer 1",
@@ -182,7 +187,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CL, full duplex: 14 shown, 14 found; cs, differentiable world model: 28 shown, 28 found; gr-qc, De Sitter spacetime: 13 shown, 13 found; eess, anatomical structure: 12 shown, 12 found; cs.AI, GPT-6.2: 19 shown, 19 found; astro-ph.GA, Gaia: 92 shown, 94 found."
+   "detail": "42 fields. cs, token compression: 37 shown, 37 found; cs.CR, Agent security: 18 shown, 18 found; math.NA, manufactured solution: 14 shown, 14 found; cs.CV, motion capture: 32 shown, 32 found; cs.RO, Tool call: 13 shown, 13 found; astro-ph.SR, Gaia DR4 epoch: 16 shown, 16 found."
   },
   {
    "agent": "Cross-check",
@@ -236,7 +241,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-08: 183 stored, 183 at SEC."
+   "detail": "2026-11-30: 137 stored, 134 at SEC."
   },
   {
    "agent": "Funding",
@@ -254,7 +259,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Accounting, Installation & Maintenance, Childcare, Driving."
+   "detail": "Counted again from Indeed's file: Management, Installation & Maintenance, Social Science, Administrative Assistance."
   },
   {
    "agent": "Hiring",
@@ -272,13 +277,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-05-21, picked at random: 7,123 stored, 7,123 in USPTO's search."
+   "detail": "2026-03-05, picked at random: 8,617 stored, 8,617 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Nanowire 35 shown, 35 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; potassium 63 shown, 63 found; Nanowire 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
@@ -290,7 +295,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Curve25519 53 shown, 53 found; C-22 62 shown, 62 found; Allstate 51 shown, 51 found."
+   "detail": "Different people in each of four weeks, counted a second way: P-256 203 shown, 204 found; quantum algorithm 125 shown, 125 found; Gemini Neon 109 shown, 109 found."
   },
   {
    "agent": "Layer 2",
@@ -308,7 +313,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -320,7 +325,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Swine feed, supplements, concentrates, and premixes: 36.9% in a year shown, 36.9% at the government's other service."
+   "detail": "Printed circuit assemblies, loaded boards, modules and consumer external modems: 211.0% in a year shown, 211.0% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -362,7 +367,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$11.42 recorded, $11.26 shown at the last run, cap $20."
+   "detail": "$11.58 recorded, $11.58 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -374,10 +379,29 @@
    "agent": "Layer 4",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The direction labels contradict each other: Electronic components is 'worse' with 1 worse and 6 steady voices, while Chip wafers and substrates (1 worse, 3 steady) and Semiconductors (1 worse, 1 steady) are 'steady'."
+   "detail": "Electronic components is labelled \"worse\" with 1 worse and 6 steady voices, while Chip wafers and substrates is labelled \"steady\" with 1 worse and 3 steady, so the labels contradict each other."
+  },
+  {
+   "agent": "Layer 4",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Lubricants and base oils is labelled \"worse\" with 1 worse and 1 easing voice, while Diesel has the same split and is labelled \"steady\"."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T17:16:40+00:00",
+   "pass": 56,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Claude found a problem",
+    "Layer 4: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T16:23:32+00:00",
    "pass": 56,
@@ -1282,7 +1306,7 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 248.5,
+  "used_mb": 248.4,
   "limit_mb": 512,
   "share": 0.485,
   "parts_mb": {
@@ -1299,7 +1323,7 @@
    "filings": 0.9,
    "keyword_names": 0.8,
    "shortage": 0.7,
-   "calls": 0.4,
+   "calls": 0.3,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
    "layer_runs": 0.1,
