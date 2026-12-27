@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-27T20:31:44+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Memory chips is not listed any more",
+  "detail": "Its evidence ended, or it is now part of another row."
+ },
+ {
+  "at": "2026-12-27T20:31:44+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "change",
+  "title": "Printed circuit boards is not listed any more",
+  "detail": "Its evidence ended, or it is now part of another row."
+ },
+ {
   "at": "2026-12-27T20:25:09+00:00",
   "layer": 0,
   "kind": "change",
