@@ -1,14 +1,14 @@
 {
- "at": "2026-12-27T20:35:58+00:00",
- "pass": 61,
- "fail": 2,
+ "at": "2026-12-27T20:53:40+00:00",
+ "pass": 63,
+ "fail": 0,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": null,
   "verdict": "careful",
-  "summary": "Claude gave no usable verdict (JSONDecodeError), so only the measured checks below were made.",
+  "summary": "Claude gave no usable verdict (CutOff), so only the measured checks below were made.",
   "findings": [],
   "orders": []
  },
@@ -23,7 +23,7 @@
    "agent": "Companies",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T20:18 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T20:45 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 4",
@@ -35,13 +35,13 @@
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T20:31 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T20:43 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -131,13 +131,13 @@
    "agent": "Weekly report",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T20:25 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T20:31 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "88 entries compared with GitHub's record."
+   "detail": "93 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -155,13 +155,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-10-26, picked at random: 9,882 papers stored, 9,882 at arXiv."
+   "detail": "Week of 2026-03-09, picked at random: 6,861 papers stored, 6,859 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: token compression 37 shown, 37 found; Video large language model (Video LLM) 43 shown, 43 found; Graviton 96 shown, 96 found; Brown dwarf 54 shown, 54 found; postprocessing 31 shown, 31 found."
+   "detail": "Counted again a second way: View consistency 44 shown, 44 found; Epoch astrometry 43 shown, 43 found; Camera trajectory 62 shown, 62 found; MiniMax-H3 36 shown, 36 found; Astrometry 135 shown, 135 found."
   },
   {
    "agent": "Layer 1",
@@ -173,7 +173,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.AI, Error propagation: 12 shown, 12 found; cs.CR, Agent security: 18 shown, 18 found; astro-ph, Grace Roman Space: 21 shown, 21 found; math, positive borel measure: 15 shown, 15 found; quant-ph, quality factor: 14 shown, 14 found; hep-th, point correlator: 12 shown, 12 found."
+   "detail": "42 fields. cs.CR, Threat intelligence: 15 shown, 15 found; math, cokernel: 23 shown, 23 found; astro-ph, astrometric orbit: 23 shown, 23 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.AI, OCR: 17 shown, 17 found; cs.CV, Action chunk: 15 shown, 15 found."
   },
   {
    "agent": "Cross-check",
@@ -215,7 +215,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -227,7 +227,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-04: 180 stored, 180 at SEC."
   },
   {
    "agent": "Funding",
@@ -245,7 +245,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Software Development, Arts & Entertainment, Childcare, IT Infrastructure, Operations & Support."
+   "detail": "Counted again from Indeed's file: Cleaning & Sanitation, Community & Social Service, Pharmacy, Medical Information."
   },
   {
    "agent": "Hiring",
@@ -263,13 +263,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-02-13, picked at random: 8,110 stored, 8,110 in USPTO's search."
+   "detail": "2026-07-09, picked at random: 7,224 stored, 7,224 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Center cooling system 34 shown, 34 found; potassium 63 shown, 63 found; Alkali metal salt 35 shown, 35 found; Language model 492 shown, 492 found."
+   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; potassium 63 shown, 63 found; Language model 492 shown, 492 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found."
   },
   {
    "agent": "Layer 2",
@@ -281,7 +281,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: X25519 59 shown, 62 found; 256-bit ECC 28 shown, 28 found; Skydive 183 shown, 186 found."
+   "detail": "Different people in each of four weeks, counted a second way: P-384 120 shown, 120 found; GPT-6.3 Astra 69 shown, 69 found; Qwen4-35B-A3B 84 shown, 87 found."
   },
   {
    "agent": "Layer 2",
@@ -311,19 +311,19 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
+   "detail": "Corrugated shipping containers for metal and electrical machinery: 21.4% in a year shown, 21.4% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
+   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
    "check": "Companies really said it",
    "status": "pass",
-   "detail": "No company is quoted."
+   "detail": "3 filings were opened again and searched for the quoted words."
   },
   {
    "agent": "Layer 4",
@@ -334,26 +334,26 @@
   {
    "agent": "Companies",
    "check": "Every signal has its source",
-   "status": "fail",
-   "detail": "190 signals compared with the data of the layers. Not there now: 10x Genomics, Inc., AMD, Alarm.com Holdings, Inc., Ambarella Inc, Amtech Systems Inc."
+   "status": "pass",
+   "detail": "181 signals compared with the data of the layers."
   },
   {
    "agent": "Companies",
    "check": "Layers and choices are right",
    "status": "pass",
-   "detail": "158 companies counted again, 0 hidden by the owner."
+   "detail": "170 companies counted again, 0 hidden by the owner."
   },
   {
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "USA Rare Earth: USAR shown, USAR in the SEC's record of USA Rare Earth, Inc.."
+   "detail": "Reservoir Media, Inc.: RSVR shown, RSVR in the SEC's record of Reservoir Media, Inc.."
   },
   {
    "agent": "Weekly report",
    "check": "Every report is kept",
-   "status": "fail",
-   "detail": "2 on the site, 2 also in the database. Missing on the site: 2026-W51-r3."
+   "status": "pass",
+   "detail": "3 on the site, 2 also in the database."
   },
   {
    "agent": "Database",
@@ -365,13 +365,13 @@
    "agent": "Weekly report",
    "check": "The PDF is a real file",
    "status": "pass",
-   "detail": "86 KB."
+   "detail": "85 KB."
   },
   {
    "agent": "Weekly report",
    "check": "The Korean PDF is a real file",
    "status": "pass",
-   "detail": "85 texts are in Korean."
+   "detail": "113 texts are in Korean."
   },
   {
    "agent": "Weekly report",
@@ -383,16 +383,26 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$12.86 recorded, $12.79 shown at the last run, cap $20."
+   "detail": "$12.87 recorded, $12.86 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.26 recorded, $1.25 shown at the last run, cap $20."
+   "detail": "$1.26 recorded, $1.26 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T20:53:40+00:00",
+   "pass": 63,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T20:35:58+00:00",
    "pass": 61,
