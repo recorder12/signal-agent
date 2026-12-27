@@ -393,6 +393,7 @@ def run_supervisor() -> int:
         line = f"{r['agent']} | {r['check']} | {r['detail']}"
         print(f"::error title=Supervisor::{line}" if r["status"] == supervisor.FAIL else f"{r['status']:8}{line}")
     print(f"::notice title=Claude::{decision['by']}: {decision['verdict']}. {decision['summary']} Findings: {decision['findings']} Orders: {decision['orders']}")
+    print(f"::notice title=Slowest checks (seconds)::{sorted(notes.slow, reverse=True)[:6]}")
     print(f"::notice title=Supervisor::{result['pass']} passed, {result['fail']} failed, {result['unknown']} could not be checked, {result['waiting']} waiting. Restarted: {restarted}")
     return 0
 

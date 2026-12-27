@@ -31,7 +31,7 @@ class Reply:
     cost_usd: float = 0.0
 
 
-def _post(url: str, headers: dict[str, str], body: dict, timeout: int = 120) -> dict:
+def _post(url: str, headers: dict[str, str], body: dict, timeout: int = 300) -> dict:
     request = urllib.request.Request(
         url, data=json.dumps(body).encode(),
         headers={"content-type": "application/json", **headers}, method="POST")
@@ -97,13 +97,13 @@ class Claude:
         self.api_key, self.model, self.budget, self.post = api_key, model, budget, post
 
     def ask(self, instructions: str, content: str, max_output_tokens: int = 4096) -> Reply:
-        """Thinking counts toward the limit, so an answer can be cut off or missing. Then it is asked once more with twice the room."""
+        """Thinking counts toward the limit, so an answer can be cut off or missing. Then it is asked once more, with twice the room and less thinking."""
         try:
             return self._ask(instructions, content, max_output_tokens)
         except CutOff:
-            return self._ask(instructions, content, max_output_tokens * 2)
+            return self._ask(instructions, content, max_output_tokens * 2, "low")
 
-    def _ask(self, instructions: str, content: str, max_output_tokens: int) -> Reply:
+    def _ask(self, instructions: str, content: str, max_output_tokens: int, effort: str | None = None) -> Reply:
         reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens))
         system: dict = {"type": "text", "text": instructions}
         if len(instructions) >= CACHE_MIN_CHARS:
@@ -113,7 +113,7 @@ class Claude:
                 "https://api.anthropic.com/v1/messages",
                 {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
                 {"model": self.model, "max_tokens": max_output_tokens,
-                 "system": [system], "messages": [{"role": "user", "content": content}]})
+                 "system": [system], "messages": [{"role": "user", "content": content}]} | ({"output_config": {"effort": effort}} if effort else {}))
         except Rejected:
             self.budget.release(reservation)
             raise

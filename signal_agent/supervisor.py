@@ -75,6 +75,7 @@ def inside(at: datetime, runs: list[dict]) -> dict | None:
 class Notes:
     def __init__(self):
         self.rows: list[dict] = []
+        self.slow: list[tuple[int, str]] = []
 
     def add(self, agent: str, check: str, status: str, detail: str) -> None:
         self.rows.append({"agent": agent, "check": check, "status": status, "detail": detail})
@@ -84,11 +85,13 @@ class Notes:
 
     def attempt(self, agent: str, check: str, job) -> None:
         """If the supervisor itself cannot look, the answer is "could not check", never "pass"."""
+        began = time.monotonic()
         try:
             good, detail = job()
             self.test(agent, check, good, detail)
         except (SourceError, OSError, KeyError, ValueError, TypeError, ET.ParseError) as e:
             self.add(agent, check, UNKNOWN, f"Could not check: {type(e).__name__} {str(e)[:120]}".strip())
+        self.slow.append((round(time.monotonic() - began), f"{agent}: {check}"))
 
 
 # ---- did it really run? --------------------------------------------------
@@ -759,7 +762,7 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         return {"by": None, "verdict": CAREFUL, "summary": "Claude was not available, so only the measured checks below were made.", "findings": [], "orders": []}
     try:
         reply = claude.ask(load_prompt("supervisor_verdict"), f"<checks>\n{json.dumps(notes.rows, ensure_ascii=False)}\n</checks>\n"
-                           f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 6000)
+                           f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 16_000)
         raw = json.loads(re.search(r"\{.*\}", reply.text, re.S)[0])
         names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database"}
         findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
