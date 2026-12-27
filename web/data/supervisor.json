@@ -1,29 +1,56 @@
 {
- "at": "2026-12-27T02:21:40+00:00",
- "pass": 42,
- "fail": 0,
+ "at": "2026-12-27T05:33:40+00:00",
+ "pass": 49,
+ "fail": 1,
  "unknown": 0,
- "waiting": 2,
+ "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
-  "verdict": "trust",
-  "summary": "Every check that could be run passed, and the published numbers match arXiv, USPTO, SEC, Census and the St. Louis Fed. I found no contradictions in the claims or the activity log. Layer 2 has not published yet, so there is nothing from it to judge.",
-  "findings": [],
+  "verdict": "careful",
+  "summary": "Every check passed, and the counts can be relied on. Some topic labels cannot: Layer 2 shows \"Signal\" as a messaging app on doubtful grounds, and links the network tool \"Skydive\" to Wikipedia's page on parachuting. Read the names with care; no new run is needed today.",
+  "findings": [
+   {
+    "agent": "Activity log",
+    "problem": "The log repeats Layer 2's claim that \"Signal\" is rising, but Layer 2 defines it as the messaging app while listing PyTorch and open-energy among the communities behind it, so the label cannot be relied on for an everyday technical word.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "\"Neon\" is published as a rising material with 52 papers, but its own verdict says the mentions come from unrelated contexts, including commercial product names.",
+    "serious": false
+   },
+   {
+    "agent": "Activity log",
+    "problem": "The entry \"Center cooling system rises in patent applications\" does not say that all 34 applications came from one company, Tyco Fire & Security.",
+    "serious": false
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The log shows five versions of the report for the same week within about four hours, and hollow-core fiber left the headline with no reason logged.",
+    "serious": false
+   }
+  ],
   "orders": []
  },
  "checks": [
   {
    "agent": "Layer 2",
    "check": "Ran on time",
-   "status": "waiting",
-   "detail": "It has what it needs, but has not published yet."
+   "status": "pass",
+   "detail": "Last successful run ended 0 hours ago."
+  },
+  {
+   "agent": "Layer 2",
+   "check": "The update time is real",
+   "status": "pass",
+   "detail": "It says it updated at 2026-12-27T02:52 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 8 hours ago."
   },
   {
    "agent": "Patents",
@@ -35,7 +62,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 10 hours ago."
   },
   {
    "agent": "Hiring",
@@ -47,7 +74,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 10 hours ago."
   },
   {
    "agent": "Funding",
@@ -59,7 +86,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 11 hours ago."
   },
   {
    "agent": "Filings",
@@ -71,7 +98,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 5 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -83,7 +110,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 25 hours ago."
+   "detail": "Last successful run ended 28 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -95,7 +122,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 5 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -107,7 +134,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "64 entries compared with GitHub's record."
+   "detail": "66 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -125,13 +152,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-02-02, picked at random: 6,746 papers stored, 6,745 at arXiv."
+   "detail": "Week of 2025-06-23, picked at random: 5,221 papers stored, 5,221 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Keyframe 107 shown, 107 found; Graviton 96 shown, 96 found; Visual token 210 shown, 210 found; GPT-6.2 53 shown, 53 found; postprocessing 31 shown, 31 found."
+   "detail": "Counted again a second way: Neon 52 shown, 52 found; Camera trajectory 62 shown, 62 found; Visual token 210 shown, 210 found; View consistency 44 shown, 44 found; Linear Gaussian 32 shown, 32 found."
   },
   {
    "agent": "Layer 1",
@@ -143,7 +170,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph.SR, Gaia DR4 epoch: 16 shown, 16 found; cs.LG, Training trajectory: 15 shown, 15 found; cs.CV, spatial localization: 20 shown, 20 found; math, reduction modulo: 17 shown, 17 found; quant-ph, quality factor: 14 shown, 14 found; cond-mat, Wannier: 42 shown, 42 found."
+   "detail": "42 fields. math, quadrature rule: 12 shown, 12 found; cs.CV, Action chunk: 15 shown, 15 found; cs, target frame: 20 shown, 20 found; cs, 3D generative model: 18 shown, 18 found; math, cokernel: 23 shown, 23 found; eess, anatomical structure: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -185,7 +212,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -197,7 +224,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-07: 126 stored, 126 at SEC."
+   "detail": "2026-12-18: 193 stored, 193 at SEC."
   },
   {
    "agent": "Funding",
@@ -215,7 +242,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Nursing, Security & Public Safety, Insurance, Education & Instruction."
+   "detail": "Counted again from Indeed's file: Medical Information, Medical Technician, Dental, Scientific Research & Development."
   },
   {
    "agent": "Hiring",
@@ -233,25 +260,49 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-05-29, picked at random: 7,047 stored, 7,047 in USPTO's search."
+   "detail": "2026-08-06, picked at random: 8,020 stored, 8,020 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Nanowire 35 shown, 35 found."
+   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Imaging system 132 shown, 132 found; Client device 217 shown, 217 found; Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
    "check": "Every community was read",
-   "status": "waiting",
-   "detail": "No community data has been published yet."
+   "status": "pass",
+   "detail": "12 of 12 communities and 30 of 30 experts were read."
+  },
+  {
+   "agent": "Layer 2",
+   "check": "People are counted right",
+   "status": "pass",
+   "detail": "Different people in each of four weeks, counted a second way: discrete log 43 shown, 43 found; quantum algorithm 125 shown, 125 found; X25519 59 shown, 64 found."
+  },
+  {
+   "agent": "Layer 2",
+   "check": "Wikipedia readers are right",
+   "status": "pass",
+   "detail": "GPT-6.3: 14,655 readers in four weeks shown, 14,655 at Wikipedia."
+  },
+  {
+   "agent": "Layer 2",
+   "check": "Scores follow the rules",
+   "status": "pass",
+   "detail": "17 scores added up again, and every label compared with its conditions."
+  },
+  {
+   "agent": "Layer 2",
+   "check": "Experts really wrote about it",
+   "status": "pass",
+   "detail": "Ben Thompson, Stratechery's post was opened again and searched for “elliptic curve cryptography”."
   },
   {
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "236 MB of 512 MB used (46%)."
+   "detail": "245 MB of 512 MB used (48%)."
   },
   {
    "agent": "Weekly report",
@@ -269,16 +320,34 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$7.80 recorded, $7.69 shown at the last run, cap $20."
+   "detail": "$7.91 recorded, $7.91 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.76 recorded, $0.74 shown at the last run, cap $20."
+   "detail": "$0.79 recorded, $0.79 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Activity log",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The log repeats Layer 2's claim that \"Signal\" is rising, but Layer 2 defines it as the messaging app while listing PyTorch and open-energy among the communities behind it, so the label cannot be relied on for an everyday technical word."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T05:33:40+00:00",
+   "pass": 49,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Activity log: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T02:21:40+00:00",
    "pass": 42,
@@ -1020,19 +1089,19 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 236.2,
+  "used_mb": 245.2,
   "limit_mb": 512,
-  "share": 0.461,
+  "share": 0.479,
   "parts_mb": {
    "paper_field_weeks": 61.3,
    "papers": 55.9,
    "patents": 32.7,
    "paper_weeks": 27.2,
+   "community_weeks": 26.5,
    "patent_weeks": 18.9,
-   "community_weeks": 17.8,
    "patent_field_weeks": 12.6,
    "raise_weeks": 3.9,
-   "community_meta": 2.1,
+   "community_meta": 2.4,
    "paper_meta": 0.9,
    "filings": 0.9,
    "keyword_names": 0.8,
