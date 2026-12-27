@@ -1,23 +1,29 @@
 {
- "at": "2026-12-27T10:38:53+00:00",
+ "at": "2026-12-27T15:28:54+00:00",
  "pass": 49,
  "fail": 0,
  "unknown": 0,
- "waiting": 0,
+ "waiting": 2,
  "restarted": [],
  "decision": {
   "by": null,
   "verdict": "careful",
-  "summary": "Claude gave no usable verdict (JSONDecodeError), so only the measured checks below were made.",
+  "summary": "Claude gave no usable verdict (ModelError), so only the measured checks below were made.",
   "findings": [],
   "orders": []
  },
  "checks": [
   {
+   "agent": "Layer 4",
+   "check": "Ran on time",
+   "status": "waiting",
+   "detail": "It has what it needs, but has not published yet."
+  },
+  {
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 5 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -29,7 +35,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 13 hours ago."
+   "detail": "Last successful run ended 18 hours ago."
   },
   {
    "agent": "Patents",
@@ -41,7 +47,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 15 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Hiring",
@@ -53,7 +59,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 15 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Funding",
@@ -65,7 +71,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 16 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Filings",
@@ -77,7 +83,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 10 hours ago."
+   "detail": "Last successful run ended 15 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -89,7 +95,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 33 hours ago."
+   "detail": "Last successful run ended 38 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -101,7 +107,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 10 hours ago."
+   "detail": "Last successful run ended 15 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -131,13 +137,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-08-10, picked at random: 6,985 papers stored, 6,985 at arXiv."
+   "detail": "Week of 2025-09-22, picked at random: 6,855 papers stored, 6,855 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Gripper 137 shown, 137 found; Keyframe 107 shown, 107 found; Action model 404 shown, 404 found; Epoch astrometry 43 shown, 43 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Neon 52 shown, 52 found; token compression 37 shown, 37 found; postprocessing 31 shown, 31 found; Hand object interaction 45 shown, 45 found."
   },
   {
    "agent": "Layer 1",
@@ -149,7 +155,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph.HE, maximum mass: 14 shown, 13 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found; cs, token compression: 37 shown, 37 found; hep-th, point correlator: 12 shown, 12 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.CV, Evidence selection: 13 shown, 13 found."
+   "detail": "42 fields. math.AP, homogeneous Neumann boundary: 13 shown, 13 found; hep-th, point correlator: 12 shown, 12 found; quant-ph, zero field: 12 shown, 13 found; cond-mat.str-el, Hubbard: 70 shown, 71 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found; gr-qc, waveform model: 26 shown, 26 found."
   },
   {
    "agent": "Cross-check",
@@ -191,7 +197,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -203,7 +209,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-18: 193 stored, 193 at SEC."
+   "detail": "2026-11-30: 137 stored, 134 at SEC."
   },
   {
    "agent": "Funding",
@@ -221,7 +227,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Childcare, Software Development, Customer Service, Accounting."
+   "detail": "Counted again from Indeed's file: IT Systems & Solutions, Scientific Research & Development, Logistic Support, Sales."
   },
   {
    "agent": "Hiring",
@@ -239,13 +245,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-07-23, picked at random: 8,652 stored, 8,652 in USPTO's search."
+   "detail": "2026-01-08, picked at random: 6,308 stored, 6,308 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Imaging system 132 shown, 132 found; Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; Integrated circuit structure 36 shown, 36 found."
+   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found; Client device 217 shown, 217 found; Imaging system 132 shown, 132 found."
   },
   {
    "agent": "Layer 2",
@@ -257,7 +263,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Qwen4 35B 46 shown, 45 found; discrete log 43 shown, 43 found; P-256 203 shown, 204 found."
+   "detail": "Different people in each of four weeks, counted a second way: discrete log 43 shown, 43 found; ML-KEM 118 shown, 119 found; P-521 56 shown, 56 found."
   },
   {
    "agent": "Layer 2",
@@ -275,7 +281,13 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
+   "detail": "Derek Lowe, In the Pipeline's post was opened again and searched for “GPT-6.3 Astra”."
+  },
+  {
+   "agent": "Layer 4",
+   "check": "Every source was read",
+   "status": "waiting",
+   "detail": "Nothing has been published yet."
   },
   {
    "agent": "Database",
@@ -299,7 +311,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$8.60 recorded, $8.48 shown at the last run, cap $20."
+   "detail": "$8.81 recorded, $8.48 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -309,6 +321,16 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T15:28:54+00:00",
+   "pass": 49,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 2,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T10:38:53+00:00",
    "pass": 49,
@@ -1120,7 +1142,7 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 247.6,
+  "used_mb": 247.7,
   "limit_mb": 512,
   "share": 0.484,
   "parts_mb": {
@@ -1140,6 +1162,7 @@
    "patent_meta": 0.3,
    "calls": 0.2,
    "layer_runs": 0.1,
+   "shortage": 0.1,
    "hiring": 0.1,
    "verdicts": 0.1,
    "raise_notes": 0.0,
