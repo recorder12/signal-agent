@@ -142,6 +142,15 @@ def grade(rows: list[dict], volume: dict[str, int], rule: dict) -> dict:
     return out
 
 
+def published() -> dict | None:
+    """The sealed half for the site, whatever it says."""
+    path = FOLDER / "result.json"
+    if not path.exists():
+        return None
+    d = json.loads(path.read_text())
+    return d["sealed"] | {"read_at": d["read_at"], "practice": {k: v["rule"] for k, v in d["practice"]["ages"].items()}}
+
+
 def finished(r: dict, today: date) -> bool:
     return trends.monday(date.fromisoformat(r["from"])) + timedelta(weeks=156) <= today.replace(day=1)
 

@@ -13,7 +13,6 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from itertools import groupby
 from math import log2
-from statistics import median
 
 from . import communities as c
 from . import layer_1, phrases, trends
@@ -227,25 +226,16 @@ def stage(history: list[int], now: dict) -> str:
     return "spreading" if last >= 60 else "watch" if last >= 30 else "quiet"
 
 
-def steady(people: list[int]) -> bool:
-    """The last eight weeks, without one loud week: none holds more than a fifth of the people, and a normal week has three or more."""
-    eight = people[-8:]
-    return len(eight) == 8 and max(eight) <= 0.2 * sum(eight) and median(eight) >= 3
-
-
 def gates(t: Table, phrase: str, now: dict, builders: dict | None) -> dict[str, bool | None]:
-    """The four tests a topic must pass before it is called a signal. None: could not be tested."""
+    """The four tests a topic must pass before it is called a signal. None: could not be tested.
+
+    No rule for "it will last" has passed the study in research/, so that test stays open and nothing is a signal yet.
+    """
     people = {s: t.people(s, phrase) for s in t.ids}
     threads = {s: t.threads(s, phrase) for s in t.ids}
     appeared = any(sum(people[s][-4:]) >= 10 and sum(threads[s][-4:]) >= 5 and rising_in(people[s], t.share(s, phrase), 10) for s in t.ids)
-    all_people = [sum(people[s][i] for s in t.ids) for i in range(t.length)]
     built = None if builders is None else builders["now"] >= 10 and builders["now"] >= 1.3 * builders["before"]
-    return {"appeared": appeared, "lasted": steady(all_people), "crossed": len(now["joined"]) >= 2, "built": built}
-
-
-def first_steady(weekly: list[int]) -> int | None:
-    """The week, counted from 1, in which a topic of the past would have passed. The live rules need 16 weeks, so this does too."""
-    return next((i for i in range(16, len(weekly) + 1) if steady(weekly[:i]) and sum(weekly[i - 4:i]) >= 10), None)
+    return {"appeared": appeared, "lasted": None, "crossed": len(now["joined"]) >= 2, "built": built}
 
 
 def is_new(t: Table, phrase: str) -> bool:
@@ -422,8 +412,8 @@ def run(previous: dict | None, *, weeks, meta, listing: dict | None = None, mode
     topics = one_story(topics)
     for r in topics:
         builders, r["gates"] = None, gates(t, r["phrase"], r, None)
-        # GitHub allows few searches, so it is asked only about topics that passed the other three tests.
-        if all(v for k, v in r["gates"].items() if k != "built"):
+        # GitHub allows few searches, so it is asked only about topics that passed the first two tests.
+        if r["gates"]["appeared"] and r["gates"]["crossed"]:
             try:
                 sleep(5)
                 day = end + timedelta(days=6)
@@ -434,5 +424,5 @@ def run(previous: dict | None, *, weeks, meta, listing: dict | None = None, mode
         r["gates"] = gates(t, r["phrase"], r, builders)
         r["signal"] = all(r["gates"].values())
         # Several communities, an expert, and a public that only begins to look.
-        r["jackpot"] = r["stage"] == "early" and r["gates"]["crossed"] and r["gates"]["lasted"] and r["parts"]["experts"] > 0 and r["parts"]["public"] > 0
+        r["jackpot"] = r["stage"] == "early" and r["gates"]["crossed"] and r["parts"]["experts"] > 0 and r["parts"]["public"] > 0
     return out | {"through": (end + timedelta(days=6)).isoformat(), "weeks": t.weeks[-LINE:], "compared_weeks": t.length, "compared": t.ids, "rising": rising, "topics": topics, "note": note, "loading": False}

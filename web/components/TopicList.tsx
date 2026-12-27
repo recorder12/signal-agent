@@ -2,7 +2,7 @@ import { num } from "@/lib/format";
 import type { Community, Stage, Topic } from "@/lib/spread";
 
 export const STAGE: Record<Stage, string> = { early: "Early rise", spreading: "Spreading", hot: "Already hot", fading: "Fading", watch: "Watching", quiet: "Quiet" };
-const GATES = { appeared: "Enough people", lasted: "It lasted", crossed: "Two communities", built: "People build it" } as const;
+const GATES = { appeared: "Enough people", lasted: "It will last", crossed: "Two communities", built: "People build it" } as const;
 
 /** The score of each week on a fixed scale from 0 to 100. */
 export function Score({ values }: { values: number[] }) {

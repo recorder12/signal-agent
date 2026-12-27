@@ -5,7 +5,7 @@ on:
   # New rules are applied at once.
   push:
     branches: [main]
-    paths: ["signal_agent/spread.py", "signal_agent/communities.py", "signal_agent/community_sources.json", "signal_agent/backtest.py", "prompts/community_words.md", "prompts/topics.md"]
+    paths: ["signal_agent/spread.py", "signal_agent/communities.py", "signal_agent/community_sources.json", "research/result.json", "prompts/community_words.md", "prompts/topics.md"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: spread }

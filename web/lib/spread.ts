@@ -13,13 +13,13 @@ export type Topic = {
   builders: { now: number; before: number } | null; gates: Record<"appeared" | "lasted" | "crossed" | "built", boolean | null>; signal: boolean; jackpot: boolean;
 };
 export type Community = { id: string; name: string; about: string; url: string };
-type Tally = Record<"right" | "all" | "found" | "stayed" | "false_alarms" | "faded", number>;
+type Tally = { found: number; stayed: number; false_alarms: number; faded: number; right: number; all: number; balanced: number; same_size_pairs: number | null };
 export type Spread = {
   run_at: string; loading: boolean; through?: string; compared_weeks?: number; note?: string;
   sources: Record<string, Source & { weeks: number; note?: string }>; communities: Community[];
   experts: { name: string; field: string; url: string; status: string }[];
   rising?: Record<string, Riser[]>; topics?: Topic[];
-  backtest: { rows: { name: string; from: string; fresh: boolean; stayed: boolean; said: boolean; week: number | null; weekly: number[] }[]; chosen: Tally; result: Tally } | null;
+  backtest: { passed: boolean; read_at: string; ages: Record<"26" | "52", { rule: Tally; size_alone: Tally }>; practice: Record<"26" | "52", Tally>; rows: { name: string; from: string; stayed: boolean; said_26: boolean; said_52: boolean; weekly: number[] }[] } | null;
 };
 
 const path = join(process.cwd(), "data", "spread.json");

@@ -1,7 +1,7 @@
 import json, unittest, urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
-from signal_agent import activity, backtest, communities as c, spread as sp, supervisor as s, trends
+from signal_agent import activity, communities as c, spread as sp, supervisor as s, trends
 from signal_agent.web import SourceError
 
 NOW = datetime(2026, 12, 29, 11, tzinfo=timezone.utc)
@@ -100,7 +100,8 @@ class Run(unittest.TestCase):
     def test_slow_rise_in_two_places_is_found(self):
         t = self.by["glass weaving"]
         self.assertEqual((t["stage"], sorted(t["joined"]), t["expert_count"]), ("early", ["hacker-news", "robots"], 1))
-        self.assertTrue(t["signal"] and t["jackpot"], t["gates"])
+        self.assertTrue(t["jackpot"])
+        self.assertEqual((t["gates"], t["signal"]), ({"appeared": True, "lasted": None, "crossed": True, "built": True}, False))  # no rule for lasting has been proven
         self.assertGreaterEqual(t["streak"], 7)
         self.assertEqual(t["score"], sum(t["parts"].values()))
         self.assertLess(t["history"][0], t["history"][-1])
@@ -207,18 +208,6 @@ class Rules(unittest.TestCase):
             threads = people
             share = people
         self.assertIsNone(sp.gates(T(), "x", {"joined": ["a"]}, None)["built"])
-
-    def test_past_topics(self):
-        self.assertEqual(sp.first_steady([4] * 52), 16)
-        self.assertIsNone(sp.first_steady([0, 90, 40, 10, 2] + [0] * 47))
-        self.assertFalse(sp.steady([5, 5, 5, 5, 5, 5, 5, 40]))
-        out = backtest.run(counts={f"{w}:{d}": [5] * 52 if stayed else [80, 20] + [0] * 50 for _, w, d, stayed in backtest.CASES + backtest.FRESH})
-        self.assertEqual((out["result"]["right"], out["chosen"]["right"]), (24, 24))
-
-    def test_failed_backtest_does_not_stop_the_agent(self):
-        def down(url):
-            raise SourceError("down")
-        self.assertIsNone(backtest.saved({}, down, lambda x: None))
 
 
 class Supervisor(unittest.TestCase):

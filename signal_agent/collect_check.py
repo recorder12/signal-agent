@@ -52,14 +52,10 @@ def odd_rows() -> str:
     return f"{found} rows, {len(bad)} without author or time {bad[:3]}, {len(empty)} other answers {empty[:2]}"
 
 
-def past() -> str:
-    meta = store.MongoDict(store.connect().community_meta)
-    return json.dumps(meta["backtest_counts"], separators=(",", ":"))
-
 
 def main() -> int:
     failed = 0
-    for name, job in (("Forums", forums), ("Feeds", feeds), ("Hacker News", odd_rows), ("Past topics", past)):
+    for name, job in (("Forums", forums), ("Feeds", feeds), ("Hacker News", odd_rows)):
         try:
             text = " ".join(job().split())
             for i in range(0, min(len(text), 12000), 3000):

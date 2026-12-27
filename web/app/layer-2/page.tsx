@@ -42,13 +42,18 @@ export default function Page() {
           </table></div>
         </section>}
       </>}
-      {b && <section><h2>Would this have worked before?</h2>
-        <p>The rule “it lasted” was tried on old topics, using only what people on Hacker News wrote in the first year. On {b.result.all} topics picked after the rule was fixed, it found {b.result.found} of the {b.result.stayed} that stayed, and gave a false alarm for {b.result.false_alarms} of the {b.result.faded} that faded.{b.result.right / b.result.all < 0.65 && <b> That is right for {b.result.right} of {b.result.all}, little better than guessing, so read a rise as something to look at and not as a forecast.</b>}</p>
-        <p className="note">On the {b.chosen.all} topics used to choose the rule it found {b.chosen.found} of {b.chosen.stayed}, with {b.chosen.false_alarms} false alarms. We knew how all of them ended, and other tests need data that does not go back that far, so real life is harder.</p>
-        <details><summary>All {b.rows.length} topics</summary><div className="scroll"><table>
-          <thead><tr><th>Topic</th><th>From</th><th>Used to choose the rule</th><th>What happened</th><th>What the rule said</th><th>People, first year</th></tr></thead>
-          <tbody>{b.rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.from.slice(0, 7)}</td><td>{r.fresh ? "No" : "Yes"}</td><td>{r.stayed ? "Stayed" : "Faded"}</td><td className={r.said === r.stayed ? "" : "down"}>{r.said ? `Lasting, in week ${r.week}` : "Not lasting"}{r.said === r.stayed ? "" : " (wrong)"}</td><td><Line values={r.weekly} /></td></tr>)}</tbody>
+      {b?.ages && <section><h2>Can early talk tell what will last?</h2>
+        <p><b>{b.passed ? "Partly." : "Not yet."}</b> We studied old topics on Hacker News and asked if they were still talked about in the third year. A rule was made with one part of them. The other {b.ages["26"].rule.all} were kept sealed until the rule was fixed, and then read once.</p>
+        <div className="scroll"><table>
+          <thead><tr><th>Sealed topics</th><th>Lasting ones found</th><th>False alarms</th><th>Right</th></tr></thead>
+          <tbody>{(["26", "52"] as const).flatMap((age) => (["rule", "size_alone"] as const).map((k) => { const x = b.ages[age][k]; return <tr key={age + k}><td>After {age} weeks, {k === "rule" ? "our rule" : "only looking at size"}</td><td>{x.found} of {x.stayed}</td><td>{x.false_alarms} of {x.faded}</td><td>{x.right} of {x.all}</td></tr>; }))}</tbody>
+        </table></div>
+        {!b.passed && <p>After half a year our rule was no better than looking at size alone, so it failed the mark we had set before. Until a rule passes, <b>no topic here is called a signal</b>. A rise shows what people talk about now, not what will last.</p>}
+        <details><summary>All {b.rows.length} sealed topics</summary><div className="scroll"><table>
+          <thead><tr><th>Topic</th><th>From</th><th>Third year</th><th>Rule after 26 weeks</th><th>Rule after 52 weeks</th><th>People, first year</th></tr></thead>
+          <tbody>{b.rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.from.slice(0, 7)}</td><td>{r.stayed ? "Lasted" : "Faded"}</td>{[r.said_26, r.said_52].map((x, i) => <td key={i} className={x === r.stayed ? "" : "down"}>{x ? "Will last" : "Will fade"}{x === r.stayed ? "" : " (wrong)"}</td>)}<td><Line values={r.weekly} /></td></tr>)}</tbody>
         </table></div></details>
+        <p className="note">“Lasted” means its share of all posts was at least as large in the third year as in the first. The topics were picked by hand, so famous ones are too many. The <a href="https://github.com/recorder12/signal-agent/tree/main/research">rule, the mark and all numbers</a> are public.</p>
       </section>}
       <section><h2>How the score works</h2>
         <ul>
@@ -58,7 +63,7 @@ export default function Page() {
           <li><b>15 points:</b> how many experts wrote about it in the last eight weeks.</li>
           <li><b>10 points:</b> the public starts to look, seen in readers of its Wikipedia page. A page that is already busy gives none.</li>
         </ul>
-        <p>A topic becomes a signal only after four tests: enough different people, eight steady weeks without one loud one, two or more communities, and more new GitHub projects than the month before. Stars, likes and views of posts are never used, because they can be bought.</p>
+        <p>A topic becomes a signal only after four tests: enough different people, a proven sign that it will last, two or more communities, and more new GitHub projects than the month before. Stars, likes and views of posts are never used, because they can be bought.</p>
         <p className="note">The points and limits are our own judgment. They are not proven, and a high score is not advice to invest.</p>
       </section>
       {s && <section><h2>Who is followed</h2>
