@@ -5,7 +5,7 @@ on:
   # A changed report is written at once.
   push:
     branches: [main]
-    paths: ["research/none"]
+    paths: ["signal_agent/report.py", "signal_agent/figures.py", "prompts/report*.md"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: report }
