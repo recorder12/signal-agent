@@ -19,4 +19,5 @@ jobs:
       - run: python -m signal_agent.study
         env:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
-      - run: scripts/publish.sh "Study $(date -u +%F)" research
+      - if: always() # what was read is kept even when a later step fails
+        run: scripts/publish.sh "Study $(date -u +%F)" research

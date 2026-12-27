@@ -74,7 +74,7 @@ def volume(get=fetch, sleep=time.sleep) -> dict[str, int]:
     """All posts on Hacker News in one week of each month. The search only guesses the size of long spans, so single days are added up."""
     path = FOLDER / "volume.json"
     out = json.loads(path.read_text()) if path.exists() else {}
-    for m in range(2007 * 12 + 4, 2026 * 12 + 11):
+    for m in range(2007 * 12 + 3, 2026 * 12 + 11):
         month = date(m // 12, m % 12 + 1, 8)
         if month.isoformat()[:7] not in out:
             a = _start(month)
