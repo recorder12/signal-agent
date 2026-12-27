@@ -262,14 +262,16 @@ def _json(text: str) -> dict:
 
 def ask(model, rows: list[dict], rules: str) -> dict[str, dict]:
     """What one model reads in a few filings. A quote that is not in the filing is refused."""
-    body = json.dumps([{"id": r["id"], "company": r["company"], "filed": r["date"], "passages": r["passages"]} for r in rows], ensure_ascii=False)
+    body = json.dumps([{"id": i, "company": r["company"], "filed": r["date"], "passages": r["passages"]} for i, r in enumerate(rows, 1)], ensure_ascii=False)
     out = {}
     try:
         answers = _json(model.ask(rules, f"<filings>\n{body}\n</filings>", 8192).text)["rows"]
         for a in answers:
-            r = next((r for r in rows if r["id"] == a.get("id")), None)
-            if r is None:
+            # Short numbers, because long filing numbers are easily copied wrong.
+            n = int(a["id"]) if str(a.get("id", "")).isdigit() else 0
+            if not 1 <= n <= len(rows):
                 continue
+            r = rows[n - 1]
             good = (a.get("short_now") is True and str(a.get("item", "")).strip() and a.get("side") in ("buyer", "seller")
                     and quote_exists(str(a.get("quote", "")), Candidate("", "", [{"kind": "filing", "text": p} for p in r["passages"]])))
             out[r["id"]] = {"short": True, "item": str(a["item"]).strip()[:60], "side": a["side"], "way": a.get("way") if a.get("way") in ("worse", "steady", "easing") else "steady",
@@ -282,7 +284,9 @@ def ask(model, rows: list[dict], rules: str) -> dict[str, dict]:
 def ask_all(model, rows: list[dict], rules: str) -> dict[str, dict]:
     """An answer that cannot be read is often one that was too long, so the filings are asked about again in halves."""
     try:
-        return ask(model, rows, rules)
+        out = ask(model, rows, rules)
+        missing = [r for r in rows if r["id"] not in out]
+        return out | (ask_all(model, missing, rules) if missing and out else {})
     except Rejected:
         raise
     except ModelError as e:
