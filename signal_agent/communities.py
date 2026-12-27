@@ -66,7 +66,7 @@ def hn_search(spans: list[tuple[int, int]], get, sleep, query: str = "") -> list
         x, y = todo.pop()
         sleep(PAUSE["hacker-news"])
         d = _json(f"https://hn.algolia.com/api/v1/search_by_date?tags=(story,comment)&hitsPerPage=1000&attributesToHighlight=none{words}"
-                  f"&attributesToRetrieve=author,created_at_i,title,story_text,comment_text,story_id&numericFilters=created_at_i%3E%3D{x},created_at_i%3C{y}", get)
+                  f"&attributesToRetrieve=author,created_at_i,title,story_text,comment_text,story_id,story_title&numericFilters=created_at_i%3E%3D{x},created_at_i%3C{y}", get)
         try:
             if d["nbHits"] > 1000 and y - x > 60:
                 todo += [(x, (x + y) // 2), ((x + y) // 2, y)]
@@ -74,7 +74,7 @@ def hn_search(spans: list[tuple[int, int]], get, sleep, query: str = "") -> list
             for h in d["hits"]:
                 if "author" not in h:  # now and then the archive has a row without a writer
                     continue
-                out[h["objectID"]] = {"who": h["author"], "at": h["created_at_i"], "thread": str(h.get("story_id") or h["objectID"]), "title": h.get("title") or "",
+                out[h["objectID"]] = {"who": h["author"], "at": h["created_at_i"], "thread": str(h.get("story_id") or h["objectID"]), "title": h.get("title") or "", "about": h.get("title") or h.get("story_title") or "",
                                       "text": plain(h.get("comment_text") or h.get("story_text")), "url": f"https://news.ycombinator.com/item?id={h['objectID']}"}
         except (KeyError, TypeError) as e:
             raise SourceError("Hacker News search had an unknown layout") from e

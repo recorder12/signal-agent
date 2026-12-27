@@ -1,0 +1,22 @@
+name: Study
+on:
+  push:
+    branches: [main]
+    paths: ["signal_agent/study.py", "research/rule.json"]
+  workflow_dispatch:
+concurrency: { group: study }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 230
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.study
+        env:
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      - run: scripts/publish.sh "Study $(date -u +%F)" research
