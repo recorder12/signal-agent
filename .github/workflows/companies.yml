@@ -4,7 +4,7 @@ on:
     - cron: "43 14 * * *" # Every day 14:43 UTC, after the layers
   push:
     branches: [main]
-    paths: ["signal_agent/companies.py", "prompts/maker.md"]
+    paths: ["signal_agent/companies.py", "prompts/maker.md", ".github/workflows/companies.yml"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: companies }
