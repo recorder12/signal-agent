@@ -1,33 +1,23 @@
 {
- "at": "2026-12-27T05:33:40+00:00",
- "pass": 49,
- "fail": 1,
+ "at": "2026-12-27T06:43:44+00:00",
+ "pass": 48,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Every check passed, and the counts can be relied on. Some topic labels cannot: Layer 2 shows \"Signal\" as a messaging app on doubtful grounds, and links the network tool \"Skydive\" to Wikipedia's page on parachuting. Read the names with care; no new run is needed today.",
+  "summary": "One check failed: Layer 2 shows 28 people for 256-bit ECC, but a second count found 39, so its people counts and the scores that may rest on them cannot be relied on today. The other checks passed. Layer 2's people count must be corrected and checked again; I cannot order that here because Layer 2 is not on my list of agents to run.",
   "findings": [
    {
     "agent": "Activity log",
-    "problem": "The log repeats Layer 2's claim that \"Signal\" is rising, but Layer 2 defines it as the messaging app while listing PyTorch and open-energy among the communities behind it, so the label cannot be relied on for an everyday technical word.",
+    "problem": "This is a Layer 2 fault, filed here because Layer 2 is not an allowed label: the check \"People are counted right\" failed, with 28 people shown for 256-bit ECC and 39 found, far outside the 10% allowance.",
     "serious": true
    },
    {
-    "agent": "Layer 1",
-    "problem": "\"Neon\" is published as a rising material with 52 papers, but its own verdict says the mentions come from unrelated contexts, including commercial product names.",
-    "serious": false
-   },
-   {
     "agent": "Activity log",
-    "problem": "The entry \"Center cooling system rises in patent applications\" does not say that all 34 applications came from one company, Tyco Fire & Security.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The log shows five versions of the report for the same week within about four hours, and hollow-core fiber left the headline with no reason logged.",
+    "problem": "The log says \"epoch\" passed all four tests with a score of 52, but the Layer 2 topics given to me do not include it, although they include GPT-6.3 Astra at 36, so I could not confirm the claim.",
     "serious": false
    }
   ],
@@ -44,13 +34,13 @@
    "agent": "Layer 2",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T02:52 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T06:17 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 8 hours ago."
+   "detail": "Last successful run ended 9 hours ago."
   },
   {
    "agent": "Patents",
@@ -62,7 +52,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 10 hours ago."
+   "detail": "Last successful run ended 12 hours ago."
   },
   {
    "agent": "Hiring",
@@ -74,7 +64,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 10 hours ago."
+   "detail": "Last successful run ended 11 hours ago."
   },
   {
    "agent": "Funding",
@@ -86,7 +76,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 11 hours ago."
+   "detail": "Last successful run ended 12 hours ago."
   },
   {
    "agent": "Filings",
@@ -98,7 +88,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 6 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -110,7 +100,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 28 hours ago."
+   "detail": "Last successful run ended 29 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -122,7 +112,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 6 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -134,7 +124,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "66 entries compared with GitHub's record."
+   "detail": "67 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -152,13 +142,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-23, picked at random: 5,221 papers stored, 5,221 at arXiv."
+   "detail": "Week of 2025-06-09, picked at random: 5,608 papers stored, 5,608 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Neon 52 shown, 52 found; Camera trajectory 62 shown, 62 found; Visual token 210 shown, 210 found; View consistency 44 shown, 44 found; Linear Gaussian 32 shown, 32 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; View consistency 44 shown, 44 found; Linear Gaussian 32 shown, 32 found; postprocessing 31 shown, 31 found; reflection symmetry 37 shown, 37 found."
   },
   {
    "agent": "Layer 1",
@@ -170,7 +160,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. math, quadrature rule: 12 shown, 12 found; cs.CV, Action chunk: 15 shown, 15 found; cs, target frame: 20 shown, 20 found; cs, 3D generative model: 18 shown, 18 found; math, cokernel: 23 shown, 23 found; eess, anatomical structure: 12 shown, 12 found."
+   "detail": "42 fields. astro-ph.HE, Gaia: 13 shown, 13 found; astro-ph.SR, Gaia: 146 shown, 147 found; quant-ph, postprocessing: 12 shown, 12 found; cs.LG, Training trajectory: 15 shown, 15 found; cs.AI, visual question answering: 12 shown, 12 found; cs, Neon: 36 shown, 36 found."
   },
   {
    "agent": "Cross-check",
@@ -212,7 +202,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
+   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -224,7 +214,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-18: 193 stored, 193 at SEC."
+   "detail": "2026-12-04: 180 stored, 180 at SEC."
   },
   {
    "agent": "Funding",
@@ -242,7 +232,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Medical Information, Medical Technician, Dental, Scientific Research & Development."
+   "detail": "Counted again from Indeed's file: Mechanical Engineering, Personal Care & Home Health, Loading & Stocking, Community & Social Service."
   },
   {
    "agent": "Hiring",
@@ -260,13 +250,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-08-06, picked at random: 8,020 stored, 8,020 in USPTO's search."
+   "detail": "2026-10-01, picked at random: 11,593 stored, 11,593 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Imaging system 132 shown, 132 found; Client device 217 shown, 217 found; Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Imaging system 132 shown, 132 found; Nanowire 35 shown, 35 found; Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; Voltage regulator 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -277,32 +267,32 @@
   {
    "agent": "Layer 2",
    "check": "People are counted right",
-   "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: discrete log 43 shown, 43 found; quantum algorithm 125 shown, 125 found; X25519 59 shown, 64 found."
+   "status": "fail",
+   "detail": "Different people in each of four weeks, counted a second way: 256-bit ECC 28 shown, 39 found."
   },
   {
    "agent": "Layer 2",
    "check": "Wikipedia readers are right",
    "status": "pass",
-   "detail": "GPT-6.3: 14,655 readers in four weeks shown, 14,655 at Wikipedia."
+   "detail": "Post-quantum cryptography: 158,185 readers in four weeks shown, 158,185 at Wikipedia."
   },
   {
    "agent": "Layer 2",
    "check": "Scores follow the rules",
    "status": "pass",
-   "detail": "17 scores added up again, and every label compared with its conditions."
+   "detail": "5 scores added up again, and every label compared with its conditions."
   },
   {
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Ben Thompson, Stratechery's post was opened again and searched for “elliptic curve cryptography”."
+   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "245 MB of 512 MB used (48%)."
+   "detail": "248 MB of 512 MB used (48%)."
   },
   {
    "agent": "Weekly report",
@@ -320,22 +310,35 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$7.91 recorded, $7.91 shown at the last run, cap $20."
+   "detail": "$8.06 recorded, $8.06 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.79 recorded, $0.79 shown at the last run, cap $20."
+   "detail": "$0.80 recorded, $0.80 shown at the last run, cap $20."
   },
   {
    "agent": "Activity log",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The log repeats Layer 2's claim that \"Signal\" is rising, but Layer 2 defines it as the messaging app while listing PyTorch and open-energy among the communities behind it, so the label cannot be relied on for an everyday technical word."
+   "detail": "This is a Layer 2 fault, filed here because Layer 2 is not an allowed label: the check \"People are counted right\" failed, with 28 people shown for 256-bit ECC and 39 found, far outside the 10% allowance."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T06:43:44+00:00",
+   "pass": 48,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 2: People are counted right",
+    "Activity log: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T05:33:40+00:00",
    "pass": 49,
@@ -1089,15 +1092,15 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 245.2,
+  "used_mb": 247.6,
   "limit_mb": 512,
-  "share": 0.479,
+  "share": 0.484,
   "parts_mb": {
    "paper_field_weeks": 61.3,
    "papers": 55.9,
+   "community_weeks": 28.8,
    "patents": 32.7,
    "paper_weeks": 27.2,
-   "community_weeks": 26.5,
    "patent_weeks": 18.9,
    "patent_field_weeks": 12.6,
    "raise_weeks": 3.9,
