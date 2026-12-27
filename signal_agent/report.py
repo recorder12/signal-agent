@@ -59,7 +59,7 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
             for name, period in (("rising_over_13_weeks", "quarter"), ("rising_over_52_weeks", "year"))}
     if short and short.get("bottlenecks"):
         out["shortages"] = {"note": "Seen in one to three places: official numbers, company filings, news. A price rise alone can also come from costs, tariffs or weather.", "running_short": [
-            {"product": b["name"], "what_it_is": b["plain"], "seen_in": b["places"], "companies_that_report_the_shortage": b["said_by"], "pieces_of_evidence_that_say_it_gets": {"worse": v["worse"], "no_clear_change": v["steady"], "easier": v["easing"]} if (v := b.get("voices")) else None,
+            {"product": b["name"], "what_it_is": b["plain"], "seen_in": b["places"], "companies_that_report_the_shortage": b["said_by"], "pieces_of_evidence_that_say_it_gets": {"worse": v["worse"], "no_direction_given": v["steady"], "easier": v["easing"]} if (v := b.get("voices")) else None,
              "official_numbers": [{PLAIN.get(k, k): n[k] for k in ("name", "kind", "year", "quarter", "months", "full") if k in n} for n in b["numbers"][:2]]} for b in short["bottlenecks"][:12]],
             "prices_that_just_began_to_rise": [{"product": s["name"], "percent_in_3_months": s["quarter"], "percent_in_a_year": s["year"]} for s in short.get("starting", [])[:8]]}
     if spread and spread.get("topics"):
