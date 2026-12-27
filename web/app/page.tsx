@@ -28,7 +28,7 @@ export default function Home() {
         <ol className="log">
           {activity.map((e, i) => (
             <li key={`${e.at}-${i}`} className={`l${e.layer} ${e.kind}`}>
-              <Link href={e.layer ? `/layer-${e.layer}` : "/reports"} className="who">{e.layer ? `Layer ${e.layer}` : "Report"}</Link>
+              <Link href={e.layer ? `/layer-${e.layer}` : e.agent === "Companies" ? "/search" : "/reports"} className="who">{e.layer ? `Layer ${e.layer}` : e.agent === "Companies" ? "Companies" : "Report"}</Link>
               <div><strong>{e.title}</strong>{"retired" in e && <p>From the first version of Layer 1, which has been replaced.</p>}{e.detail && <p>{e.detail}</p>}<time dateTime={e.at}>{when(e.at)}</time></div>
             </li>
           ))}

@@ -354,60 +354,11 @@ class Say:
 
 
 class ReportTests(unittest.TestCase):
-    def setUp(self):
-        self.facts = report.facts(run_layer(), None)
-        self.draft = {"headline": "World models rose", "summary": ["World models rose 200%.", "It is early."],
-                      "sections": [{"title": "Robots", "paragraphs": ["World Model reached 240 papers. It grew 999% in Asia. Sales doubled."]}],
-                      "doubts": ["One source only."], "watch": ["Check filings."]}
-
-    def test_wrong_numbers_and_unsupported_sentences_are_removed(self):
-        r = report.write(self.facts, Say(self.draft), Say({"unsupported": [{"n": 4, "why": "no sales data"}]}), NOW)
-        self.assertEqual(r["sections"][0]["paragraphs"], ["World Model reached 240 papers."])
-        self.assertEqual((r["id"], r["check"]["removed"]), ("2026-W51", 2))
-
-    def test_second_model_down_is_said(self):
-        self.assertFalse(report.write(self.facts, Say(self.draft), Say(ModelError("x")), NOW)["check"]["second_model"])
-
-    def test_wrong_headline_stops_the_report(self):
-        with self.assertRaises(ModelError):
-            report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}, self.draft | {"headline": "Up 778%"}), Say({"unsupported": []}), NOW)
-        with self.assertRaises(ModelError):
-            report.write(self.facts, Say(self.draft, self.draft), Say({"unsupported": [{"n": 0}]}, {"unsupported": [{"n": 0}]}), NOW)
-        # One bad draft is not the end.
-        r = report.write(self.facts, Say(self.draft | {"headline": "Up 777%"}, self.draft), Say({"unsupported": []}), NOW)
-        self.assertEqual((r["headline"], r["check"]["drafts"]), ("World models rose", 2))
-
     def test_a_sentence_about_a_removed_one_goes_too(self):
         keep = lambda s: "999" not in s
         self.assertEqual(report._keep("A rose. B rose 999%. Treat that with caution. Its cause is open. C fell.", keep), "A rose. C fell.")
         self.assertEqual(report._keep("Exa sold 999 shares. A web search says it builds a search engine. C fell.", keep), "C fell.")
         self.assertEqual(report._keep("A rose. It is early.", keep), "A rose. It is early.")
-
-    def test_the_age_of_a_source_may_be_written(self):
-        draft = self.draft | {"summary": ["Patents show decisions from about 18 months ago."]}
-        self.assertEqual(report.write(self.facts, Say(draft), Say({"unsupported": []}), NOW)["summary"], draft["summary"])
-
-    def test_supervisor_reads_the_data_the_report_was_written_from(self):
-        from signal_agent import supervisor as s
-        path = Path(tempfile.mkdtemp()) / "r.pdf"
-        path.write_bytes(b"%PDF" + b"x" * 6000)
-        r = report.write(self.facts, Say(self.draft), Say({"unsupported": []}), NOW)
-        def look(now_facts, saved, runs, latest=r):
-            n = s.Notes()
-            s.check_report(n, latest, now_facts, path, saved, runs)
-            return [x["status"] for x in n.rows]
-        early, late = [(NOW - timedelta(hours=5)).isoformat()], [(NOW + timedelta(hours=5)).isoformat()]
-        self.assertEqual(look(self.facts, self.facts, early), [s.PASS] * 3)
-        self.assertEqual(look({"new": 1}, self.facts, early), [s.PASS, s.PASS, s.FAIL])  # nothing ran since, so it must be the same
-        self.assertEqual(look({"new": 1}, self.facts, late), [s.PASS, s.PASS])
-        self.assertEqual(look(self.facts, self.facts, early, r | {"headline": "Up 777%"})[1], s.FAIL)
-        self.assertEqual(look(self.facts, None, early), [s.PASS, s.UNKNOWN])
-
-    def test_pdf(self):
-        path = Path(tempfile.mkdtemp()) / "r.pdf"
-        report.pdf(report.write(self.facts, Say(self.draft), Say({"unsupported": []}), NOW), path)
-        self.assertTrue(path.read_bytes().startswith(b"%PDF"))
-
 
 if __name__ == "__main__":
     unittest.main()

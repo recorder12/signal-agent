@@ -1,7 +1,7 @@
 import json, unittest
 from datetime import date, timedelta
 
-from signal_agent import figures as f, report
+from signal_agent import figures as f
 
 
 def data(patents=True):
@@ -28,10 +28,14 @@ class FigureTests(unittest.TestCase):
         json.dumps(out)
         self.assertEqual([x["id"] for x in f.build(data()[0])], ["papers"])
 
-    def test_every_chart_is_placed_once(self):
-        r = report.place({"sections": [{"title": "A", "figure": "jobs"}, {"title": "B", "figure": "jobs"}, {"title": "C", "figure": "made up"}, {"title": "D"}]}, f.build(*data()))
-        self.assertEqual([s["figure"] for s in r["sections"]], ["jobs", "", "", ""])
-        self.assertEqual(sorted(r["more_figures"]), ["ai_jobs", "papers", "patents", "raises", "two_sources"])
+    def test_charts_belong_to_layers(self):
+        self.assertEqual({x["layer"] for x in f.build(*data())}, {1})
+        spread = {"through": "2026-12-20", "topics": [{"name": f"T{i}", "stage": "early", "score": 40 + i} for i in range(4)] + [{"name": "Q", "stage": "quiet", "score": 5}]}
+        census = {"census": {"latest_month": "2026-11", "sectors": [{"code": str(i), "name": f"S{i}", "yoy_3m": i - 5.0} for i in range(12)]}}
+        short = {"filings": {"days": 100}, "numbers": {"prices": {"month": "2026-11"}}, "bottlenecks": [{"name": f"B{i}", "said_by": i, "numbers": [{"kind": "price", "series": f"W{i}", "name": f"P{i}", "year": 10.0 + i}]} for i in range(5)]}
+        out = {x["id"]: x for x in f.build(*data(), census, spread, short)}
+        self.assertEqual({k: out[k]["layer"] for k in ("topics", "applications", "shortages", "prices")}, {"topics": 2, "applications": 3, "shortages": 4, "prices": 4})
+        self.assertEqual((out["topics"]["rows"][0]["value"], len(out["applications"]["rows"]), [r["value"] for r in out["shortages"]["rows"]]), (43, 9, [4, 3, 2]))
 
     def test_axis_and_drawing(self):
         self.assertEqual([f.nice(v) for v in (8.1, 100, 337, 1321)], [[0, 2.5, 5.0, 7.5, 10.0], [0, 25.0, 50.0, 75.0, 100.0], [0, 100, 200, 300, 400], [0, 500.0, 1000.0, 1500.0]])

@@ -80,3 +80,7 @@ footer { color:var(--soft); font-size:.88rem; padding-block:22px; }
 .plainlist { list-style:none; margin:8px 0 0; padding:0; } .plainlist li { display:flex; align-items:center; gap:10px; margin-top:4px; }
 .topics details { margin-top:8px; } .topics details ul, .guess ul { margin:6px 0 0; padding-left:20px; } .guess { margin-top:10px; padding-left:12px; border-left:2px solid var(--line); } .guess p { margin:0; }
 .plainlist .line { margin:0; flex:none; }
+.finder { display:grid; gap:12px; } .finder label { display:grid; gap:6px; font-weight:600; } .finder input { font:inherit; font-weight:400; padding:10px 12px; border:1px solid var(--quiet); border-radius:8px; background:var(--panel); color:var(--ink); max-width:460px; width:100%; }
+.more { font:inherit; padding:9px 16px; border:1px solid var(--quiet); border-radius:8px; background:var(--panel); color:var(--ink); cursor:pointer; }
+.views { margin:16px 0; padding:2px 0 2px 16px; border-left:3px solid var(--quiet); } .views h4 { margin:0; } .views > div { margin-top:12px; } .views p { margin:4px 0 0; }
+.tag { margin:0; font-weight:600; } .tag.l1 a { color:var(--l1); } .tag.l2 a { color:var(--l2); } .tag.l3 a { color:var(--l3); } .tag.l4 a { color:var(--l4); }

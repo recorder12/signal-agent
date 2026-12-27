@@ -20,8 +20,9 @@
 - A site that answers with a bot check is replaced, never worked around (Rapamycin News and `*.substack.com` did).
 - Layer 4 (`shortage.py`): official numbers, company filings and news count the same (BK's choice), and one is enough to be listed. No list of products. Both models must see a shortage now, not a warning. A price alone is not called a shortage. What may run short next is an AI estimate and must say so, with a page that supports it. Startups and technologies may only come from Layer 1.
 - GDELT was tried for news and is not used: wrong articles, and often refused.
-- The weekly report may only contain numbers that are in its facts. Code removes the rest.
-- Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
+- Weekly report (`report.py`): one chapter for each layer and one for all together, in English and Korean, with a PDF each. It may only contain numbers that are in its facts. Code removes the rest, and also counts what changed since the last report. "AI's view" is Claude's own reading: it is kept apart, starts from a fact, and its background needs a page that was found. Never overwrite or delete a report: a second one for the same week is r2, and a copy is in the database.
+- Company search (`companies.py`): code collects and joins, no model ranks. Companies appear at once as "not reviewed". BK hides or approves them with the Company review workflow (`company_review.json`). A raise and the year of incorporation stand in one SEC form, so they count as one source.
+- Charts in the report (`figures.py`): code picks the numbers and the chapter. `Figure.tsx` and `figures.draw` show the same data, so change both.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.
 - The supervisor checks every agent against records the agent cannot write. A new agent needs a check there. If the supervisor cannot look, it says "could not check", never "passed".
 - A failed source is an error, never a trend. Never invent data, activity entries or past runs.

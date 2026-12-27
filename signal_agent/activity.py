@@ -148,6 +148,17 @@ def spread_events(before: dict | None, after: dict) -> list[dict]:
     return events
 
 
+def company_events(before: dict | None, after: dict) -> list[dict]:
+    old = {c["id"]: c["apart"] for c in (before or {}).get("companies", [])}
+    new = [c for c in after["companies"] if c["id"] not in old]
+    met = [c["name"] for c in after["companies"] if c["apart"] > 1 and old.get(c["id"], 0) < c["apart"]]
+    add = lambda kind, title, detail="": {"at": after["run_at"], "layer": 0, "agent": "Companies", "kind": kind, "title": title, "detail": detail}
+    out = [add("error", "The SEC list of companies could not be read", s.get("message", "")[:120]) for s in after["sources"].values() if s["status"] != "ok"]
+    if met:
+        out.append(add("change", f"{len(met)} {'company is' if len(met) == 1 else 'companies are'} now named by more than one layer", ", ".join(met[:6]) + "."))
+    return out + ([add("check", f"{len(after['companies'])} companies in the search", f"{len(new)} are new.")] if new or not out else [])
+
+
 def shortage_events(before: dict | None, after: dict) -> list[dict]:
     at, events, old = after["run_at"], [], {b["name"]: b for b in (before or {}).get("bottlenecks", [])}
 

@@ -5,21 +5,21 @@ on:
   # A changed report is written at once.
   push:
     branches: [main]
-    paths: ["signal_agent/report.py", "signal_agent/figures.py", "prompts/report.md", "prompts/report_check.md"]
+    paths: ["research/none"]
   workflow_dispatch:
 # GitHub keeps only one waiting run per group, so agents must not share one.
 concurrency: { group: report }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
         with: { ref: main }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - run: sudo apt-get install -y -qq fonts-dejavu-core && pip install -q -r requirements.txt
+      - run: sudo apt-get install -y -qq fonts-dejavu-core fonts-nanum && pip install -q -r requirements.txt
       - run: python -m signal_agent.run report
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}

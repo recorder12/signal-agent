@@ -24,7 +24,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import communities, filings, hiring, layer_3, report, shortage, trends, uspto
+from . import communities, companies, filings, hiring, layer_3, report, shortage, trends, uspto
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
@@ -33,7 +33,7 @@ from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Companies": ("companies.yml", timedelta(hours=26)), "Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3", 4: "Layer 4"}
 SLACK = timedelta(minutes=2)
@@ -392,6 +392,41 @@ def check_patents(notes: Notes, data: dict | None, box: dict | None, on_day=uspt
     notes.attempt(name, "Keyword counts are right", words)
 
 
+def check_companies(notes: Notes, data: dict | None, layers: list[dict | None], get=fetch, pick=random.sample) -> None:
+    name = "Companies"
+    if not data:
+        notes.add(name, "Every signal has its source", WAITING, "The company search has not published yet.")
+        return
+    rows, raw = data["companies"], json.dumps([x for x in layers if x], ensure_ascii=False)
+    now = [(c, s) for c in rows for s in c["signals"] if s.get("now")]
+    # Every address must stand in the data of the layer. Sources may have changed since the last run, so a few may be gone.
+    lost = [c["name"] for c, s in now if s["url"] and json.dumps(s["url"], ensure_ascii=False)[1:-1] not in raw and s["layer"] != 2]
+    notes.test(name, "Every signal has its source", len(lost) <= len(now) * 0.1, f"{len(now)} signals compared with the data of the layers." + (f" Not there now: {', '.join(sorted(set(lost))[:5])}." if lost else ""))
+    wrong = [c["name"] for c in rows if c["layers"] != sorted({s["layer"] for s in c["signals"]}) and len(c["signals"]) < 12]
+    chosen = companies.review()
+    hidden = [c["name"] for c in rows if companies.plain(c["name"]) in {companies.plain(n) for n in chosen["hidden"]}]
+    notes.test(name, "Layers and choices are right", not wrong and not hidden, f"{len(rows)} companies counted again, {len(chosen['hidden'])} hidden by the owner." + (f" Wrong: {', '.join((wrong + hidden)[:5])}." if wrong or hidden else ""))
+
+    def ticker():
+        found = [c for c in rows if c["cik"] and c["ticker"]]
+        if not found:
+            return True, "No listed company is shown."
+        c = pick(found, 1)[0]
+        # The agent reads one list of all companies. This opens the SEC's own record of one.
+        record = json.loads(get(f"https://data.sec.gov/submissions/CIK{int(c['cik']):010d}.json"))
+        return c["ticker"] in record["tickers"], f"{c['name']}: {c['ticker']} shown, {', '.join(record['tickers']) or 'none'} in the SEC's record of {record['name']}."
+    notes.attempt(name, "Tickers are right", ticker)
+
+
+def check_reports_saved(notes: Notes, site: set[str], database: set[str] | None) -> None:
+    """No report may disappear. The first one was written before reports were also kept in the database."""
+    if database is None:
+        notes.add("Weekly report", "Every report is kept", UNKNOWN, "The database could not be asked.")
+        return
+    lost = database - site
+    notes.test("Weekly report", "Every report is kept", not lost, f"{len(site)} on the site, {len(database)} also in the database." + (f" Missing on the site: {', '.join(sorted(lost))}." if lost else ""))
+
+
 def check_shortage(notes: Notes, data: dict | None, get=fetch, pick=random.sample, bls=None) -> None:
     name = "Layer 4"
     if not data:
@@ -653,6 +688,9 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
         return
     ok = pdf is not None and pdf.exists() and pdf.read_bytes()[:4] == b"%PDF" and pdf.stat().st_size > 5000
     notes.test("Weekly report", "The PDF is a real file", ok, f"{pdf.stat().st_size // 1024} KB." if ok else "The PDF is missing or broken.")
+    if latest.get("ko") and pdf is not None:
+        other = pdf.with_name(f"{pdf.stem}-ko.pdf")
+        notes.test("Weekly report", "The Korean PDF is a real file", other.exists() and other.read_bytes()[:4] == b"%PDF" and other.stat().st_size > 5000, f"{len(latest['ko'])} texts are in Korean." if other.exists() else "It is missing.")
     if saved:
         charts = saved.get("figures", [])
         saved = {k: v for k, v in saved.items() if k != "figures"}
@@ -662,7 +700,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
         # Sources change every day, so this is only possible until the next one runs.
         written = datetime.fromisoformat(latest["written_at"])
         if facts and all(datetime.fromisoformat(r) < written - timedelta(minutes=90) for r in runs):
-            same = facts == saved and (figures is None or figures == charts == latest.get("figures", []))
+            same = facts == {k: v for k, v in saved.items() if k != "changes"} and (figures is None or figures == charts == latest.get("figures", []))
             notes.test("Weekly report", "It was written from the published data", same, f"The saved data, {len(charts)} charts and the site's data are the same." if same else "The saved data differs from the site's data.")
     else:
         notes.add("Weekly report", "Numbers come from the data", UNKNOWN, "The data it was written from was not saved.")

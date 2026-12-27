@@ -18,7 +18,7 @@ def index(values: list[float]) -> list[float | None]:
     return [round(sum(values[i - SMOOTH + 1:i + 1]) / SMOOTH / base * 100, 1) for i in range(SMOOTH - 1, len(values))]
 
 
-def build(layer_1: dict, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None) -> list[dict]:
+def build(layer_1: dict, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, layer_3: dict | None = None, spread: dict | None = None, short: dict | None = None) -> list[dict]:
     out, papers = [], layer_1["papers"]
     pats = (patented or {}).get("keywords")
     if pats:
@@ -60,6 +60,25 @@ def build(layer_1: dict, raised: dict | None = None, hired: dict | None = None, 
             out.append({"id": "raises", "kind": "bars", "title": "Unusual private raises, last four weeks", "unit": "$M", "ref": None,
                         "rows": [{"name": h["name"], "value": round(h["sold"] / 1e6, 1)} for h in rows],
                         "note": f"Filed with the SEC from {start}. Million dollars sold by the filing date."})
+    for f in out:
+        f["layer"] = 1
+    topics = sorted((t for t in (spread or {}).get("topics", []) if t["stage"] in ("early", "spreading", "hot")), key=lambda t: -t["score"])[:8]
+    if len(topics) >= 3:
+        out.append({"layer": 2, "id": "topics", "kind": "bars", "title": "Topics that rise in expert communities", "unit": "", "ref": None, "rows": [{"name": t["name"], "value": t["score"]} for t in topics],
+                    "note": f"Score from 0 to 100, weeks through {spread['through']}. The points are our own judgment and are not proven."})
+    sectors = [s for s in ((layer_3 or {}).get("census") or {}).get("sectors", []) if s["code"] not in ("NONAICS", "TOTAL") and s["yoy_3m"] is not None]
+    if len(sectors) >= 8:
+        rows = sorted(sectors, key=lambda s: -s["yoy_3m"])
+        out.append({"layer": 3, "id": "applications", "kind": "bars", "title": "Business applications: change from a year ago", "unit": "%", "ref": None, "rows": [{"name": s["name"], "value": s["yoy_3m"]} for s in rows[:5] + rows[-4:]],
+                    "note": f"The five strongest and the four weakest of {len(sectors)} sectors. Three months through {layer_3['census']['latest_month']}. Applications for an employer number, not companies founded. Source: US Census Bureau."})
+    firms = sorted((b for b in (short or {}).get("bottlenecks", []) if b["said_by"] >= 2), key=lambda b: -b["said_by"])[:8]
+    if len(firms) >= 3:
+        out.append({"layer": 4, "id": "shortages", "kind": "bars", "title": "Companies that report a shortage", "unit": "", "ref": None, "rows": [{"name": b["name"], "value": b["said_by"]} for b in firms],
+                    "note": f"Number of companies whose filings of the last {short['filings']['days']} days say so. Two models read each passage."})
+    dear = sorted({n["series"]: n for b in (short or {}).get("bottlenecks", []) for n in b["numbers"] if n["kind"] == "price"}.values(), key=lambda n: -n["year"])[:8]
+    if len(dear) >= 3:
+        out.append({"layer": 4, "id": "prices", "kind": "bars", "title": "Producer prices with unusual rises", "unit": "%", "ref": None, "rows": [{"name": n["name"], "value": n["year"]} for n in dear],
+                    "note": f"Change in a year through {short['numbers']['prices']['month']}. A price can also rise because of costs, tariffs or weather. Source: US Bureau of Labor Statistics."})
     return out
 
 

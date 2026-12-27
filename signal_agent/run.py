@@ -1,4 +1,4 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | companies | company-review | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch"""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, uspto
+from . import activity, arxiv, companies, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini, ModelError
@@ -218,21 +218,62 @@ def run_report() -> int:
         raise SystemExit("Layer 1 has no data yet, so there is nothing to report")
     if not models.ready:
         raise SystemExit("A model key is missing")
+    third, raised, hired, patented, spreading, short = (read(f"{n}.json") for n in ("layer_3", "funding", "hiring", "patents", "spread", "shortage"))
+    facts = report.facts(first, third, read("filings.json"), raised, hired, patented, spreading, short, read("companies.json"))
+    before = [json.loads(p.read_text()) for p in sorted((DATA / "report_facts").glob("*.json"))]
+    before = [f for f in before if f["week_through"] < facts["week_through"]]
+    last = max(before, key=lambda f: f["week_through"]) if before else None
+    charts = figures.build(first, raised, hired, patented, third, spreading, short)
+    changed = report.changes(facts, last)
     try:
-        facts = report.facts(first, read("layer_3.json"), read("filings.json"), read("funding.json"), read("hiring.json"), read("patents.json"), read("spread.json"), read("shortage.json"))
-        charts = figures.build(first, read("funding.json"), read("hiring.json"), read("patents.json"))
-        result = report.write(facts, models.sonnet if models.full else models.haiku, models.lite)
+        writer = models.sonnet if models.full else models.haiku
+        result = report.write(facts | {"changes": changed}, writer, models.lite, models.haiku)
+        result["figures"] = charts
+        for c in result["chapters"]:
+            c["figures"] = [f["id"] for f in charts if f["layer"] == c["layer"]]
+        result["ko"] = report.korean(result, models.haiku)
     except ModelError as e:
         print(f"::error title=Weekly report::{e}")
         return 1
     finally:
         models.save_usage()
-    result = report.place(result, charts)
-    write(f"reports/{result['id']}.json", result)
-    write(f"report_facts/{result['id']}.json", facts | {"figures": charts}, None)
-    report.pdf(result, ROOT / "web" / "public" / "reports" / f"signal-agent-{result['id']}.pdf")
+    result["id"] = report.new_id(result["id"], {p.stem for p in (DATA / "reports").glob("*.json")})
+    saved = facts | {"changes": {str(k): v for k, v in changed.items()}, "figures": charts}
+    write(f"reports/{result['id']}.json", result, None)
+    write(f"report_facts/{result['id']}.json", saved, None)
+    for lang, end in (("en", ""), ("ko", "-ko")):
+        report.pdf(result, ROOT / "web" / "public" / "reports" / f"signal-agent-{result['id']}{end}.pdf", lang)
+    # A second copy outside the repository, so a report cannot be lost.
+    models.db.reports.replace_one({"_id": result["id"]}, {"_id": result["id"], "report": json.dumps(result, ensure_ascii=False), "facts": json.dumps(saved, ensure_ascii=False)}, upsert=True)
     activity.append(DATA / "activity.json", activity.report_events(result))
-    print(f"::notice title=Weekly report::{result['id']} {result['headline']} {result['check']}")
+    print(f"::notice title=Weekly report::{result['id']} {result['headline']} {result['check']} chapters {[c['layer'] for c in result['chapters']]} missing {result['missing']} companies {[c['name'] for c in result['companies']]} Korean {len(result['ko'])}")
+    return 0
+
+
+def run_companies() -> int:
+    db = need_database()
+    models, previous = Models(db), read("companies.json")
+    result = companies.run(previous, filed=read("filings.json"), raised=read("funding.json"), patented=read("patents.json"), spreading=read("spread.json"), short=read("shortage.json"),
+                           model=models.haiku if models.ready else None, cache=store.MongoDict(db.companies))
+    write("companies.json", result, None)
+    activity.append(DATA / "activity.json", activity.company_events(previous, result))
+    models.save_usage()
+    source = result["sources"]["listed"]
+    print(f"::notice title=Companies::{len(result['companies'])} companies from {result['signals']} signals. Named by independent layers: {[(c['name'], c['layers']) for c in result['companies'] if c['apart'] > 1][:20]}. Error: {source.get('message', 'none')}")
+    return 0
+
+
+def run_company_review() -> int:
+    try:
+        done = companies.change_review(os.environ.get("ACTION", ""), os.environ.get("COMPANIES", ""))
+    except ValueError as e:
+        print(f"::error title=Company review::{e}")
+        return 1
+    # The choice is applied to the published list at once. A company that is shown again comes back with the next run.
+    data = read("companies.json")
+    if data:
+        write("companies.json", data | {"companies": companies.choose(data["companies"], companies.review())}, None)
+    print(f"::notice title=Company review::{done}")
     return 0
 
 
@@ -246,20 +287,20 @@ def run_load_history() -> int:
 
 def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     first, third = read("layer_1.json"), read("layer_3.json")
-    files = sorted((DATA / "reports").glob("*.json"))
-    latest = json.loads(files[-1].read_text()) if files else None
+    latest = max((json.loads(p.read_text()) for p in (DATA / "reports").glob("*.json")), key=lambda r: r["written_at"], default=None)
     filed, raised, hired = read("filings.json"), read("funding.json"), read("hiring.json")
     patented = read("patents.json")
     spreading = read("spread.json")
     short = read("shortage.json")
-    return {"Layer 4": short and short["run_at"], "Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+    firms = read("companies.json")
+    return {"Companies": firms and firms["run_at"], "Layer 4": short and short["run_at"], "Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
     if db is None:
         return set()
     # Filings need nothing but the database.
-    always = {"Filings", "Funding", "Hiring", "Layer 2", "Layer 4"}
+    always = {"Filings", "Funding", "Hiring", "Layer 2", "Layer 4", "Companies"}
     pats = store.MongoDict(db.patent_meta)
     loaded = pats["state"] if "state" in pats else {}
     if loaded.get("rules") == phrases.rules() and loaded.get("words") == patents.patent_words.rules():
@@ -327,11 +368,13 @@ def run_supervisor() -> int:
     supervisor.check_spread(notes, spreading)
     short = read("shortage.json")
     supervisor.check_shortage(notes, short)
+    supervisor.check_companies(notes, read("companies.json"), [filed, raised, patented, spreading, short])
+    supervisor.check_reports_saved(notes, {p.stem for p in (DATA / "reports").glob("*.json")}, {d["_id"] for d in db.reports.find({}, {"_id": 1})} if db is not None else None)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
-    facts = report.facts(first, third, filed, raised, hired, patented, spreading, short) if first and first.get("papers") else None
+    facts = report.facts(first, third, filed, raised, hired, patented, spreading, short, read("companies.json")) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None,
                             read(f"report_facts/{latest['id']}.json") if latest else None, [at for name, at in claims.items() if at and name != "Weekly report"],
-                            figures.build(first, raised, hired, patented) if first and first.get("papers") else None)
+                            figures.build(first, raised, hired, patented, third, spreading, short) if first and first.get("papers") else None)
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
@@ -353,7 +396,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "companies": run_companies, "company-review": run_company_review, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

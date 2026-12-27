@@ -1,0 +1,28 @@
+name: Companies
+on:
+  schedule:
+    - cron: "43 14 * * *" # Every day 14:43 UTC, after the layers
+  push:
+    branches: [main]
+    paths: ["signal_agent/companies.py", "prompts/maker.md"]
+  workflow_dispatch:
+# GitHub keeps only one waiting run per group, so agents must not share one.
+concurrency: { group: companies }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run companies
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: scripts/publish.sh "Companies run $(date -u +%F)" web/data

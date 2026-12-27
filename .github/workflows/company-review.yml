@@ -1,0 +1,31 @@
+name: Company review
+run-name: ${{ inputs.action }} ${{ inputs.companies }}
+# A form for the owner. Only people who can write to this repository see the button.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do. Hide takes a company off the site, reset undoes a choice.
+        type: choice
+        options: [approve, hide, reset]
+        default: hide
+      companies:
+        description: Names or tickers, separated by commas
+        required: true
+concurrency: { group: companies }
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      # The inputs go through the environment, so their text is never run as a command.
+      - run: python -m signal_agent.run company-review
+        env:
+          ACTION: ${{ inputs.action }}
+          COMPANIES: ${{ inputs.companies }}
+      - run: scripts/publish.sh "Company review changed" signal_agent/company_review.json web/data
