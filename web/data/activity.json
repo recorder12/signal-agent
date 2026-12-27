@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-27T20:18:30+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "change",
+  "title": "5 companies are now named by more than one layer",
+  "detail": "SK hynix, Taiwan Semiconductor Manufacturing Company, Ltd., Micron, Samsung Electronics, Google."
+ },
+ {
+  "at": "2026-12-27T20:18:30+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "check",
+  "title": "158 companies in the search",
+  "detail": "158 are new."
+ },
+ {
   "at": "2026-12-27T18:10:33+00:00",
   "layer": 1,
   "agent": "Patents",
