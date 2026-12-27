@@ -19,6 +19,7 @@ from .models import ModelError, Rejected
 
 GUIDE = json.loads((Path(__file__).resolve().parent.parent / "web" / "lib" / "guide.json").read_text())  # the site shows the same
 ROW = ("name", "plain", "now", "before", "change", "yoy")
+PLAIN = {"year": "percent_in_a_year", "quarter": "percent_in_3_months", "months": "months_of_orders_waiting", "full": "percent_of_factory_capacity_used"}
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
@@ -58,9 +59,9 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
             for name, period in (("rising_over_13_weeks", "quarter"), ("rising_over_52_weeks", "year"))}
     if short and short.get("bottlenecks"):
         out["shortages"] = {"note": "Seen in one to three places: official numbers, company filings, news. A price rise alone can also come from costs, tariffs or weather.", "running_short": [
-            {"product": b["name"], "what_it_is": b["plain"], "seen_in": b["places"], "direction": {"worse": "getting worse"}.get(b["way"], b["way"]), "companies_that_say_so": b["said_by"],
-             "numbers": [{k: n[k] for k in ("name", "kind", "year", "quarter", "months", "full") if k in n} for n in b["numbers"][:2]]} for b in short["bottlenecks"][:12]],
-            "prices_that_just_began_to_rise": [{"product": s["name"], "change_in_3_months": s["quarter"], "change_in_a_year": s["year"]} for s in short.get("starting", [])[:8]]}
+            {"product": b["name"], "what_it_is": b["plain"], "seen_in": b["places"], "companies_that_report_the_shortage": b["said_by"], "pieces_of_evidence_that_say_it_gets": {"worse": v["worse"], "no_clear_change": v["steady"], "easier": v["easing"]} if (v := b.get("voices")) else None,
+             "official_numbers": [{PLAIN.get(k, k): n[k] for k in ("name", "kind", "year", "quarter", "months", "full") if k in n} for n in b["numbers"][:2]]} for b in short["bottlenecks"][:12]],
+            "prices_that_just_began_to_rise": [{"product": s["name"], "percent_in_3_months": s["quarter"], "percent_in_a_year": s["year"]} for s in short.get("starting", [])[:8]]}
     if spread and spread.get("topics"):
         names = {c["id"]: c["name"] for c in spread["communities"]}
         out["communities"] = {"through": spread["through"], "topics": [
@@ -87,6 +88,7 @@ def facts(layer_1: dict, layer_3: dict | None, filed: dict | None = None, raised
             "sectors": [{"name": s["name"], "applications_in_3_months": s["applications_3m"], "yoy": s["yoy_3m"],
                          "likely_employers_yoy": s["employer_yoy_3m"], "direction_changed": s["direction_changed"]}
                         for s in layer_3["census"]["sectors"] if s["code"] != "NONAICS"]}
+        out["business_applications"]["covers"] = "The sectors cover the whole United States. Only the list of new companies below covers one state."
         state = layer_3.get("connecticut") or {}
         if state.get("rising"):
             out["business_applications"]["new_companies_in_connecticut"] = {"from": state["from"], "to": state["to"], "rising_industries": [
@@ -108,7 +110,7 @@ SOURCES = {1: ("Patents", "Papers", "Company filings", "Private raises", "Job po
 # What is compared with the last report: (chapter, where the rows are, what names a row, what else may change)
 COMPARED = ((1, ("keywords_rising_in_4_weeks",), "name", ()), (1, ("patent_applications", "rising_over_13_weeks"), "keyword", ()), (1, ("private_raises", "unusual_raises"), "company", ()),
             (2, ("communities", "topics"), "topic", ("stage", "score_of_100")), (3, ("business_applications", "sectors"), "name", ("applications_in_3_months", "yoy")),
-            (4, ("shortages", "running_short"), "product", ("direction", "companies_that_say_so")))
+            (4, ("shortages", "running_short"), "product", ("companies_that_report_the_shortage",)))
 
 
 def changes(now: dict, before: dict | None) -> dict[int, dict]:
@@ -363,25 +365,36 @@ def _words(report: dict) -> list[str]:
     return list(dict.fromkeys(x for x in out if x))
 
 
-def korean(report: dict, model, size: int = 25) -> dict[str, str]:
+def korean(report: dict, model, size: int = 3000) -> dict[str, str]:
     """{English: Korean}. A translation that changed a number is refused, and that text stays English."""
     todo, out = _words(report), {}
-    for _ in range(2):
-        left = [x for x in todo if x not in out]
-        for i in range(0, len(left), size):
-            part = left[i:i + size]
-            try:
-                rows = _json(model.ask(load_prompt("report_korean"), "<texts>\n" + json.dumps([{"n": n, "text": x} for n, x in enumerate(part)], ensure_ascii=False) + "\n</texts>", 8000).text)["rows"]
-                for r in rows:
-                    text = part[r["n"]] if isinstance(r.get("n"), int) and 0 <= r["n"] < len(part) else None
-                    ko = str(r.get("ko", "")).strip()
-                    # Small numbers may appear, because "four weeks" is written with a digit in Korean.
-                    if text and re.search(r"[가-힣]", ko) and _numbers(text) <= _numbers(ko) and all(float(n) <= 60 for n in _numbers(ko) - _numbers(text)):
-                        out[text] = ko
-            except BudgetExceeded:
-                return out
-            except (ModelError, KeyError, TypeError, ValueError) as e:
-                print(f"Not translated: {type(e).__name__} {str(e)[:120]}", flush=True)
+
+    def ask(part: list[str]) -> None:
+        try:
+            rows = _json(model.ask(load_prompt("report_korean"), "<texts>\n" + json.dumps([{"n": n, "text": x} for n, x in enumerate(part)], ensure_ascii=False) + "\n</texts>", 8000).text)["rows"]
+            for r in rows:
+                text = part[r["n"]] if isinstance(r.get("n"), int) and 0 <= r["n"] < len(part) else None
+                ko = str(r.get("ko", "")).strip()
+                # Small numbers may appear, because "four weeks" is written with a digit in Korean.
+                if text and re.search(r"[가-힣]", ko) and _numbers(text) <= _numbers(ko) and all(float(n) <= 60 for n in _numbers(ko) - _numbers(text)):
+                    out[text] = ko
+                elif text:
+                    print(f"Translation refused: {text[:80]}", flush=True)
+        except (ModelError, KeyError, TypeError, ValueError) as e:
+            print(f"Not translated: {type(e).__name__} {str(e)[:120]}", flush=True)
+            if len(part) > 1:  # often one text broke the answer for all
+                ask(part[:len(part) // 2])
+                ask(part[len(part) // 2:])
+    try:
+        for _ in range(2):
+            part: list[str] = []
+            for x in [x for x in todo if x not in out] + [None]:
+                if part and (x is None or sum(map(len, part)) + len(x) > size):
+                    ask(part)
+                    part = []
+                part.append(x)
+    except BudgetExceeded:
+        print("::warning title=Korean::The month's limit was reached", flush=True)
     print(f"::notice title=Korean::{len(out)} of {len(todo)} texts", flush=True)
     return out
 
@@ -431,7 +444,7 @@ def pdf(report: dict, path: Path, lang: str = "en") -> None:
     ink, soft, line = colors.HexColor("#14212b"), colors.HexColor("#566672"), colors.HexColor("#d5dde2")
     style = lambda name, size, lead, **k: ParagraphStyle(name, fontName=k.pop("fontName", font), fontSize=size, leading=lead, textColor=k.pop("textColor", ink), **k)
     body, small = style("b", 10, 15, spaceAfter=7), style("s", 8, 11.5, textColor=soft)
-    h1, h2 = style("h1", 20, 25, fontName=bold, spaceAfter=8), style("h2", 12.5, 16, fontName=bold, spaceBefore=12, spaceAfter=5)
+    h1, h2 = style("h1", 20, 25, fontName=bold, spaceAfter=8), style("h2", 12.5, 16, fontName=bold, keepWithNext=1, spaceBefore=12, spaceAfter=5)
     cell, head = style("c", 8.3, 11), style("ch", 8, 10.5, textColor=soft, alignment=2)
     right = style("cr", 8.3, 11, alignment=2)
     P = lambda t, s=body: Paragraph(escape(str(t)), s)
@@ -450,8 +463,8 @@ def pdf(report: dict, path: Path, lang: str = "en") -> None:
     bullets = lambda items: ListFlowable([ListItem(P(i), leftIndent=14) for i in items], bulletType="bullet", bulletFontSize=6, leftIndent=14)
     story = [P(L["head"].format(id=report["id"], through=report["through"]), small), Spacer(1, 6), P(say(report["headline"]), h1), P(" ".join(map(say, report["summary"])))]
     charts, wide = {f["id"]: f for f in report.get("figures", [])}, letter[0] - 1.8 * inch
-    part = style("part", 15, 20, fontName=bold, spaceBefore=18, spaceAfter=4)
-    h3 = style("h3", 9.5, 13, fontName=bold, spaceBefore=6, spaceAfter=4)
+    part = style("part", 15, 20, fontName=bold, keepWithNext=1, spaceBefore=18, spaceAfter=4)
+    h3 = style("h3", 9.5, 13, fontName=bold, keepWithNext=1, spaceBefore=6, spaceAfter=4)
     aside = style("a", 9.5, 14, leftIndent=12, spaceAfter=5)
     chart = lambda f: KeepTogether([P(say(f["title"]), h3), figures.draw(f | ({"ref": say(f["ref"])} if f.get("ref") else {}), wide, font, bold), P(say(f["note"]), small), Spacer(1, 10)])
 

@@ -536,7 +536,7 @@ def run(previous: dict | None, box, *, lite=None, haiku=None, sonnet=None, known
     was = {b["name"]: b for b in previous.get("bottlenecks", [])}
     for r in rows:
         r["since"] = was.get(r["name"], {}).get("since", today.isoformat())
-        r["said_by"], r["companies"] = len(r["companies"]), r["companies"][:8]
+        r["said_by"], r["companies"] = len(r["companies"]), r["companies"][:30]
     return out | {"bottlenecks": rows, "starting": starts[:SHOWN_STARTS], "numbers": {"prices": price, "orders": order, "factories": factory},
                   "filings": {"found": (filed or {}).get("found", 0), "left": (filed or {}).get("left", 0), "days": DAYS} | judged, "news": {"at": read["at"], "pages": len(read["rows"]), "failed": read["failed"]},
                   "looked_up": looked, "note": " ".join(x for x in (note, doubt) if x)}

@@ -22,7 +22,7 @@ function Row({ b }: { b: Bottleneck }) {
       {b.note?.why && <p>{b.note.why} {b.note.source && <a href={b.note.source.url}>{b.note.source.title}</a>}</p>}
       {b.numbers.length > 0 && <ul className="plainlist">{b.numbers.slice(0, 3).map((n) => <li key={n.series}><Line values={n.line} /> {n.name}: {said(n)}</li>)}</ul>}
       {b.said_by + b.news.length > 0 && <details><summary>Evidence: {b.said_by} {b.said_by === 1 ? "company" : "companies"}, {b.news.length} {b.news.length === 1 ? "report" : "reports"}</summary>
-        {b.companies.length > 0 && <ul>{b.companies.map((c) => <li key={c.url}><a href={c.url}>{c.company}{c.ticker && ` (${c.ticker})`}</a>, {c.form}, {c.date}, {c.side === "seller" ? "cannot make enough" : "cannot get enough"}: “{c.quote}”</li>)}</ul>}
+        {b.companies.length > 0 && <ul>{b.companies.slice(0, 8).map((c) => <li key={c.url}><a href={c.url}>{c.company}{c.ticker && ` (${c.ticker})`}</a>, {c.form}, {c.date}, {c.side === "seller" ? "cannot make enough" : "cannot get enough"}: “{c.quote}”</li>)}</ul>}
         {b.news.length > 0 && <ul>{b.news.map((n) => <li key={n.url}><a href={n.url}>{n.title}</a>, {n.date}: {n.says}</li>)}</ul>}
       </details>}
       {b.note && b.note.suppliers.length > 0 && <p>Listed companies that make it: {b.note.suppliers.map((s, i) => <span key={s.company}>{i > 0 && ", "}<a href={s.source.url} title={s.does}>{s.company} ({s.ticker})</a></span>)}</p>}

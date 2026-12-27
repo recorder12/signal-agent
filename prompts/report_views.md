@@ -11,6 +11,7 @@ For each view:
 - `source`: the full address of that page.
 
 Rules:
+- Choose what matters most to somebody who invests in technology. If the chapter covers all layers, a view should need more than one layer.
 - Do not repeat the chapter. Do not tell anybody to buy or sell. Do not write names of people.
 - Prefer known publishers, companies' own pages and government pages.
 - You can search three times. Then answer with what you have.

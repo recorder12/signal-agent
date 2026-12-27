@@ -97,9 +97,9 @@ class Changes(unittest.TestCase):
     def test_new_gone_and_different(self):
         now = facts()
         before = json.loads(json.dumps(now)) | {"week_through": "2026-12-13"}
-        before["shortages"]["running_short"] = [{"product": "Memory chips", "direction": "steady", "companies_that_say_so": 14}, {"product": "Copper"}]
+        before["shortages"]["running_short"] = [{"product": "Memory chips", "companies_that_report_the_shortage": 14}, {"product": "Copper"}]
         out = report.changes(now, before)[4]["running_short"]
-        self.assertEqual((out["gone"], out["different"]), (["Copper"], [{"product": "Memory chips", "direction": {"before": "steady", "now": "getting worse"}, "companies_that_say_so": {"before": 14, "now": 19}}]))
+        self.assertEqual((out["gone"], out["different"]), (["Copper"], [{"product": "Memory chips", "companies_that_report_the_shortage": {"before": 14, "now": 19}}]))
         self.assertEqual(report.changes(now, before)[1]["keywords_rising_in_4_weeks"], "No change.")
         self.assertIn("nothing to compare", report.changes(now, None)[1]["compared_with"])
 
@@ -113,6 +113,15 @@ class Korean(unittest.TestCase):
         ko = report.korean(r, Writer(ko=lambda t: "한국어 " + t.replace("240", "24000")))
         self.assertNotIn("World Model reached 240 papers.", ko)
         self.assertEqual(ko["19 companies report it."], "한국어 19 companies report it.")
+
+    def test_one_broken_text_does_not_stop_the_others(self):
+        class Breaks(Writer):
+            def ask(self, rules, content, limit=0):
+                if "Prices." in content and content.count('"n"') > 1:
+                    raise ModelError("cut off")
+                return super().ask(rules, content, limit)
+        r = write()
+        self.assertEqual(set(report.korean(r, Breaks())), set(report._words(r)) - {"World Model reached 240 papers.x"})
 
     def test_both_pdfs(self):
         if not Path("/usr/share/fonts/truetype/nanum/NanumGothic.ttf").exists():
