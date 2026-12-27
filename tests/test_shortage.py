@@ -183,6 +183,14 @@ class Run(unittest.TestCase):
     def test_readable_rows_of_a_damaged_answer_are_kept(self):
         self.assertEqual([r["name"] for r in sh._rows('{"rows": [{"name": "A", "facts": [1]}, {"name": "B" "facts": [2]}, {"name": "C", "facts": [3]}, {"na')], ["A", "C"])
 
+    def test_one_voice_is_not_a_direction(self):
+        say = lambda *ways: [{"where": "news", "row": {"url": f"https://s{i}.com/a", "date": "2026-12-01", "way": w}} for i, w in enumerate(ways)]
+        way = lambda *ways: sh.put_together([{"name": "X", "plain": "", "facts": list(range(len(ways)))}], say(*ways))[0]["way"]
+        self.assertEqual((way("worse", "steady", "steady"), way("worse", "worse", "steady", "steady", "steady"), way("easing", "easing", "worse")), ("steady", "worse", "easing"))
+
+    def test_names_are_not_cut_inside_a_word(self):
+        self.assertEqual(sh.short_name("Printed circuit assemblies, loaded boards, modules and consumer electronics"), "Printed circuit assemblies, loaded boards, modules")
+
     def test_lost_source_keeps_the_last_good_numbers(self):
         def web(url):
             if "wp.data" in url:

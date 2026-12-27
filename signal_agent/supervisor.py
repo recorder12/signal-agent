@@ -72,6 +72,18 @@ def inside(at: datetime, runs: list[dict]) -> dict | None:
     return next((r for r in runs if r["start"] - SLACK <= at <= r["end"] + SLACK), None)
 
 
+class Once:
+    """The papers of a week, read once. The free database sends them slowly, and two checks need them."""
+
+    def __init__(self, recent):
+        self.recent, self.kept = recent, {}
+
+    def week(self, week: str) -> list[dict]:
+        if week not in self.kept:
+            self.kept[week] = self.recent.week(week)
+        return self.kept[week]
+
+
 class Notes:
     def __init__(self):
         self.rows: list[dict] = []
@@ -730,8 +742,11 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
         out["Filings"] = {"run_at": filed["run_at"], "sources": filed["sources"], "collected": filed["collected"], "judged": filed["judged"], "days": filed["days"][:7],
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if short and short.get("bottlenecks"):
-        out["Layer 4"] = {k: short[k] for k in ("run_at", "sources", "numbers", "filings", "news", "note")} | {"bottlenecks": [
-            {k: b[k] for k in ("name", "plain", "places", "way", "voices", "said_by") if k in b} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
+        out["Layer 4"] = {k: short[k] for k in ("run_at", "sources", "numbers", "filings", "news", "note")} | {
+            "how_to_read": "Each row shows at most 2 numbers, 3 companies and 3 reports of those it has. companies_in_all is the real count. Most texts do not say if a shortage grows, "
+                           "so evidence_by_direction has no_direction_given, and way follows only those that do say. In filings, read and found count this run, and older answers are kept.", "bottlenecks": [
+            {k: b[k] for k in ("name", "plain", "places", "way") if k in b} | {"companies_in_all": b["said_by"], "reports_in_all": len(b["news"]),
+             "evidence_by_direction": {("no_direction_given" if w == "steady" else w): n for w, n in (b.get("voices") or {}).items()}} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
              "companies": [{k: c[k] for k in ("company", "item", "side", "quote")} for c in b["companies"][:3]], "news": [{k: n[k] for k in ("item", "says", "date", "title")} for n in b["news"][:3]],
              "solvers": [s["name"] for s in b["solvers"]], "next": [n["item"] for n in (b["note"] or {}).get("next", [])]} for b in short["bottlenecks"][:15]]}
     if spread and spread.get("topics"):

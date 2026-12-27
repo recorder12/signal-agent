@@ -342,6 +342,8 @@ def run_supervisor() -> int:
 
     if first and first.get("papers"):
         box = paper_store(db) if db is not None else None
+        if box:
+            box["recent"] = supervisor.Once(box["recent"])
         supervisor.check_layer_1(notes, first, box)
         if box:
             supervisor.check_fields(notes, first, [json.loads(p.read_text()) for p in sorted((DATA / "fields").glob("*.json"))], box["recent"])

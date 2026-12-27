@@ -418,7 +418,7 @@ def join(facts: list[dict], names: list[str], model, cache) -> tuple[list[dict],
         mine = [n for n in dict.fromkeys(r["facts"]) if isinstance(n, int) and 0 <= n < len(facts) and n not in used]
         used |= set(mine)
         if mine and str(r.get("name", "")).strip() and r.get("specific") is not False:
-            out.append({"name": str(r["name"]).strip()[:60], "plain": str(r.get("plain", ""))[:140], "facts": mine})
+            out.append({"name": short_name(str(r["name"])), "plain": str(r.get("plain", ""))[:140], "facts": mine})
             known |= {f"{facts[n]['where']}:{facts[n]['item'].lower()}": [out[-1]["name"], out[-1]["plain"]] for n in mine}
     if rows:
         cache["sorted"] = known
@@ -440,6 +440,12 @@ def first_name(company: str) -> str:
     return " ".join(words[:2] if words and (words[0] in common or len(words[0]) < 4) else words[:1])
 
 
+def short_name(text: str, limit: int = 60) -> str:
+    """Never cut in the middle of a word."""
+    text = " ".join(text.split())
+    return text if len(text) <= limit else re.sub(r"(?:[\s,;:&(-]+(?:and|or|of|for|the|including|all)?)+$", "", text[:limit + 1].rsplit(" ", 1)[0])
+
+
 def put_together(groups: list[dict], facts: list[dict]) -> list[dict]:
     out = []
     for g in groups:
@@ -456,10 +462,11 @@ def put_together(groups: list[dict], facts: list[dict]) -> list[dict]:
         for rows in (companies, reports):
             if rows:
                 worse, easing = sum(r["way"] == "worse" for r in rows), sum(r["way"] == "easing" for r in rows)
-                votes.append("worse" if worse > len(rows) / 2 else "easing" if easing > len(rows) / 2 else "steady")
+                # Most texts do not say where it is going. One voice alone is not a direction, and those that say nothing do not vote.
+                votes.append("worse" if worse >= 2 and worse > easing else "easing" if easing >= 2 and easing > worse else "steady")
         up, down = votes.count("worse"), votes.count("easing")
         voices = [r["way"] for r in (*numbers, *companies, *reports)]
-        out.append({"name": g["name"], "plain": g["plain"], "voices": {w: voices.count(w) for w in ("worse", "steady", "easing")}, "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
+        out.append({"name": short_name(g["name"]), "plain": g["plain"], "voices": {w: voices.count(w) for w in ("worse", "steady", "easing")}, "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
                     "numbers": numbers[:6], "companies": companies, "news": reports[:8]})
     strength = lambda b: (len(b["places"]), len(b["companies"]) + len(b["news"]), max([n["beats"] for n in b["numbers"]], default=0), max([n["year"] for n in b["numbers"]], default=0))
     return sorted(out, key=strength, reverse=True)
