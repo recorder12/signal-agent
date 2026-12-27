@@ -1,40 +1,50 @@
 {
- "at": "2026-12-27T17:16:40+00:00",
+ "at": "2026-12-27T17:34:23+00:00",
  "pass": 56,
- "fail": 2,
+ "fail": 0,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
-  "verdict": "careful",
-  "summary": "All the coded checks pass, and I found no serious problem outside Layer 4. In Layer 4, some \"worse\" labels do not fit the evidence shown beside them, and 8 filings are still not judged. Do not rely on the direction shown for Electronic components or Lubricants until this is settled.",
+  "verdict": "trust",
+  "summary": "All checks passed, and I found nothing published that is proven wrong. Layer 4 still has 8 filings it could not judge, so it should run again. Read two funding entries, Linework and Tractian, with care.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "Electronic components is labelled \"worse\" with 1 worse and 6 steady voices, while Chip wafers and substrates is labelled \"steady\" with 1 worse and 3 steady, so the labels contradict each other.",
-    "serious": true
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Lubricants and base oils is labelled \"worse\" with 1 worse and 1 easing voice, while Diesel has the same split and is labelled \"steady\".",
-    "serious": true
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "8 filings could not be judged in the latest run, and the published counts do not add up: 641 found, but only 592 read, 8 failed and 0 left.",
+    "problem": "8 filings still could not be judged, and the published counts do not add up: 641 found, but 592 read, 8 failed and 0 left leaves 41 unexplained.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The activity log says the Skilled craft workers shortage was \"Seen in companies and news\", but the published row lists only news and no companies.",
+    "problem": "The log says the shortage of skilled craft workers was seen in companies and news, but the published row lists only news and has no companies.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The memory chips row says DRAM waits fell to 14 weeks, while the title of the article it cites says 16 weeks.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "Varex Imaging is labelled a seller of printed circuit boards, but its quote lists shortages of those boards alongside component shortages from a supplier fire, which reads like a buyer.",
+    "serious": false
+   },
+   {
+    "agent": "Funding",
+    "problem": "Tractian is highlighted as young and founded in 2025, but its own note describes a Series D and its sources give a $1.4 billion valuation, so the label may mislead.",
+    "serious": false
+   },
+   {
+    "agent": "Funding",
+    "problem": "Linework USA is the largest raise shown at $1.25 billion, but the listed sources are only its own website, a copy of the form and an app store page, so no independent report supports the amount.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Layer 4",
-    "why": "Judge the 8 failed filings again and recount the filing totals."
+    "why": "Judge the 8 filings that failed in the last run."
    }
   ]
  },
@@ -91,25 +101,25 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Funding",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T19:16 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T17:31 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Filings",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-26T19:01 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T17:24 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 1",
@@ -151,7 +161,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "78 entries compared with GitHub's record."
+   "detail": "80 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -169,13 +179,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-30, picked at random: 5,174 papers stored, 5,174 at arXiv."
+   "detail": "Week of 2026-08-10, picked at random: 6,985 papers stored, 6,985 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Keyframe 107 shown, 107 found; Astrometry 135 shown, 135 found; MiniMax-H3 36 shown, 36 found; segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found."
+   "detail": "Counted again a second way: postprocessing 31 shown, 31 found; segmentation model 91 shown, 91 found; 3D geometry 83 shown, 83 found; Camera trajectory 62 shown, 62 found; Keyframe 107 shown, 107 found."
   },
   {
    "agent": "Layer 1",
@@ -187,7 +197,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs, token compression: 37 shown, 37 found; cs.CR, Agent security: 18 shown, 18 found; math.NA, manufactured solution: 14 shown, 14 found; cs.CV, motion capture: 32 shown, 32 found; cs.RO, Tool call: 13 shown, 13 found; astro-ph.SR, Gaia DR4 epoch: 16 shown, 16 found."
+   "detail": "42 fields. math, reduction modulo: 17 shown, 17 found; gr-qc, De Sitter spacetime: 13 shown, 13 found; quant-ph, quality factor: 14 shown, 14 found; cs.CV, Evidence selection: 13 shown, 13 found; astro-ph, dormant black hole: 16 shown, 16 found; math.AP, homogeneous Neumann boundary: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -229,7 +239,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -241,7 +251,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-11-30: 137 stored, 134 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -259,7 +269,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Management, Installation & Maintenance, Social Science, Administrative Assistance."
+   "detail": "Counted again from Indeed's file: Social Science, Accounting, Loading & Stocking, Marketing."
   },
   {
    "agent": "Hiring",
@@ -277,13 +287,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-03-05, picked at random: 8,617 stored, 8,617 in USPTO's search."
+   "detail": "2026-04-23, picked at random: 6,463 stored, 6,463 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; potassium 63 shown, 63 found; Nanowire 35 shown, 35 found."
+   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Nanowire 35 shown, 35 found; Voltage regulator 34 shown, 34 found; Center cooling system 34 shown, 34 found; Client device 217 shown, 217 found."
   },
   {
    "agent": "Layer 2",
@@ -295,7 +305,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: P-256 203 shown, 204 found; quantum algorithm 125 shown, 125 found; Gemini Neon 109 shown, 109 found."
+   "detail": "Different people in each of four weeks, counted a second way: Skydive 183 shown, 186 found; discrete logarithm 64 shown, 64 found; quantum algorithm 125 shown, 125 found."
   },
   {
    "agent": "Layer 2",
@@ -313,7 +323,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Latent Space's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
@@ -325,7 +335,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Printed circuit assemblies, loaded boards, modules and consumer external modems: 211.0% in a year shown, 211.0% at the government's other service."
+   "detail": "Wood boxes: 16.6% in a year shown, 16.6% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -367,28 +377,26 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$11.58 recorded, $11.58 shown at the last run, cap $20."
+   "detail": "$11.76 recorded, $11.58 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
    "detail": "$1.20 recorded, $1.20 shown at the last run, cap $20."
-  },
-  {
-   "agent": "Layer 4",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "Electronic components is labelled \"worse\" with 1 worse and 6 steady voices, while Chip wafers and substrates is labelled \"steady\" with 1 worse and 3 steady, so the labels contradict each other."
-  },
-  {
-   "agent": "Layer 4",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "Lubricants and base oils is labelled \"worse\" with 1 worse and 1 easing voice, while Diesel has the same split and is labelled \"steady\"."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T17:34:23+00:00",
+   "pass": 56,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust"
+  },
   {
    "at": "2026-12-27T17:16:40+00:00",
    "pass": 56,
@@ -1323,7 +1331,7 @@
    "filings": 0.9,
    "keyword_names": 0.8,
    "shortage": 0.7,
-   "calls": 0.3,
+   "calls": 0.4,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
    "layer_runs": 0.1,
