@@ -217,15 +217,15 @@ def feed(raw: bytes) -> list[dict]:
 
 # ---- the public, and people who build ------------------------------------
 
-def article(name: str, get=fetch) -> str | None:
-    """The English Wikipedia page whose title, or the title it leads to, is this name."""
+def article(name: str, get=fetch) -> tuple[str, str] | None:
+    """(title, short description) of the English Wikipedia page whose title, or the title it leads to, is this name."""
     d = _json("https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageprops&titles=" + urllib.parse.quote(name), get)
     try:
         page = next(iter(d["query"]["pages"].values()))
     except (KeyError, TypeError, StopIteration, AttributeError) as e:
         raise SourceError("Wikipedia had an unknown layout") from e
     # A list of meanings is not a page about the topic.
-    return None if "missing" in page or "invalid" in page or "disambiguation" in (page.get("pageprops") or {}) else page["title"]
+    return None if "missing" in page or "invalid" in page or "disambiguation" in (page.get("pageprops") or {}) else (page["title"], str((page.get("pageprops") or {}).get("wikibase-shortdesc", "")))
 
 
 def views(title: str, weeks: list[str], get=fetch) -> list[int]:

@@ -34,13 +34,21 @@ def get(url):
     return RSS
 
 
+class Reader:
+    """Stands for the model: every name is kept, and every page is right."""
+    def ask(self, prompt, text, limit=0):
+        body = json.loads(text.split("\n")[1])
+        rows = [{"phrase": x["phrase"], "keep": True, "name": x["phrase"].capitalize(), "kind": "method", "plain": "x"} if "phrase" in x else {"n": x["n"], "specific": True, "same_page": bool(x["wikipedia"]), "part_of": None} for x in body]
+        return type("R", (), {"text": json.dumps({"rows": rows})})
+
+
 def views(title, weeks):
     return [1000] * (len(weeks) - 8) + [1200 + 60 * i for i in range(8)]
 
 
 def go(previous=None, weeks=None, meta=None, reader=read, **more):
     return sp.run(previous, weeks={} if weeks is None else weeks, meta={} if meta is None else meta, listing=LISTING, now=NOW, read=reader, get=get,
-                  find=lambda n: "Glass weaving" if "lass" in n else None, views=views, projects=lambda p, a, b: 30 if b >= date(2026, 12, 20) else 10, sleep=lambda x: None, **more)
+                  find=lambda n: ("Glass weaving", "craft") if "lass" in n else None, model=Reader(), views=views, projects=lambda p, a, b: 30 if b >= date(2026, 12, 20) else 10, sleep=lambda x: None, **more)
 
 
 class Counting(unittest.TestCase):
@@ -137,6 +145,28 @@ class Run(unittest.TestCase):
     def test_events(self):
         titles = [e["title"] for e in activity.spread_events(None, self.out)]
         self.assertTrue(any("several signs" in t for t in titles), titles)
+
+
+class SecondLook(unittest.TestCase):
+    def table(self, series):
+        t = sp.Table.__new__(sp.Table)
+        t.ids, t.length, t.data = ["a"], len(series), {"a": [{"people": 100, "counts": {"x": [n, n]}} for n in series]}
+        return t
+
+    def test_what_was_always_there_is_not_new(self):
+        self.assertFalse(sp.is_new(self.table([20] * 36 + [30] * 4), "x"))
+        self.assertTrue(sp.is_new(self.table([1] * 30 + [2, 3, 3, 4, 4, 5, 5, 6, 7, 8]), "x"))
+        self.assertTrue(sp.is_new(self.table([0] * 36 + [5] * 4), "x"))
+
+    def test_no_answer_trusts_no_page(self):
+        rows, note = sp.look_twice([{"name": "Skydive"}], None, {})
+        self.assertFalse(rows[0]["same_page"])
+        self.assertIn("left out", note)
+
+    def test_one_story_is_one_row_even_when_names_point_at_each_other(self):
+        row = lambda n, score, story: {"n": n, "name": f"t{n}", "score": score, "people": 1, "story": story}
+        out = sp.one_story([row(0, 40, None), row(1, 70, 0), row(2, 10, 1), row(3, 50, 4), row(4, 30, 3), row(5, 5, None)])
+        self.assertEqual([(r["name"], r["also"]) for r in out], [("t1", ["t0", "t2"]), ("t3", ["t4"]), ("t5", [])])
 
 
 class Polite(unittest.TestCase):

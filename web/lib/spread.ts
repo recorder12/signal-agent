@@ -5,7 +5,7 @@ import type { Source } from "./layer3";
 export type Stage = "early" | "spreading" | "hot" | "fading" | "watch" | "quiet";
 export type Riser = { phrase: string; name: string; plain: string; now: number; before: number; change: number | null; streak: number; threads: number; weekly: number[]; example: { title: string; url: string } | null };
 export type Topic = {
-  phrase: string; name: string; plain: string; score: number; history: number[]; stage: Stage; streak: number; joined: string[]; people: number;
+  phrase: string; name: string; plain: string; also?: string[]; score: number; history: number[]; stage: Stage; streak: number; joined: string[]; people: number;
   parts: Record<"communities" | "streak" | "steady" | "experts" | "public", number>;
   path: { community: string; since: string; now: boolean; people: number; streak: number }[];
   experts: { expert: string; at: string; title: string; url: string }[]; expert_count: number;

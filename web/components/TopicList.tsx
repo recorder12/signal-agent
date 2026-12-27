@@ -22,6 +22,7 @@ export function TopicList({ topics, communities }: { topics: Topic[]; communitie
       <li key={t.phrase}>
         <div className="head"><h3>{t.name}</h3><span className="score"><Score values={t.history} /> <b>{t.score}</b> of 100</span></div>
         <p>{t.plain && `${t.plain.replace(/\.$/, "")}. `}{STAGE[t.stage]}. Talk has grown {t.streak} {t.streak === 1 ? "week" : "weeks"} in a row, with {num(t.people)} people in the last four weeks.</p>
+        {(t.also?.length ?? 0) > 0 && <p>Same story: {t.also!.join(", ")}.</p>}
         <ol className="path">{t.path.map((p) => <li key={p.community}>{name(p.community)}, since {p.since}{p.now ? "" : " (no longer rising)"}</li>)}</ol>
         {t.experts.length > 0 && <p>Experts: {t.experts.map((m, i) => <span key={m.expert}>{i > 0 && ", "}<a href={m.url} title={m.title}>{m.expert}</a></span>)}</p>}
         <p className="note">

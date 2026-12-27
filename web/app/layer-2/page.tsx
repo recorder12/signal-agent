@@ -38,12 +38,12 @@ export default function Page() {
         {rest.length > 0 && <section><h2>Other topics followed</h2>
           <div className="scroll"><table>
             <thead><tr><th>Topic</th><th>Stage</th><th>Score</th><th>People</th><th>Communities rising</th><th>Experts</th><th>Score by week</th></tr></thead>
-            <tbody>{rest.map((t) => <tr key={t.phrase}><td>{t.name}</td><td>{STAGE[t.stage]}</td><td>{t.score}</td><td>{num(t.people)}</td><td>{t.joined.length}</td><td>{t.expert_count}</td><td><Score values={t.history} /></td></tr>)}</tbody>
+            <tbody>{rest.map((t) => <tr key={t.phrase}><td>{t.name}{(t.also?.length ?? 0) > 0 && <span className="note"> Same story: {t.also!.join(", ")}</span>}</td><td>{STAGE[t.stage]}</td><td>{t.score}</td><td>{num(t.people)}</td><td>{t.joined.length}</td><td>{t.expert_count}</td><td><Score values={t.history} /></td></tr>)}</tbody>
           </table></div>
         </section>}
       </>}
       {b && <section><h2>Would this have worked before?</h2>
-        <p>The rule “it lasted” was tried on old topics, using only what people on Hacker News wrote in the first year. On {b.result.all} topics picked after the rule was fixed, it found {b.result.found} of the {b.result.stayed} that stayed, and gave a false alarm for {b.result.false_alarms} of the {b.result.faded} that faded.</p>
+        <p>The rule “it lasted” was tried on old topics, using only what people on Hacker News wrote in the first year. On {b.result.all} topics picked after the rule was fixed, it found {b.result.found} of the {b.result.stayed} that stayed, and gave a false alarm for {b.result.false_alarms} of the {b.result.faded} that faded.{b.result.right / b.result.all < 0.65 && <b> That is right for {b.result.right} of {b.result.all}, little better than guessing, so read a rise as something to look at and not as a forecast.</b>}</p>
         <p className="note">On the {b.chosen.all} topics used to choose the rule it found {b.chosen.found} of {b.chosen.stayed}, with {b.chosen.false_alarms} false alarms. We knew how all of them ended, and other tests need data that does not go back that far, so real life is harder.</p>
         <details><summary>All {b.rows.length} topics</summary><div className="scroll"><table>
           <thead><tr><th>Topic</th><th>From</th><th>Used to choose the rule</th><th>What happened</th><th>What the rule said</th><th>People, first year</th></tr></thead>

@@ -5,6 +5,8 @@ is going, not how big it is. The best moment is a slow, steady rise in several c
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import time
 from collections import Counter
@@ -15,6 +17,9 @@ from statistics import median
 
 from . import communities as c
 from . import layer_1, phrases, trends
+from .budget import BudgetExceeded
+from .crosscheck import load_prompt
+from .models import ModelError
 from .web import SourceError
 
 HISTORY = 52       # weeks kept for each community
@@ -243,6 +248,35 @@ def first_steady(weekly: list[int]) -> int | None:
     return next((i for i in range(16, len(weekly) + 1) if steady(weekly[:i]) and sum(weekly[i - 4:i]) >= 10), None)
 
 
+def is_new(t: Table, phrase: str) -> bool:
+    """At least three times as common as in the older part of the year. "SQLite" and "signal" are always there, so a good month is not a beginning."""
+    share = [sum(t.people(s, phrase)[i] for s in t.ids) / max(1, sum(t.data[s][i]["people"] for s in t.ids)) for i in range(t.length)]
+    old = share[:-16] or share[:1]
+    return sum(share[-4:]) / 4 >= 3 * sum(old) / len(old)
+
+
+def look_twice(items: list[dict], model, cache) -> tuple[dict[int, dict], str]:
+    """A model says which names are too vague, which Wikipedia pages are about something else, and which topics are one story.
+
+    Without an answer nothing is joined and no page is trusted.
+    """
+    prompt, content = load_prompt("topics"), json.dumps([{"n": i, **x} for i, x in enumerate(items)], ensure_ascii=False)
+    key = "topics:" + hashlib.sha256((prompt + content).encode()).hexdigest()[:24]
+    blank = {i: {"specific": True, "same_page": False, "part_of": None} for i in range(len(items))}
+    try:
+        if key not in cache:
+            if model is None:
+                raise ModelError("no model is configured")
+            cache[key] = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", model.ask(prompt, f"<topics>\n{content}\n</topics>", 8192).text.strip()))["rows"]
+        for r in cache[key]:
+            if r.get("n") in blank:
+                other = r.get("part_of")
+                blank[r["n"]] = {"specific": r.get("specific") is True, "same_page": r.get("same_page") is True, "part_of": other if other in blank and other != r["n"] else None}
+        return blank, ""
+    except (ModelError, BudgetExceeded, ValueError, KeyError, TypeError, AttributeError) as e:
+        return blank, f"Topics were not read a second time ({type(e).__name__}), so Wikipedia is left out."
+
+
 # ---- experts -------------------------------------------------------------
 
 def read_experts(listing: list[dict], meta, today: date, get=c.fetch) -> tuple[dict[str, dict], dict[str, list[dict]]]:
@@ -272,6 +306,26 @@ def mentions(posts: dict[str, list[dict]], wanted: set[str]) -> dict[str, list[d
             if found:
                 out.setdefault(phrase, []).append({"expert": name, "at": found[0]["at"], "first": found[-1]["at"], "times": len(found), "title": found[0]["title"], "url": found[0]["url"]})
     return {k: sorted(v, key=lambda m: m["at"], reverse=True) for k, v in out.items()}
+
+
+def one_story(topics: list[dict]) -> list[dict]:
+    """Of the names of one story the highest score is shown, and the others are listed under it."""
+    parent = {r["n"]: r["story"] for r in topics}
+
+    def root(n: int) -> int:
+        seen = {n}
+        while parent.get(n) is not None and parent[n] in parent and parent[n] not in seen:
+            n = parent[n]
+            seen.add(n)
+        return min(seen) if parent.get(n) in seen else n
+    out: dict[int, dict] = {}
+    for r in sorted(topics, key=lambda r: (-r["score"], -r["people"])):
+        key = root(r["n"])
+        if key in out:
+            out[key]["also"].append(r["name"])
+        else:
+            out[key] = {k: v for k, v in r.items() if k not in ("n", "story")} | {"also": []}
+    return list(out.values())
 
 
 # ---- the run -------------------------------------------------------------
@@ -328,19 +382,31 @@ def run(previous: dict | None, *, weeks, meta, listing: dict | None = None, mode
     good = {}
     for p in chosen:
         n = names.get(p)
-        if n and n["keep"]:
+        if n and n["keep"] and is_new(t, p):
             good.setdefault(layer_1.plain_form(re.sub(r"\s*\([^()]*\)\s*$", "", n["name"])), (p, n))
     topics, said = [], mentions(posts, {p for p, _ in good.values()})
     least = {s: LEAST.get(t.kind[s], SMALL_LEAST) for s in t.ids}
-    for p, n in list(good.values())[:FOLLOWED]:
-        shares, people = {s: t.share(s, p) for s in t.ids}, {s: t.people(s, p) for s in t.ids}
-        page, seen, trouble = None, None, ""
+    picked, pages, trouble = list(good.values())[:FOLLOWED], {}, {}
+    for p, n in picked:
         try:
             sleep(0.2)
-            page = find(re.sub(r"\s*\([^()]*\)\s*$", "", n["name"]))
+            pages[p] = find(re.sub(r"\s*\([^()]*\)\s*$", "", n["name"]))
+        except SourceError as e:
+            pages[p], trouble[p] = None, str(e)[:120]
+    where = {c_["id"]: c_["name"] for c_ in listing["communities"]}
+    second, doubt = look_twice([{"name": n["name"], "what": n["plain"], "example": example.get(p, ""), "communities": [where[s] for s in t.ids if any(r["phrase"] == p for r in found[s])],
+                                 "wikipedia": pages[p] and f"{pages[p][0]}: {pages[p][1]}"} for p, n in picked], model, cache) if picked else ({}, "")
+    note = " ".join(x for x in (note, doubt) if x)
+    for place, (p, n) in enumerate(picked):
+        if not second[place]["specific"]:
+            continue
+        shares, people = {s: t.share(s, p) for s in t.ids}, {s: t.people(s, p) for s in t.ids}
+        page, seen = pages[p][0] if pages[p] and second[place]["same_page"] else None, None
+        try:
+            sleep(0.2)
             seen = views(page, t.weeks) if page else None
         except SourceError as e:
-            trouble = str(e)[:120]
+            trouble[p] = str(e)[:120]
         rows, history, first = said.get(p, []), [], {}
         for i in range(max(16, t.length - LINE), t.length + 1):
             day = (date.fromisoformat(t.weeks[i - 1]) + timedelta(days=6)).isoformat()
@@ -352,8 +418,8 @@ def run(previous: dict | None, *, weeks, meta, listing: dict | None = None, mode
                 first.setdefault(k, t.weeks[i - 1])
         topics.append({"phrase": p, "name": n["name"], "kind": n["kind"], "plain": n["plain"], **s_now, "history": history, "stage": stage(history, s_now),
                        "path": sorted(({"community": k, "since": w, "now": k in s_now["joined"], "people": sum(people[k][-4:]), "streak": streak(smooth(shares[k]))} for k, w in first.items()), key=lambda x: x["since"]),
-                       "experts": rows[:6], "expert_count": len(rows), "wikipedia": page, "views": seen[-LINE:] if seen else None, "public_checked": not trouble, "people": sum(sum(v[-4:]) for v in people.values())})
-    topics.sort(key=lambda r: -r["score"])
+                       "experts": rows[:6], "expert_count": len(rows), "wikipedia": page, "views": seen[-LINE:] if seen else None, "public_checked": p not in trouble and not doubt, "story": second[place]["part_of"], "n": place, "people": sum(sum(v[-4:]) for v in people.values())})
+    topics = one_story(topics)
     for r in topics:
         builders, r["gates"] = None, gates(t, r["phrase"], r, None)
         # GitHub allows few searches, so it is asked only about topics that passed the other three tests.

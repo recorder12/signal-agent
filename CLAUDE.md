@@ -16,6 +16,7 @@
 - Layer 2 (`communities.py`, `spread.py`): different people are counted, never posts, stars or likes. Names of members and texts are not stored or published. A signal needs all four tests, and an untested one is not a pass. Do not lower the limits to get more signals.
 - Sources and experts are in `community_sources.json`. Reddit and Blind are not used: their rules forbid it. Google Trends may only be read through its official API, so the site links to it until access is given.
 - `backtest.py`: never remove a topic because the rules got it wrong. `CASES` chose the rule and `FRESH` tests it. If the rule changes because of `FRESH`, write a new list first.
+- Result of `FRESH` on December 27, 2026: 5 of 12 found, 4 of 12 false alarms. The site says so. Do not call a rise a forecast.
 - A site that answers with a bot check is replaced, never worked around (Rapamycin News and `*.substack.com` did).
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
