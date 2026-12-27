@@ -169,6 +169,12 @@ class SecondLook(unittest.TestCase):
         self.assertEqual([(r["name"], r["also"]) for r in out], [("t1", ["t0", "t2"]), ("t3", ["t4"]), ("t5", [])])
 
 
+class Recount(unittest.TestCase):
+    def test_supervisor_and_agent_agree_on_numbers_in_names(self):
+        for text in ("256-bit ECC fell", "256 bit ECC fell", "the 256-bit-ECC key"):
+            self.assertEqual("256 bit ecc" in sp.phrases.extract("", text), bool(s.recount("256 bit ecc", [{"title": "", "text": text}])), text)
+
+
 class Polite(unittest.TestCase):
     def test_a_throttled_site_is_asked_again_later(self):
         waits, answers = [], [SourceError("lobste.rs: HTTP 429 Throttled"), b"[]"]
