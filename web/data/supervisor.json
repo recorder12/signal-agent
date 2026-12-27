@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T16:08:05+00:00",
+ "at": "2026-12-27T16:23:32+00:00",
  "pass": 56,
  "fail": 1,
  "unknown": 0,
@@ -8,40 +8,30 @@
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "No check failed, and nothing in the claims puts the papers, patents, hiring, funding and filings numbers in doubt. The shortage list from Layer 4 needs care: 301 of the 641 company filings it found could not be judged, and its published note does not say so. Run Layer 4 again before relying on how many companies report each shortage.",
+  "summary": "All checks passed, and the counts, prices and amounts that were tested match outside sources. The weak spot is Layer 4: its labels for whether a shortage is getting worse or holding steady do not follow a consistent pattern. Do not rely on those labels until the rule behind them has been reviewed; another run is unlikely to fix this.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "301 of 641 filings found could not be judged, so the published company counts and directions rest on incomplete evidence, yet the companies source is marked ok and the note is empty.",
+    "problem": "The direction labels contradict each other: Electronic components is 'worse' with 1 worse and 6 steady voices, while Chip wafers and substrates (1 worse, 3 steady) and Semiconductors (1 worse, 1 steady) are 'steady'.",
     "serious": true
    },
    {
     "agent": "Layer 4",
-    "problem": "The 15:28 log entry says the skilled craft workers shortage was seen in companies and news, but the published row shows news only, with no companies and said_by 0.",
+    "problem": "The log said at 15:28 that the skilled craft workers shortage was seen in companies and news, but the published row shows news only and no companies, and the 15:52 entry said nothing important changed.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The skilled craft workers row is marked worse on two news items, but one is about US labour and the other about Skilled Worker visa rules, so they do not show one shared shortage.",
+    "problem": "A Memory chips news item says DRAM waits fell to 14 weeks, but the title of its own source says 'DRAM 16 Weeks', so the figure needs to be checked against the article.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The DRAM news item says waits fell to 14 weeks, while the title of its own source says 16 weeks.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "The orders source failed with an unknown file layout at 15:28 and again at 15:46 before it was read at 15:58, so the next runs should be watched for the same error.",
+    "problem": "8 filings still could not be judged in the latest run, so the company evidence is slightly incomplete.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 4",
-    "why": "Judge the 301 filings that failed, then recount companies for each shortage."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -54,7 +44,7 @@
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T15:58 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T16:10 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
@@ -72,7 +62,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 18 hours ago."
+   "detail": "Last successful run ended 19 hours ago."
   },
   {
    "agent": "Patents",
@@ -132,7 +122,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 38 hours ago."
+   "detail": "Last successful run ended 39 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -156,7 +146,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "76 entries compared with GitHub's record."
+   "detail": "77 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -174,13 +164,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-23, picked at random: 5,221 papers stored, 5,221 at arXiv."
+   "detail": "Week of 2026-07-27, picked at random: 7,565 papers stored, 7,564 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Graviton 96 shown, 96 found; 3D geometry 83 shown, 83 found; Camera trajectory 62 shown, 62 found; Gaia 342 shown, 344 found; token compression 37 shown, 37 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Camera trajectory 62 shown, 62 found; token compression 37 shown, 37 found; Linear Gaussian 32 shown, 32 found; GPT-6.2 53 shown, 53 found."
   },
   {
    "agent": "Layer 1",
@@ -192,7 +182,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. math, Three-sphere: 20 shown, 20 found; cs.CV, Action chunk: 15 shown, 15 found; cs.CV, Evidence selection: 13 shown, 13 found; cs.CL, looped language model: 12 shown, 12 found; cs.CR, Agent security: 18 shown, 18 found; physics, quantum dot: 16 shown, 16 found."
+   "detail": "42 fields. cs.CL, full duplex: 14 shown, 14 found; cs, differentiable world model: 28 shown, 28 found; gr-qc, De Sitter spacetime: 13 shown, 13 found; eess, anatomical structure: 12 shown, 12 found; cs.AI, GPT-6.2: 19 shown, 19 found; astro-ph.GA, Gaia: 92 shown, 94 found."
   },
   {
    "agent": "Cross-check",
@@ -234,7 +224,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
+   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -246,7 +236,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-11-30: 137 stored, 134 at SEC."
+   "detail": "2026-12-08: 183 stored, 183 at SEC."
   },
   {
    "agent": "Funding",
@@ -264,7 +254,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Driving, Scientific Research & Development, Therapy, Accounting."
+   "detail": "Counted again from Indeed's file: Accounting, Installation & Maintenance, Childcare, Driving."
   },
   {
    "agent": "Hiring",
@@ -282,13 +272,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-09-24, picked at random: 10,649 stored, 10,649 in USPTO's search."
+   "detail": "2026-05-21, picked at random: 7,123 stored, 7,123 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Center cooling system 34 shown, 34 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Nanowire 35 shown, 35 found; Imaging system 132 shown, 132 found."
   },
   {
    "agent": "Layer 2",
@@ -300,7 +290,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 48 shown, 48 found; ML-KEM 118 shown, 119 found; P-521 56 shown, 56 found."
+   "detail": "Different people in each of four weeks, counted a second way: Curve25519 53 shown, 53 found; C-22 62 shown, 62 found; Allstate 51 shown, 51 found."
   },
   {
    "agent": "Layer 2",
@@ -318,7 +308,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Packy McCormick, Not Boring's post was opened again and searched for “Gemini Neon”."
+   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -330,7 +320,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Corrugated shipping containers for metal and electrical machinery: 21.4% in a year shown, 21.4% at the government's other service."
+   "detail": "Swine feed, supplements, concentrates, and premixes: 36.9% in a year shown, 36.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -372,22 +362,34 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$11.26 recorded, $11.13 shown at the last run, cap $20."
+   "detail": "$11.42 recorded, $11.26 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.20 recorded, $1.10 shown at the last run, cap $20."
+   "detail": "$1.20 recorded, $1.20 shown at the last run, cap $20."
   },
   {
    "agent": "Layer 4",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "301 of 641 filings found could not be judged, so the published company counts and directions rest on incomplete evidence, yet the companies source is marked ok and the note is empty."
+   "detail": "The direction labels contradict each other: Electronic components is 'worse' with 1 worse and 6 steady voices, while Chip wafers and substrates (1 worse, 3 steady) and Semiconductors (1 worse, 1 steady) are 'steady'."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T16:23:32+00:00",
+   "pass": 56,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T16:08:05+00:00",
    "pass": 56,
