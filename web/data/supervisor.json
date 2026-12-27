@@ -1,42 +1,40 @@
 {
- "at": "2026-12-27T15:44:54+00:00",
+ "at": "2026-12-27T15:47:15+00:00",
  "pass": 55,
- "fail": 1,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
- "restarted": [
-  "Layer 4"
- ],
+ "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Most of what is published today matches outside records, but the Layer 4 shortage list is incomplete. Its orders source could not be read, and 284 of the 641 company filings it found were not read. A new run may read more filings, but someone should check the orders file's layout, because a rerun alone may not fix that.",
+  "summary": "Most of what is published passed its checks, but Layer 4 is incomplete. Its unfilled-orders source could not be read, and 143 of the 641 company filings it found failed, which its log does not mention. Treat the shortage list as partial until both are fixed.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The check \"Every source was read\" failed: only 4 of 5 sources were read because the orders file had an unknown layout, so the shortage list has no orders data behind it.",
+    "problem": "The check \"Every source was read\" failed: only 4 of 5 sources were read because the orders file had an unknown layout, so no shortage is tested against unfilled orders, and if a new run gives the same error the file reader must be corrected.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "Of 641 company filings found, 143 failed and 141 were left unread, yet the companies source is marked \"ok\", the note is empty and the activity log shown does not mention it.",
+    "problem": "Of 641 filings found, 143 failed and 141 are still left, yet the companies source is marked \"ok\" and the activity log does not mention it, so the published counts of companies reporting each shortage cannot be relied on as complete.",
+    "serious": true
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "Under \"Electronic components\", Deere & Co and John Deere Capital Corp are listed as two companies with the same passage, so one corporate group's statement appears as two separate pieces of evidence.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The check \"Unfilled orders are right\" is marked as a pass but compared 0 items, so it proves nothing about the orders data.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Under \"Electronic components\", Deere & Co and John Deere Capital Corp are listed as separate companies with the same wording, so that evidence is less independent than it looks.",
+    "problem": "Under \"Memory chips\", the news note says DRAM waits fell to 14 weeks, but the title of its own source says \"DRAM 16 Weeks\", so the figure needs to be checked against the article.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Layer 4",
-    "why": "141 filings were left unread and 143 failed; a new run may read them."
+    "why": "Retry the orders file and 143 failed filings, and read the 141 left."
    }
   ]
  },
@@ -93,7 +91,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 21 hours ago."
   },
   {
    "agent": "Funding",
@@ -171,13 +169,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-09-15, picked at random: 5,918 papers stored, 5,918 at arXiv."
+   "detail": "Week of 2026-06-15, picked at random: 6,715 papers stored, 6,715 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: View consistency 44 shown, 44 found; Graviton 96 shown, 96 found; MiniMax-H3 36 shown, 36 found; postprocessing 31 shown, 31 found; Physical plausibility 37 shown, 37 found."
+   "detail": "Counted again a second way: MiniMax-H3 36 shown, 36 found; Astrometry 135 shown, 135 found; Epoch astrometry 43 shown, 43 found; Keyframe 107 shown, 107 found; Dexterous hand 57 shown, 57 found."
   },
   {
    "agent": "Layer 1",
@@ -189,7 +187,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. hep-th, massless scalar: 19 shown, 19 found; physics, quantum dot: 16 shown, 16 found; cs, spatial localization: 22 shown, 22 found; eess.SY, spacecraft: 13 shown, 13 found; math.AP, manifold: 69 shown, 69 found; cs.RO, verifier: 27 shown, 27 found."
+   "detail": "42 fields. cs, spatial localization: 22 shown, 22 found; cs.AI, Error propagation: 12 shown, 12 found; physics, quantum dot: 16 shown, 16 found; astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found; astro-ph.GA, Gaia: 92 shown, 94 found; astro-ph.SR, Black hole: 39 shown, 39 found."
   },
   {
    "agent": "Cross-check",
@@ -231,7 +229,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -243,7 +241,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-11-30: 137 stored, 134 at SEC."
+   "detail": "2026-12-09: 182 stored, 182 at SEC."
   },
   {
    "agent": "Funding",
@@ -261,7 +259,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Social Science, Sales, Human Resources, Hospitality & Tourism."
+   "detail": "Counted again from Indeed's file: Aviation, Industrial Engineering, Legal, Community & Social Service."
   },
   {
    "agent": "Hiring",
@@ -279,13 +277,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-05-14, picked at random: 6,667 stored, 6,667 in USPTO's search."
+   "detail": "2025-11-20, picked at random: 7,736 stored, 7,736 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; Alkali metal salt 35 shown, 35 found; Center cooling system 34 shown, 34 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Imaging system 132 shown, 132 found; Integrated circuit structure 36 shown, 36 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Alkali metal salt 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
@@ -297,7 +295,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: ML-KEM 118 shown, 119 found; Post quantum crypto 63 shown, 63 found; quantum attack 50 shown, 50 found."
+   "detail": "Different people in each of four weeks, counted a second way: Gemini Neon 109 shown, 109 found; secp256k1 54 shown, 54 found; HashiCorp Cloud Platform (HCP) 48 shown, 48 found."
   },
   {
    "agent": "Layer 2",
@@ -315,7 +313,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
+   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -327,13 +325,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Air transportation of freight, international: 16.1% in a year shown, 16.1% at the government's other service."
+   "detail": "Taps, carbide indexible, and throwaway inserts for machine tools: 19.3% in a year shown, 19.3% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "0 compared with the ratio that the Census Bureau publishes itself."
+   "detail": "No unfilled orders are shown."
   },
   {
    "agent": "Layer 4",
@@ -369,16 +367,35 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$9.93 recorded, $9.93 shown at the last run, cap $20."
+   "detail": "$10.09 recorded, $9.93 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.91 recorded, $0.91 shown at the last run, cap $20."
+   "detail": "$0.93 recorded, $0.91 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Layer 4",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Of 641 filings found, 143 failed and 141 are still left, yet the companies source is marked \"ok\" and the activity log does not mention it, so the published counts of companies reporting each shortage cannot be relied on as complete."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T15:47:15+00:00",
+   "pass": 55,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read",
+    "Layer 4: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T15:44:54+00:00",
    "pass": 55,
@@ -1224,7 +1241,7 @@
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 248.2,
+  "used_mb": 248.3,
   "limit_mb": 512,
   "share": 0.485,
   "parts_mb": {
@@ -1240,7 +1257,7 @@
    "paper_meta": 0.9,
    "filings": 0.9,
    "keyword_names": 0.8,
-   "shortage": 0.5,
+   "shortage": 0.7,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
    "calls": 0.2,
