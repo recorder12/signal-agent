@@ -1,42 +1,52 @@
 {
- "at": "2026-12-27T15:47:15+00:00",
- "pass": 55,
- "fail": 2,
+ "at": "2026-12-27T15:54:36+00:00",
+ "pass": 56,
+ "fail": 1,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-opus-5-6",
   "verdict": "careful",
-  "summary": "Most of what is published passed its checks, but Layer 4 is incomplete. Its unfilled-orders source could not be read, and 143 of the 641 company filings it found failed, which its log does not mention. Treat the shortage list as partial until both are fixed.",
+  "summary": "Every check passed, and the counts for papers, patents, hiring, funding and filings can be used. The weak spot is the shortage list in Layer 4: its Copper row is contradicted by its own evidence, and a few other rows are weakly supported. No agent needs another run now, but the Copper row should be corrected to cover copper concentrate only.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The check \"Every source was read\" failed: only 4 of 5 sources were read because the orders file had an unknown layout, so no shortage is tested against unfilled orders, and if a new run gives the same error the file reader must be corrected.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Of 641 filings found, 143 failed and 141 are still left, yet the companies source is marked \"ok\" and the activity log does not mention it, so the published counts of companies reporting each shortage cannot be relied on as complete.",
+    "problem": "Copper is listed as a shortage of \"metal and ore\", but its own news evidence says exchange stocks are at their highest since 2003 and is titled \"Short of Ore, Long of Metal\", so only ore or concentrate is supported.",
     "serious": true
    },
    {
     "agent": "Layer 4",
-    "problem": "Under \"Electronic components\", Deere & Co and John Deere Capital Corp are listed as two companies with the same passage, so one corporate group's statement appears as two separate pieces of evidence.",
+    "problem": "The L3Harris quote under \"Rare earths and magnets\" only mentions timely procurement of materials and, as shown, does not say anything is in short supply.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "Under \"Memory chips\", the news note says DRAM waits fell to 14 weeks, but the title of its own source says \"DRAM 16 Weeks\", so the figure needs to be checked against the article.",
+    "problem": "Memory chips is marked as getting worse, but one of its own news items says DRAM waits fell to 14 weeks, and the row does not explain the mixed evidence.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The orders source failed twice today with the same \"unknown layout\" error before it was read at 15:52, so it must be watched for a repeat.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The run data shows 5 company filings failed, but the latest log entry does not mention them.",
+    "serious": false
+   },
+   {
+    "agent": "Funding",
+    "problem": "Linework USA is shown with $1,246,089,809 sold, but the listed sources are its own website, a copy of its Form D and an app store page, so no independent source shown confirms the amount.",
+    "serious": false
+   },
+   {
+    "agent": "Patents",
+    "problem": "Potassium is described as used in health and nutritional compositions, but 28 of its 63 applications come from Mighty Fire Breaker LLC, so the description does not fit the largest filer.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 4",
-    "why": "Retry the orders file and 143 failed filings, and read the 141 left."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -49,7 +59,7 @@
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T15:28 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-27T15:52 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
@@ -151,7 +161,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "73 entries compared with GitHub's record."
+   "detail": "75 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -169,13 +179,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-06-15, picked at random: 6,715 papers stored, 6,715 at arXiv."
+   "detail": "Week of 2026-04-27, picked at random: 6,485 papers stored, 6,485 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: MiniMax-H3 36 shown, 36 found; Astrometry 135 shown, 135 found; Epoch astrometry 43 shown, 43 found; Keyframe 107 shown, 107 found; Dexterous hand 57 shown, 57 found."
+   "detail": "Counted again a second way: Visual token 210 shown, 210 found; Epoch astrometry 43 shown, 43 found; 3D geometry 83 shown, 83 found; segmentation model 91 shown, 91 found; Video large language model (Video LLM) 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -187,7 +197,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs, spatial localization: 22 shown, 22 found; cs.AI, Error propagation: 12 shown, 12 found; physics, quantum dot: 16 shown, 16 found; astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found; astro-ph.GA, Gaia: 92 shown, 94 found; astro-ph.SR, Black hole: 39 shown, 39 found."
+   "detail": "42 fields. cond-mat.mes-hall, Excitonic: 14 shown, 14 found; math.NA, manufactured solution: 14 shown, 14 found; cs.AI, visual question answering: 12 shown, 12 found; astro-ph.SR, Gaia: 146 shown, 146 found; cs.LG, multi view: 18 shown, 18 found; gr-qc, Black hole horizon: 16 shown, 16 found."
   },
   {
    "agent": "Cross-check",
@@ -229,7 +239,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -241,7 +251,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-09: 182 stored, 182 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -259,7 +269,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Aviation, Industrial Engineering, Legal, Community & Social Service."
+   "detail": "Counted again from Indeed's file: Medical Information, Construction, Sales, Driving."
   },
   {
    "agent": "Hiring",
@@ -277,13 +287,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-11-20, picked at random: 7,736 stored, 7,736 in USPTO's search."
+   "detail": "2026-10-22, picked at random: 9,603 stored, 9,602 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Imaging system 132 shown, 132 found; Integrated circuit structure 36 shown, 36 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Nanowire 35 shown, 35 found; Integrated circuit structure 36 shown, 36 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -295,7 +305,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Gemini Neon 109 shown, 109 found; secp256k1 54 shown, 54 found; HashiCorp Cloud Platform (HCP) 48 shown, 48 found."
+   "detail": "Different people in each of four weeks, counted a second way: Digital Signature Algorithm (DSA) 188 shown, 188 found; GPT-6.3 Astra 69 shown, 69 found; quantum algorithm 125 shown, 125 found."
   },
   {
    "agent": "Layer 2",
@@ -313,25 +323,25 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
+   "detail": "Packy McCormick, Not Boring's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
    "check": "Every source was read",
-   "status": "fail",
-   "detail": "4 of 5 sources were read. orders: The orders file had an unknown layout"
+   "status": "pass",
+   "detail": "5 of 5 sources were read."
   },
   {
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Taps, carbide indexible, and throwaway inserts for machine tools: 19.3% in a year shown, 19.3% at the government's other service."
+   "detail": "Beef cattle feed, supplements, concentrates, and premixes: 27.5% in a year shown, 27.5% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "No unfilled orders are shown."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -349,7 +359,7 @@
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "248 MB of 512 MB used (48%)."
+   "detail": "248 MB of 512 MB used (49%)."
   },
   {
    "agent": "Weekly report",
@@ -367,22 +377,34 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$10.09 recorded, $9.93 shown at the last run, cap $20."
+   "detail": "$10.64 recorded, $10.64 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.93 recorded, $0.91 shown at the last run, cap $20."
+   "detail": "$0.99 recorded, $0.99 shown at the last run, cap $20."
   },
   {
    "agent": "Layer 4",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Of 641 filings found, 143 failed and 141 are still left, yet the companies source is marked \"ok\" and the activity log does not mention it, so the published counts of companies reporting each shortage cannot be relied on as complete."
+   "detail": "Copper is listed as a shortage of \"metal and ore\", but its own news evidence says exchange stocks are at their highest since 2003 and is titled \"Short of Ore, Long of Metal\", so only ore or concentrate is supported."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-27T15:54:36+00:00",
+   "pass": 56,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-27T15:47:15+00:00",
    "pass": 55,
