@@ -43,12 +43,12 @@ export default function Page() {
         </section>}
       </>}
       {b && <section><h2>Would this have worked before?</h2>
-        <p>The rules “enough people” and “it lasted” were tried on {b.result.all} old topics, using only what people on Hacker News wrote in the first year. They found {b.result.found} of the {b.result.stayed} that stayed, and gave a false alarm for {b.result.false_alarms} of the {b.result.faded} that faded.</p>
-        <details><summary>All {b.result.all} topics</summary><div className="scroll"><table>
-          <thead><tr><th>Topic</th><th>From</th><th>What happened</th><th>What the rules said</th><th>People, first year</th></tr></thead>
-          <tbody>{b.rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.from.slice(0, 7)}</td><td>{r.stayed ? "Stayed" : "Faded"}</td><td className={r.said === r.stayed ? "" : "down"}>{r.said ? `Lasting, in week ${r.week}` : "Not lasting"}{r.said === r.stayed ? "" : " (wrong)"}</td><td><Line values={r.weekly} /></td></tr>)}</tbody>
+        <p>The rule “it lasted” was tried on old topics, using only what people on Hacker News wrote in the first year. On {b.result.all} topics picked after the rule was fixed, it found {b.result.found} of the {b.result.stayed} that stayed, and gave a false alarm for {b.result.false_alarms} of the {b.result.faded} that faded.</p>
+        <p className="note">On the {b.chosen.all} topics used to choose the rule it found {b.chosen.found} of {b.chosen.stayed}, with {b.chosen.false_alarms} false alarms. We knew how all of them ended, and other tests need data that does not go back that far, so real life is harder.</p>
+        <details><summary>All {b.rows.length} topics</summary><div className="scroll"><table>
+          <thead><tr><th>Topic</th><th>From</th><th>Used to choose the rule</th><th>What happened</th><th>What the rule said</th><th>People, first year</th></tr></thead>
+          <tbody>{b.rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.from.slice(0, 7)}</td><td>{r.fresh ? "No" : "Yes"}</td><td>{r.stayed ? "Stayed" : "Faded"}</td><td className={r.said === r.stayed ? "" : "down"}>{r.said ? `Lasting, in week ${r.week}` : "Not lasting"}{r.said === r.stayed ? "" : " (wrong)"}</td><td><Line values={r.weekly} /></td></tr>)}</tbody>
         </table></div></details>
-        <p className="note">We chose these topics knowing how they ended, so this test is easier than real life. The other two rules cannot be tested on the past.</p>
       </section>}
       <section><h2>How the score works</h2>
         <ul>
@@ -58,7 +58,7 @@ export default function Page() {
           <li><b>15 points:</b> how many experts wrote about it in the last eight weeks.</li>
           <li><b>10 points:</b> the public starts to look, seen in readers of its Wikipedia page. A page that is already busy gives none.</li>
         </ul>
-        <p>A topic becomes a signal only after four tests: enough different people, at least six of the last eight weeks, two or more communities, and more new GitHub projects than the month before. Stars, likes and views of posts are never used, because they can be bought.</p>
+        <p>A topic becomes a signal only after four tests: enough different people, eight steady weeks without one loud one, two or more communities, and more new GitHub projects than the month before. Stars, likes and views of posts are never used, because they can be bought.</p>
         <p className="note">The points and limits are our own judgment. They are not proven, and a high score is not advice to invest.</p>
       </section>
       {s && <section><h2>Who is followed</h2>

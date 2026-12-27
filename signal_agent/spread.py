@@ -11,6 +11,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from itertools import groupby
 from math import log2
+from statistics import median
 
 from . import communities as c
 from . import layer_1, phrases, trends
@@ -221,29 +222,25 @@ def stage(history: list[int], now: dict) -> str:
     return "spreading" if last >= 60 else "watch" if last >= 30 else "quiet"
 
 
+def steady(people: list[int]) -> bool:
+    """The last eight weeks, without one loud week: none holds more than a fifth of the people, and a normal week has three or more."""
+    eight = people[-8:]
+    return len(eight) == 8 and max(eight) <= 0.2 * sum(eight) and median(eight) >= 3
+
+
 def gates(t: Table, phrase: str, now: dict, builders: dict | None) -> dict[str, bool | None]:
     """The four tests a topic must pass before it is called a signal. None: could not be tested."""
     people = {s: t.people(s, phrase) for s in t.ids}
     threads = {s: t.threads(s, phrase) for s in t.ids}
     appeared = any(sum(people[s][-4:]) >= 10 and sum(threads[s][-4:]) >= 5 and rising_in(people[s], t.share(s, phrase), 10) for s in t.ids)
     all_people = [sum(people[s][i] for s in t.ids) for i in range(t.length)]
-    lasted = sum(n > 0 for n in all_people[-8:]) >= 6 and sum(all_people[-4:]) >= 0.5 * sum(all_people[-8:-4]) and sum(all_people[-8:-4]) > 0
     built = None if builders is None else builders["now"] >= 10 and builders["now"] >= 1.3 * builders["before"]
-    return {"appeared": appeared, "lasted": lasted, "crossed": len(now["joined"]) >= 2, "built": built}
+    return {"appeared": appeared, "lasted": steady(all_people), "crossed": len(now["joined"]) >= 2, "built": built}
 
 
-def lasted_from_start(weekly: list[int]) -> dict:
-    """Gates 1 and 2 for a topic of the past, week by week from its first mention. Used to test the rules."""
-    first = next((i for i in range(3, len(weekly)) if sum(weekly[i - 3:i + 1]) >= 10), None)
-    passed = None
-    for i in range(7, len(weekly)) if first is not None else ():
-        eight = weekly[i - 7:i + 1]
-        if i >= first + 4 and sum(n > 0 for n in eight) >= 6 and sum(eight[4:]) >= 0.5 * sum(eight[:4]) and sum(eight[4:]) >= 10:
-            passed = i
-            break
-    # A rule that says yes at week 8 and is wrong by week 26 has not helped anyone.
-    later = weekly[passed + 1:] if passed is not None else []
-    return {"appeared": first, "lasted": passed, "kept": bool(later) and sum(later[-8:]) >= 0.5 * sum(weekly[passed - 7:passed + 1])}
+def first_steady(weekly: list[int]) -> int | None:
+    """The week, counted from 1, in which a topic of the past would have passed. The live rules need 16 weeks, so this does too."""
+    return next((i for i in range(16, len(weekly) + 1) if steady(weekly[:i]) and sum(weekly[i - 4:i]) >= 10), None)
 
 
 # ---- experts -------------------------------------------------------------
@@ -358,10 +355,11 @@ def run(previous: dict | None, *, weeks, meta, listing: dict | None = None, mode
                        "experts": rows[:6], "expert_count": len(rows), "wikipedia": page, "views": seen[-LINE:] if seen else None, "public_checked": not trouble, "people": sum(sum(v[-4:]) for v in people.values())})
     topics.sort(key=lambda r: -r["score"])
     for r in topics:
-        builders = None
-        if r["stage"] in ("early", "spreading", "watch"):
+        builders, r["gates"] = None, gates(t, r["phrase"], r, None)
+        # GitHub allows few searches, so it is asked only about topics that passed the other three tests.
+        if all(v for k, v in r["gates"].items() if k != "built"):
             try:
-                sleep(2.2)
+                sleep(5)
                 day = end + timedelta(days=6)
                 builders = {"now": projects(r["phrase"], day - timedelta(days=27), day), "before": projects(r["phrase"], day - timedelta(days=55), day - timedelta(days=28))}
             except SourceError as e:

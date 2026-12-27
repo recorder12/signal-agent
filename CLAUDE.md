@@ -15,7 +15,8 @@
 - Patents (`patents.py`, `uspto.py`): published applications, not grants. Counted with the paper code. `patent_words.py` holds stock words of claims; changing it recounts all patent history. New semiconductor classes are joined to H01L, because a split class looks like a boom. The USPTO key may only go to api.uspto.gov. Names of people are not stored.
 - Layer 2 (`communities.py`, `spread.py`): different people are counted, never posts, stars or likes. Names of members and texts are not stored or published. A signal needs all four tests, and an untested one is not a pass. Do not lower the limits to get more signals.
 - Sources and experts are in `community_sources.json`. Reddit and Blind are not used: their rules forbid it. Google Trends may only be read through its official API, so the site links to it until access is given.
-- `backtest.py`: never remove a topic because the rules got it wrong. Changing `spread.py` runs the test again.
+- `backtest.py`: never remove a topic because the rules got it wrong. `CASES` chose the rule and `FRESH` tests it. If the rule changes because of `FRESH`, write a new list first.
+- A site that answers with a bot check is replaced, never worked around (Rapamycin News and `*.substack.com` did).
 - The weekly report may only contain numbers that are in its facts. Code removes the rest.
 - Charts in the report (`figures.py`): code picks the numbers, the writer only chooses the section. `Figure.tsx` and `figures.draw` show the same data, so change both.
 - Claude (Opus) is the supervisor. It gives the verdict and the orders in `supervisor.py`. Code measures first, and Claude cannot turn a failed check into a pass.

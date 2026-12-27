@@ -156,10 +156,11 @@ def run_spread() -> int:
     bad = [f"{k}: {s['message']}" for k, s in result["sources"].items() if s["status"] != "ok"]
     silent = [f"{e['name']}: {e['message']}" for e in result["experts"] if e["status"] != "ok"]
     best = [(t["name"], t["score"], t["stage"], len(t["joined"])) for t in result.get("topics", [])[:12]]
-    print(f"::notice title=Layer 2::Through {result.get('through')}. Weeks: {({k: s['weeks'] for k, s in result['sources'].items()})}. Best: {best}. Backtest: {(result['backtest'] or {}).get('result')}")
+    print(f"::notice title=Layer 2::Through {result.get('through')}. Weeks: {({k: s['weeks'] for k, s in result['sources'].items()})}. Best: {best}. Backtest: {[(result['backtest'] or {}).get(k) for k in ('chosen', 'result')]}")
     if bad or silent:
         print(f"::warning title=Layer 2 sources::{' | '.join(bad + silent)[:3000]}")
-    return 1 if bad else 0
+    # One forum that is down must not hold back the others. The site shows it, and the supervisor fails it.
+    return 1 if len(bad) == len(result["sources"]) else 0
 
 
 def run_patents() -> int:

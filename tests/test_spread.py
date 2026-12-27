@@ -139,6 +139,23 @@ class Run(unittest.TestCase):
         self.assertTrue(any("several signs" in t for t in titles), titles)
 
 
+class Polite(unittest.TestCase):
+    def test_a_throttled_site_is_asked_again_later(self):
+        waits, answers = [], [SourceError("lobste.rs: HTTP 429 Throttled"), b"[]"]
+
+        def web(url):
+            a = answers.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return a
+        c.lobsters({"url": "https://l.org"}, "2026-12-14", None, web, waits.append)
+        self.assertEqual(waits, [4, 90])
+
+    def test_row_without_a_writer_is_skipped(self):
+        web = lambda url: json.dumps({"nbHits": 1, "hits": [{"objectID": "1", "created_at_i": 5, "story_id": 2}]}).encode()
+        self.assertEqual(c.hn_search([(0, 9)], web, lambda x: None), [])
+
+
 class Rules(unittest.TestCase):
     def test_public_that_knows_is_hot(self):
         up = [1.0] * 28 + [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7]
@@ -154,10 +171,11 @@ class Rules(unittest.TestCase):
         self.assertIsNone(sp.gates(T(), "x", {"joined": ["a"]}, None)["built"])
 
     def test_past_topics(self):
-        self.assertIsNotNone(sp.lasted_from_start([4] * 52)["lasted"])
-        self.assertIsNone(sp.lasted_from_start([0, 90, 40, 10, 2] + [0] * 47)["lasted"])
-        out = backtest.run(counts={f"{w}:{d}": [5] * 52 if stayed else [80, 20] + [0] * 50 for _, w, d, stayed in backtest.CASES})
-        self.assertEqual(out["result"]["right"], len(backtest.CASES))
+        self.assertEqual(sp.first_steady([4] * 52), 16)
+        self.assertIsNone(sp.first_steady([0, 90, 40, 10, 2] + [0] * 47))
+        self.assertFalse(sp.steady([5, 5, 5, 5, 5, 5, 5, 40]))
+        out = backtest.run(counts={f"{w}:{d}": [5] * 52 if stayed else [80, 20] + [0] * 50 for _, w, d, stayed in backtest.CASES + backtest.FRESH})
+        self.assertEqual((out["result"]["right"], out["chosen"]["right"]), (24, 24))
 
     def test_failed_backtest_does_not_stop_the_agent(self):
         def down(url):

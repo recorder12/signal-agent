@@ -22,7 +22,7 @@ from pathlib import Path
 from .web import SourceError, agent, fetch
 
 FILE = Path(__file__).with_name("community_sources.json")
-PAUSE = {"hacker-news": 0.4, "lobsters": 1.5, "discourse": 1.0, "stack-exchange": 0.5}
+PAUSE = {"hacker-news": 0.4, "lobsters": 4, "discourse": 1.0, "stack-exchange": 0.5}
 PAGES = 1500  # a reader that turns more pages for one week has lost its place
 
 
@@ -72,6 +72,8 @@ def hn_search(spans: list[tuple[int, int]], get, sleep, query: str = "") -> list
                 todo += [(x, (x + y) // 2), ((x + y) // 2, y)]
                 continue
             for h in d["hits"]:
+                if "author" not in h:  # now and then the archive has a row without a writer
+                    continue
                 out[h["objectID"]] = {"who": h["author"], "at": h["created_at_i"], "thread": str(h.get("story_id") or h["objectID"]), "title": h.get("title") or "",
                                       "text": plain(h.get("comment_text") or h.get("story_text")), "url": f"https://news.ycombinator.com/item?id={h['objectID']}"}
         except (KeyError, TypeError) as e:
@@ -89,7 +91,15 @@ def lobsters(source: dict, week: str, start, get, sleep) -> tuple[list[dict], ob
     page, out = max(1, int(start or 1) - 1), []
     for _ in range(PAGES):
         sleep(PAUSE["lobsters"])
-        rows = _json(f"{source['url']}/newest/page/{page}.json", get)
+        for wait in (90, 180, 0):
+            try:
+                rows = _json(f"{source['url']}/newest/page/{page}.json", get)
+                break
+            except SourceError as e:
+                # The site asked for a slower pace, so it gets one.
+                if "HTTP 429" not in str(e) or not wait:
+                    raise
+                sleep(wait)
         try:
             times = [_time(r["created_at"]) for r in rows]
             for r, t in zip(rows, times):
@@ -235,11 +245,18 @@ def views(title: str, weeks: list[str], get=fetch) -> list[int]:
     return [out[w] for w in weeks]
 
 
-def github(url: str) -> bytes:
-    """With the token of the run, GitHub allows 30 searches a minute instead of 10."""
+def github(url: str, sleep=time.sleep) -> bytes:
+    """With the token of the run, GitHub allows 30 searches a minute instead of 10. When it says stop, we wait as long as it asks."""
     token = os.environ.get("GITHUB_TOKEN", "")
     request = urllib.request.Request(url, headers={"User-Agent": agent(), "Accept": "application/vnd.github+json"} | ({"Authorization": f"Bearer {token}"} if token else {}))
     try:
+        try:
+            with urllib.request.urlopen(request, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429):
+                raise
+            sleep(min(300, int(e.headers.get("Retry-After") or 65)))
         with urllib.request.urlopen(request, timeout=60) as r:
             return r.read()
     except (urllib.error.URLError, TimeoutError, OSError) as e:
