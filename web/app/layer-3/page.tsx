@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Warning } from "@/components/Warning";
+import { Line } from "@/components/Trends";
 import { GapChart } from "@/components/GapChart";
+import { tone } from "@/lib/format";
 import { day, layer3, num, pct, periodLabel, sectors, total, type CtRow } from "@/lib/layer3";
 
 export const metadata: Metadata = { title: "Business formation" };
@@ -12,7 +14,7 @@ function CtTable({ title, rows }: { title: string; rows: CtRow[] }) {
     <div>
       <h3>{title}</h3>
       <table><thead><tr><th>Industry</th><th>Year ago</th><th>Now</th><th>Change</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.code}><td>{r.name}</td><td>{num(r.before)}</td><td>{num(r.now)}</td><td>{pct(r.yoy)}</td></tr>)}</tbody>
+        <tbody>{rows.map((r) => <tr key={r.code}><td>{r.name}</td><td>{num(r.before)}</td><td>{num(r.now)}</td><td className={tone(r.yoy)}>{pct(r.yoy)}</td></tr>)}</tbody>
       </table>
     </div>
   );
@@ -27,11 +29,9 @@ export default function Layer3Page() {
       <Warning agents={["Layer 3"]} />
       <section className="lead">
         <h1>Business formation</h1>
-        <p>Applications for a US employer ID number, by sector. An application is an intention to start a business, not an open business.</p>
-        <ul className="sources">
-          <li><b>Census BFS</b> {LABEL[sources.census.status]} · data through {census?.latest_month ?? "–"} · checked {day(sources.census.checked_at)}</li>
-          <li><b>Connecticut registry</b> {LABEL[sources.connecticut.status]}{sources.connecticut.checked_at && ` · checked ${day(sources.connecticut.checked_at)}`}</li>
-        </ul>
+        <p>Where people plan to start businesses, by sector.</p>
+        <p className="note">Census {LABEL[sources.census.status].toLowerCase()}, data through {census?.latest_month ?? "–"}, checked {day(sources.census.checked_at)}. Connecticut {LABEL[sources.connecticut.status].toLowerCase()}{sources.connecticut.checked_at && `, checked ${day(sources.connecticut.checked_at)}`}.</p>
+        <details className="when"><summary>An application is a plan, not an open business. <u>About this data</u></summary><p>These are applications for a US employer ID number. They are not seasonally adjusted, so every comparison uses the same months of the previous year. Census counts all food-service applications as likely employers.</p></details>
       </section>
       {census && (
         <>
@@ -44,26 +44,25 @@ export default function Layer3Page() {
             <h2>Every sector</h2>
             <div className="scroll">
               <table>
-                <thead><tr><th>Sector</th><th>Applications, 3 mo.</th><th>Share</th><th>All, vs year ago</th><th>Likely employers</th><th>Latest month</th>{hasYear && <th>12 months</th>}</tr></thead>
+                <thead><tr><th>Sector</th><th>Applications, 3 mo.</th><th>Share</th><th>All, vs year ago</th><th>Likely employers</th><th>Latest month</th>{hasYear && <th>12 months</th>}<th>Three years</th></tr></thead>
                 <tbody>
                   {[...(total ? [total] : []), ...rows].map((s) => (
                     <tr key={s.code} className={s.code === "TOTAL" ? "sum" : ""}>
                       <td>{s.name}{s.direction_changed && <small>Direction changed</small>}</td>
                       <td>{num(s.applications_3m)}</td><td>{s.share_pct?.toFixed(1)}%</td>
-                      <td>{pct(s.yoy_3m)}</td><td>{pct(s.employer_yoy_3m)}</td><td>{pct(s.yoy_1m)}</td>{hasYear && <td>{pct(s.yoy_12m)}</td>}
+                      <td className={tone(s.yoy_3m)}>{pct(s.yoy_3m)}</td><td className={tone(s.employer_yoy_3m)}>{pct(s.employer_yoy_3m)}</td><td className={tone(s.yoy_1m)}>{pct(s.yoy_1m)}</td>{hasYear && <td className={tone(s.yoy_12m)}>{pct(s.yoy_12m)}</td>}<td><Line values={s.monthly.map((m) => m.applications)} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="note">Not seasonally adjusted, so every comparison uses the same months of the previous year. Census counts all food-service applications as likely employers.</p>
           </section>
         </>
       )}
       <section>
         <h2>Connecticut, by detailed industry</h2>
         {connecticut ? (
-          <><p>New companies formed in the state, {connecticut.from} to {connecticut.to}. One state, so treat it as a close-up, not a national figure.</p>
+          <><p>New companies formed in the state, {connecticut.from} to {connecticut.to}. One state, not a national figure.</p>
             <div className="two"><CtTable title="Rising" rows={connecticut.rising} /><CtTable title="Falling" rows={connecticut.falling} /></div></>
         ) : <p>This table fills in after the first automatic run.</p>}
       </section>

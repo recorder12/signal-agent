@@ -1,10 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import rows from "@/lib/guide.json";
 
-/** One line on each source page: how old the news is. */
-export function When({ id }: { id: string }) {
+/** How old the news is stays in sight. What it shows and does not show opens. */
+export function When({ id, children }: { id: string; children?: ReactNode }) {
   const g = rows.find((r) => r.id === id)!;
-  return <p className="when"><b>When this is from: {g.when.toLowerCase()}.</b> {g.shows} {g.limit} <Link href="/guide">Compare the sources</Link></p>;
+  return <details className="when"><summary>From {g.when.toLowerCase().replace(/\.$/, "")}. <u>About this data</u></summary><p>{g.shows} {g.limit} <Link href="/guide">Compare the sources</Link></p>{children}</details>;
 }
 
 export function GuideTable() {

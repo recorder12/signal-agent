@@ -30,24 +30,26 @@ export function Line({ values }: { values: number[] }) {
 }
 
 function Keywords({ title, rows, year, field, words }: { title: string; rows: Keyword[]; year: boolean; field?: boolean; words: Words }) {
-  if (!rows.length) return <><h3>{title}</h3><p>None moved more than chance explains.</p></>;
+  const [all, setAll] = useState(false);
+  if (!rows.length) return <div className="empty"><h3>{title}</h3><p className="soft">None moved more than chance explains.</p></div>;
   return (
-    <><h3>{title}</h3>
+    <div><h3>{title}</h3>
       <div className="scroll"><table className="words">
         <thead><tr><th>Keyword</th><th>{words.noun}</th><th>Change</th>{field && <th>In {words.all}</th>}{year && <th>Year on year</th>}<th>Two years</th></tr></thead>
-        <tbody>{rows.map((r) => (
+        <tbody>{(all ? rows : rows.slice(0, 10)).map((r) => (
           <tr key={r.phrase}>
-            <td><b>{r.name}</b>{r.plain && <span>{r.plain}</span>}{r.example && <a href={r.example.url}>{r.example.title}</a>}{r.who && r.who.length > 0 && <span>Most from {r.who.map((w) => `${w.name} (${w.count})`).join(", ")}</span>}{r.in_papers && <span className="both">Also rising in papers{r.in_papers.change != null && `: ${pct(r.in_papers.change)}`} ({num(r.in_papers.now)} papers)</span>}</td>
+            <td><b>{r.example ? <a href={r.example.url} title={`Example: ${r.example.title}`}>{r.name}</a> : r.name}</b>{r.plain && <span>{r.plain}</span>}{r.who && r.who.length > 0 && <span>Most from {r.who.map((w) => `${w.name} (${w.count})`).join(", ")}</span>}{r.in_papers && <span className="both">Also rising in papers{r.in_papers.change != null && `: ${pct(r.in_papers.change)}`} ({num(r.in_papers.now)} papers)</span>}</td>
             <td>{num(r.now)}</td><td className={tone(r.change)}>{r.change == null ? "New" : pct(r.change)}</td>{field && <td className={tone(r.everywhere)}>{r.everywhere == null ? "New" : pct(r.everywhere)}</td>}{year && <td className={tone(r.yoy)}>{r.yoy == null ? "New" : pct(r.yoy)}</td>}<td><Line values={r.weekly} /></td>
           </tr>))}</tbody>
-      </table></div></>
+      </table></div>
+      {rows.length > 10 && <button type="button" className="more" onClick={() => setAll(!all)}>{all ? "Show the first 10" : `Show all ${rows.length}`}</button>}</div>
   );
 }
 
 export function Periods({ period, set, what = "Papers sent to arXiv" }: { period: Period; set: (p: Period) => void; what?: string }) {
   const p = PERIODS.find((x) => x.id === period)!;
   return (
-    <section>
+    <section className="choose">
       <div className="periods" role="group" aria-label="Period">
         {PERIODS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === period} onClick={() => set(x.id)}>{x.label}</button>)}
       </div>
@@ -98,7 +100,7 @@ export function Trends({ categories, keywords, fields, words = PAPERS }: { categ
       <section>
         <h2>Keywords in {words.all}</h2>
         <Lists moves={keywords[period]} year={year} words={words} />
-        <p className="note">{words.counted}</p>
+        <details className="when"><summary><u>How keywords are counted</u></summary><p>{words.counted}</p></details>
       </section>
       <section>
         <div className="head"><h2>{words.groups}</h2>
@@ -111,7 +113,7 @@ export function Trends({ categories, keywords, fields, words = PAPERS }: { categ
           })}</tbody>
         </table></div>
         {list.length > 24 && <button type="button" className="more" onClick={() => setAll(!all)}>{all ? "Show the first and last 12" : `Show all ${list.length}`}</button>}
-        <p className="note">{words.about}</p>
+        <details className="when"><summary><u>About these {words.groups.toLowerCase()}</u></summary><p>{words.about}</p></details>
       </section>
     </>
   );

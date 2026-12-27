@@ -25,9 +25,10 @@ export function FilingList({ highlights, topics }: { highlights: Highlight[]; to
             <article key={r.id} className="filing">
               <p className="meta">{r.company} {r.importance === "high" && <em>High importance</em>}</p>
               <h3><a href={r.url}>{r.what}</a></h3>
+              <details><summary>{name[r.topic]}. Quote and details</summary>
               <p className="meta">{r.form}, {FORM[r.form] ?? "SEC filing"}{r.items?.length ? `: ${r.items.join("; ")}` : ""}</p>
               <blockquote>{r.quote}</blockquote>
-              <p className="meta">{name[r.topic]} · <a href={r.url}>Open the filing</a>{r.also?.length ? ` · Also filed by ${r.also.join(", ")}` : ""}</p>
+              <p className="meta"><a href={r.url}>Open the filing</a>{r.also?.length ? `. Also filed by ${r.also.join(", ")}` : ""}</p></details>
             </article>
           ))}
         </div>

@@ -19,3 +19,5 @@ export type Shortage = {
 };
 const path = join(process.cwd(), "data", "shortage.json");
 export const shortage: Shortage | null = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+export const WAY: Record<Way, string> = { worse: "Getting worse", steady: "No clear change", easing: "Easing", mixed: "Signs disagree" };
+export const WAY_TONE: Record<Way, string> = { worse: "down", steady: "soft", easing: "up", mixed: "soft" };

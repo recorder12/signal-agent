@@ -32,11 +32,14 @@ export function Raises({ rows }: { rows: Raise[] }) {
       {shown.map((r) => (
         <article key={r.id} className="filing">
           <h3>{r.name} <span className="sum-raised">{usd(r.sold)}</span></h3>
-          {r.note?.found && <p>{r.note.does}{r.note.investors && ` Investors named: ${r.note.investors}.`} <small>From the web: {r.note.sources!.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url}>{s.title}</a></span>)}</small></p>}
+          {r.note?.found && <p>{r.note.does}</p>}
           {!r.note && <p className="soft">Not looked up yet.</p>}
           {r.note && !r.note.found && <p className="soft">No page could be matched to this company for certain.</p>}
-          <p>{reason(r)}</p>
-          <p className="meta">{r.industry} · {r.city}, {r.state} · filed {r.date} · <a href={r.url}>Open the form</a></p>
+          <details><summary>{r.industry}, {r.city}, {r.state}. Why it is unusual</summary>
+            <p>{reason(r)}</p>
+            {r.note?.found && <p>{r.note.investors && `Investors named: ${r.note.investors}. `}<small>From the web: {r.note.sources!.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url}>{s.title}</a></span>)}</small></p>}
+            <p className="meta">Filed {r.date}. <a href={r.url}>Open the form</a></p>
+          </details>
         </article>
       ))}
       {chosen.length > 20 && <button type="button" className="more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${chosen.length}`}</button>}

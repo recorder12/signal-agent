@@ -1,59 +1,76 @@
 import Link from "next/link";
-import activity from "@/data/activity.json";
+import type { ReactNode } from "react";
+import { Cells } from "@/components/Layers";
+import { Log } from "@/components/Log";
+import { Line } from "@/components/Trends";
+import { Score } from "@/components/TopicList";
 import usage from "@/data/usage.json";
-import { day, layer3 } from "@/lib/layer3";
+import { companies } from "@/lib/companies";
+import { about } from "@/lib/find";
+import { num, pct, tone } from "@/lib/format";
 import { layer1 } from "@/lib/layer1";
-import { supervisor, VERDICT } from "@/lib/supervisor";
-import { reports } from "@/lib/reports";
+import { day, layer3, sectors } from "@/lib/layer3";
 import { LAYERS } from "@/lib/layers";
-import { shortage } from "@/lib/shortage";
+import { reports } from "@/lib/reports";
+import { shortage, WAY, WAY_TONE } from "@/lib/shortage";
 import { spread } from "@/lib/spread";
+import { supervisor, VERDICT } from "@/lib/supervisor";
 
-const MODES: Record<string, string> = {
-  not_started: "Not used yet.",
-  running: "Within budget.",
-  stopped: "Budget reached: Claude answers alone.",
-  full: "Haiku checks, Sonnet gives third opinions.",
-  economy: "Saving: no third opinions.",
-  gemini_only: "Budget reached: results are not cross-checked.",
-};
-const CHECKED: Record<number, string | null | undefined> = { 1: layer1?.run_at, 2: spread?.run_at, 3: layer3.run_at, 4: shortage?.run_at };
-const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const ROWS = 6;
+
+function Pane({ n, what, at, head, children }: { n: number; what: string; at?: string | null; head: string[]; children: ReactNode }) {
+  const l = LAYERS[n - 1];
+  return (
+    <section className={`pane p${n}`}>
+      <header><h2><Link href={`/layer-${n}`}><i>{n}</i>{l.name}</Link></h2><p>{what}</p>{at && <time dateTime={at}>{day(at)}</time>}</header>
+      <table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table>
+    </section>
+  );
+}
 
 export default function Home() {
+  const r = reports[0], s = supervisor;
+  // Product names and rises that both models called not real do not belong on the first page.
+  const rejected = new Set(Object.values(layer1?.checked ?? {}).filter((c) => c.final && !c.final.is_signal).map((c) => c.name));
+  const words = (layer1?.papers?.keywords.month.rising ?? []).filter((k) => k.kind !== "product" && k.kind !== "dataset" && !rejected.has(k.name)).slice(0, ROWS);
+  const topics = (spread?.topics ?? []).slice(0, ROWS);
+  const moves = sectors.filter((x) => x.yoy_3m != null).sort((a, b) => b.yoy_3m! - a.yoy_3m!).slice(0, ROWS);
+  const short = (shortage?.bottlenecks ?? []).slice(0, ROWS);
+  const met = (companies?.companies ?? []).filter((c) => c.apart > 1);
   return (
-    <div className="main">
-      <section>
-        <h1>Activity</h1>
-        <ol className="log">
-          {activity.map((e, i) => (
-            <li key={`${e.at}-${i}`} className={`l${e.layer} ${e.kind}`}>
-              <Link href={e.layer ? `/layer-${e.layer}` : e.agent === "Companies" ? "/search" : "/reports"} className="who">{e.layer ? `Layer ${e.layer}` : e.agent === "Companies" ? "Companies" : "Report"}</Link>
-              <div><strong>{e.title}</strong>{"retired" in e && <p>From the first version of Layer 1, which has been replaced.</p>}{e.detail && <p>{e.detail}</p>}<time dateTime={e.at}>{when(e.at)}</time></div>
-            </li>
-          ))}
-        </ol>
+    <>
+      <section className="week">
+        <h1>{r ? <Link href={`/reports/${r.id}`}>{r.headline.replace(/\.$/, "")}</Link> : "The first weekly report is not written yet"}</h1>
+        {r && <p><span>Week through {day(`${r.through}T12:00:00Z`)}</span><Link href={`/reports/${r.id}`}>Read the report</Link><a href={`/reports/signal-agent-${r.id}.pdf`} download>PDF</a>{r.ko && Object.keys(r.ko).length > 0 && <a href={`/reports/signal-agent-${r.id}-ko.pdf`} download>한국어 PDF</a>}</p>}
       </section>
-      <aside>
-        <div><h2>Weekly report</h2>
-          {reports[0] ? <><Link href={`/reports/${reports[0].id}`}>{reports[0].headline}</Link><br /><a href={`/reports/signal-agent-${reports[0].id}.pdf`} download>Download PDF</a></> : "The first report is not written yet."}
-        </div>
-        <div><h2>Supervisor</h2>
-          <Link href="/supervisor">{!supervisor ? "Not running yet" : supervisor.decision ? VERDICT[supervisor.decision.verdict] : supervisor.fail ? `${supervisor.fail} checks failed` : `All ${supervisor.pass} checks passed`}</Link>{supervisor && <><br />{supervisor.pass} checks passed, {supervisor.fail} failed<br />Last look {when(supervisor.at)}</>}
-        </div>
-        <div><h2>Layers</h2>
-          <ul className="state">{LAYERS.map((l) => (
-            <li key={l.n}><span>{l.n}. {l.name}</span><span>{CHECKED[l.n] ? day(CHECKED[l.n]!) : "Not running yet"}</span></li>
-          ))}</ul>
-        </div>
-        {([["Claude", usage.claude], ["Gemini", usage.gemini]] as const).map(([name, u]) => (
-          <div key={name}><h2>{name} cost, {usage.month}</h2>
-            <b>${u.spent.toFixed(2)}</b> of ${u.cap}
-            <div className="bar"><i style={{ width: `${Math.min(100, (u.spent / u.cap) * 100)}%` }} /></div>
-            {MODES[u.mode]}
-          </div>
-        ))}
-      </aside>
-    </div>
+      <div className="grid">
+        <Pane n={1} what="Research keywords rising this month" at={layer1?.run_at} head={["Keyword", "Two years", "Papers", "Change"]}>
+          {words.map((k) => <tr key={k.phrase}><td title={k.plain}>{k.name}</td><td><Line values={k.weekly} /></td><td>{num(k.now)}</td><td className={tone(k.change)}>{pct(k.change)}</td></tr>)}
+        </Pane>
+        <Pane n={2} what="Topics rising among experts" at={spread?.run_at} head={["Topic", "Half a year", "People", "Score"]}>
+          {topics.map((t) => <tr key={t.phrase}><td title={t.plain}>{t.name}</td><td><Score values={t.history} /></td><td>{num(t.people)}</td><td><b>{t.score}</b></td></tr>)}
+        </Pane>
+        <Pane n={3} what="New business applications, against a year ago" at={layer3.run_at} head={["Sector", "Three years", "3 months", "Change"]}>
+          {moves.map((x) => <tr key={x.code}><td>{x.name}</td><td><Line values={x.monthly.map((m) => m.applications)} /></td><td>{num(x.applications_3m)}</td><td className={tone(x.yoy_3m)}>{pct(x.yoy_3m)}</td></tr>)}
+        </Pane>
+        <Pane n={4} what="What is hard to get now" at={shortage?.run_at} head={["Product", "Companies", "Reports", "Direction"]}>
+          {short.map((b) => <tr key={b.name}><td title={b.plain}>{b.name}</td><td>{b.said_by}</td><td>{b.news.length}</td><td className={WAY_TONE[b.way]}>{WAY[b.way]}</td></tr>)}
+        </Pane>
+      </div>
+      <section className="met">
+        <div className="head"><h2>Companies named by more than one layer</h2><Link href="/search">All {companies?.companies.length ?? 0} companies</Link></div>
+        <ul>{met.map((c) => <li key={c.id}><Link href={`/search?q=${encodeURIComponent(c.name)}`}><b>{c.name}</b><span className="ticker">{c.ticker}</span><span className={c.does ? "does" : "does soft"}>{about(c)}</span><Cells on={c.layers} /></Link></li>)}</ul>
+      </section>
+      <div className="grid low">
+        <section><div className="head"><h2>Latest activity</h2><Link href="/activity">All activity</Link></div><Log only={5} /></section>
+        <section><div className="head"><h2>System</h2><Link href="/supervisor">All checks</Link></div>
+          <dl className="system">
+            <div><dt>Supervisor</dt><dd className={s?.fail ? "down" : ""}>{!s ? "Not running yet" : `${s.decision ? VERDICT[s.decision.verdict] : "No verdict"}. ${s.pass} checks passed, ${s.fail} failed`}</dd></div>
+            {([["Claude", usage.claude], ["Gemini", usage.gemini]] as const).map(([name, u]) => (
+              <div key={name}><dt>{name} cost this month</dt><dd>${u.spent.toFixed(2)} of ${u.cap}<span className="bar"><i style={{ width: `${Math.min(100, (u.spent / u.cap) * 100)}%` }} /></span></dd></div>))}
+          </dl>
+        </section>
+      </div>
+    </>
   );
 }

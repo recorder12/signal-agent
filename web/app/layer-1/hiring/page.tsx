@@ -19,10 +19,10 @@ export default function Page() {
       <Warning agents={["Hiring"]} />
       <section className="lead">
         <h1>Hiring</h1>
-        <p>Where US employers are looking for more people, and where for fewer. Job postings on Indeed can be compared by week. The government counts all job openings once a month.</p>
-        <When id="hiring" />
+        <p>Where US employers want more people, and where fewer.</p>
         {p && h ? <p className="note">{bad ? "Source error, showing last good data" : "Up to date"}, checked {day(h.sources.postings.checked_at)}. Indeed has published postings through {p.through}{o && `, the government openings through ${o.month}`}.</p>
           : <p><b>Not running yet.</b> The first numbers appear after the first run.</p>}
+        <When id="hiring"><p>Job postings on Indeed can be compared by week. The government counts all job openings once a month.</p></When>
       </section>
       {p && <section><h2>Unusual moves</h2>
         <p>Occupations whose last four weeks changed more than any other four weeks in two years.</p>

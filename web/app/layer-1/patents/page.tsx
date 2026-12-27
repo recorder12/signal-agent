@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import Link from "next/link";
 import { Companies } from "@/components/Companies";
@@ -17,12 +18,12 @@ export default function Page() {
       <Warning agents={["Patents"]} />
       <section className="lead">
         <h1>Patents</h1>
-        <p>Every US patent application, counted on the Thursday it is published.</p>
-        <When id="patents" />
-        {p ? <p className="note">{p.sources.patents.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(p.sources.patents.checked_at)}. Applications published through {p.through}. {p.note}</p>
+        <p>What is rising in every US patent application.</p>
+        {p ? <p className="note">{p.sources.patents.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(p.sources.patents.checked_at)}. Applications published through {p.through}.</p>
           : <p><b>Not running yet.</b> Three years of applications are counted first.</p>}
+        <When id="patents"><p>Applications are counted on the Thursday they are published. {p?.note}</p></When>
       </section>
-      {classes.length > 0 && <section><h2>Look inside a class</h2><p className="chips">{classes.map((f) => <Link key={f.code} href={`/layer-1/patents/${f.code}`}>{f.name}</Link>)}</p></section>}
+      {classes.length > 0 && <Fold title="Look inside a class" side={`${classes.length} classes`}><p className="chips">{classes.map((f) => <Link key={f.code} href={`/layer-1/patents/${f.code}`}>{f.name}</Link>)}</p></Fold>}
       {p && <Trends categories={p.categories!} keywords={p.keywords!} fields={classes.map((f) => f.code)} words={words} />}
       {p?.companies && <Companies rows={p.companies} />}
       {p && <section><p className="note">Source: <a href="https://data.uspto.gov">USPTO Open Data Portal</a>. An application is a request, not a granted patent.</p></section>}

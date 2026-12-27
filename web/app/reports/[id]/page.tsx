@@ -1,3 +1,5 @@
+import { Fold } from "@/components/Fold";
+import { tone } from "@/lib/format";
 import { Figure } from "@/components/Figure";
 import { GuideTable } from "@/components/Guide";
 import Link from "next/link";
@@ -16,10 +18,10 @@ export async function generateMetadata({ params }: Props) { return { title: `Wee
 function Table({ title, count, rows }: { title: string; count: string; rows: { name: string; n: number; change: number | null; yoy?: number | null }[] }) {
   if (!rows.length) return null;
   return (
-    <section><h2>{title}</h2><div className="scroll"><table>
+    <Fold title={title}><div className="scroll"><table>
       <thead><tr><th></th><th>{count}</th><th>Change</th><th>Year on year</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{num(r.n)}</td><td>{pct(r.change)}</td><td>{pct(r.yoy)}</td></tr>)}</tbody>
-    </table></div></section>
+      <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{num(r.n)}</td><td className={tone(r.change)}>{pct(r.change)}</td><td className={tone(r.yoy)}>{pct(r.yoy)}</td></tr>)}</tbody>
+    </table></div></Fold>
   );
 }
 
@@ -27,7 +29,7 @@ function Lead({ r, lang }: { r: Report; lang: Lang }) {
   const t = (x: string) => (lang === "ko" ? r.ko?.[x] ?? x : x);
   return (
     <section className="lead">
-      <p><Link href="/reports">All reports</Link> · {r.id}, data through {r.through}</p>
+      <p><Link href="/reports">All reports</Link> <span className="soft">{r.id}, data through {r.through}</span></p>
       <h1>{t(r.headline)}</h1>
       <p className="summary">{r.summary.map(t).join(" ")}</p>
       <a className="download" href={`/reports/signal-agent-${r.id}${lang === "ko" ? "-ko" : ""}.pdf`} download>{lang === "ko" ? "PDF 내려받기" : "Download PDF"}</a>
@@ -53,7 +55,7 @@ export default async function Page({ params }: Props) {
           {r.watch.length > 0 && <div><h2>What to check next</h2><ul>{r.watch.map((d) => <li key={d}>{d}</li>)}</ul></div>}
         </section>
       </>}
-      <section><h2>How to read the sources</h2><p>They do not speak about the same moment.</p><GuideTable /></section>
+      <Fold title="How to read the sources"><p>They do not speak about the same moment.</p><GuideTable /></Fold>
       <Table title="Keywords rising" count="Papers, 4 weeks" rows={words(r.tables.rising)} />
       <Table title="Keywords falling" count="Papers, 4 weeks" rows={words(r.tables.falling)} />
       <Table title="Research fields" count="Papers, 4 weeks" rows={r.tables.categories.map((c) => ({ name: c.name, n: c.papers_in_4_weeks, change: c.change, yoy: c.yoy }))} />

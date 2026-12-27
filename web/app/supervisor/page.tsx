@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import { supervisor, VERDICT, type Status } from "@/lib/supervisor";
 
 export const metadata = { title: "Supervisor" };
@@ -12,7 +13,7 @@ export default function Page() {
     <>
       <section className="lead">
         <h1>Supervisor</h1>
-        <p>Claude supervises the other agents and does not believe them. After every run, code compares what they say with things they cannot edit: GitHub&#8217;s record of runs, the original sources, and the receipts of the model companies.</p>
+        <p>Claude checks the other agents against records they cannot edit.</p>
         {s ? <p className="summary"><b>{s.fail ? `${s.fail} of ${s.pass + s.fail} checks failed.` : `All ${s.pass} checks passed.`}</b> {s.unknown > 0 && `${s.unknown} could not be checked. `}Last look: {time(s.at)}.</p>
           : <p><b>Not running yet.</b> Its first check will appear here.</p>}
         {s?.decision && <div className="decision"><h2>{VERDICT[s.decision.verdict]}</h2><p>{s.decision.summary}</p>
@@ -21,18 +22,18 @@ export default function Page() {
           <p className="note">{s.decision.by ? `Decided by ${s.decision.by}. It cannot overrule a failed check.` : "Claude did not decide this time."}</p></div>}
         {s && s.restarted.length > 0 && <p>Started again by the supervisor: {s.restarted.join(", ")}.</p>}
       </section>
-      {agents.map((a) => (
-        <section key={a}><h2>{a}</h2>
-          <ul className="checks">{s!.checks.filter((c) => c.agent === a).map((c) => (
+      {agents.map((a) => { const rows = s!.checks.filter((c) => c.agent === a), bad = rows.filter((c) => c.status !== "pass"); return (
+        <Fold key={a} title={a} open={bad.length > 0} side={bad.length ? <span className="down">{bad.length} of {rows.length} did not pass</span> : <span className="up">{rows.length} passed</span>}>
+          <ul className="checks">{rows.map((c) => (
             <li key={c.check} className={c.status}><span>{WORD[c.status]}</span><div><b>{c.check}</b><p>{c.detail}</p></div></li>
           ))}</ul>
-        </section>
-      ))}
+        </Fold>
+      ); })}
       {s && s.history.length > 1 && (
-        <section><h2>Earlier checks</h2>
+        <Fold title="Earlier checks" side={`${Math.min(30, s.history.length - 1)} runs`}>
           <div className="scroll"><table><thead><tr><th>Time</th><th>Passed</th><th>Failed</th><th>Could not check</th></tr></thead>
             <tbody>{s.history.slice(1, 31).map((h) => <tr key={h.at}><td>{time(h.at)}{h.problems.length > 0 && <small>{h.problems.join("; ")}</small>}</td><td>{h.pass}</td><td>{h.fail}</td><td>{h.unknown}</td></tr>)}</tbody></table></div>
-        </section>
+        </Fold>
       )}
     </>
   );

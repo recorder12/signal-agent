@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { Warning } from "@/components/Warning";
 import Link from "next/link";
@@ -18,12 +19,10 @@ function Judged({ r }: { r: Checked }) {
     : r.tag === "Disputed" ? "The models disagree" : r.tag === "No verified quote" || r.tag === "No supported reason" ? "Not shown as a signal" : "Not judged";
   const source = v?.quote_verified ? r.evidence.find((e) => e.kind !== "count" && e.text.toLowerCase().includes(v.quote.toLowerCase())) : undefined;
   return (
-    <article className="theme">
-      <h3>{r.name}</h3>
-      <p className="verdict"><b>{answer}</b> · {r.tag}</p>
-      {v?.reason && <p>{v.reason}</p>}
-      {v?.is_signal && source && <blockquote>{v.quote} <a href={source.url}>{source.title}</a></blockquote>}
-      <details><summary>What each model said, and the evidence</summary>
+    <details className="line-item judged"><summary><b>{r.name}</b><span className={v?.is_signal ? "up" : "soft"}>{answer}</span><span className="soft">{r.tag}</span></summary>
+      <div className="inside">
+        {v?.reason && <p>{v.reason}</p>}
+        {v?.is_signal && source && <blockquote>{v.quote} <a href={source.url}>{source.title}</a></blockquote>}
         <ul className="plain">
           {(["primary", "second", "judge"] as const).map((k) => r.opinions[k] && (
             <li key={k}><b>{WHO[k]}:</b> {r.opinions[k]!.is_signal ? `real change, ${r.opinions[k]!.stage}` : "not a real change"}. {r.opinions[k]!.reason}</li>
@@ -31,8 +30,8 @@ function Judged({ r }: { r: Checked }) {
           {r.note && <li>{r.note}</li>}
           {r.evidence.map((e, i) => <li key={i}>{e.kind === "count" ? e.text : <>{e.kind === "paper" ? "Paper" : "Filing"}: <a href={e.url}>{e.title}</a></>}</li>)}
         </ul>
-      </details>
-    </article>
+      </div>
+    </details>
   );
 }
 
@@ -47,18 +46,16 @@ export default function Page() {
       <Warning agents={["Layer 1", "Cross-check"]} />
       <section className="lead">
         <h1>Technology</h1>
-        <p>Every new paper on arXiv is read, sorted by field and counted. No topic is chosen in advance.</p>
-        <ul className="sources"><li><b>Papers</b> {LABEL[sources.papers.status]} · weeks through {papers.through} · checked {day(sources.papers.checked_at)}</li></ul>
-        <When id="papers" />
-        {papers.note && <p className="note">{papers.note}</p>}
+        <p>What is rising in every new research paper on arXiv.</p>
+        <p className="note">{LABEL[sources.papers.status]}. Weeks through {papers.through}, checked {day(sources.papers.checked_at)}.</p>
+        <When id="papers"><p>Every new paper is read, sorted by field and counted. No topic is chosen in advance. {papers.note}</p></When>
       </section>
-      {fields.length > 0 && <section><h2>Look inside a field</h2><p className="chips">{fields.map((f) => <Link key={f.code} href={`/layer-1/${f.code}`}>{f.name}</Link>)}</p></section>}
-      <Trends categories={papers.categories} keywords={papers.keywords} fields={fields.map((f) => f.code)} />
       <section>
-        <h2>Is the rise real?</h2>
-        <p>Gemini and Claude read papers and company filings for the {judged.length} largest rises of the month, separately.</p>
-        <div className="themes">{judged.map((r) => <Judged key={r.name} r={r} />)}</div>
+        <div className="head"><h2>Is the rise real?</h2><p className="note">Gemini and Claude each read the {judged.length} largest rises. Open a row for their reasons.</p></div>
+        <div className="items">{judged.map((r) => <Judged key={r.name} r={r} />)}</div>
       </section>
+      {fields.length > 0 && <Fold title="Look inside a field" side={`${fields.length} fields`}><p className="chips">{fields.map((f) => <Link key={f.code} href={`/layer-1/${f.code}`}>{f.name}</Link>)}</p></Fold>}
+      <Trends categories={papers.categories} keywords={papers.keywords} fields={fields.map((f) => f.code)} />
     </>
   );
 }

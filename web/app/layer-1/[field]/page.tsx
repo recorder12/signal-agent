@@ -17,7 +17,7 @@ export default async function Page({ params }: Props) {
     <>
       <Warning agents={["Layer 1", "Cross-check"]} />
       <section className="lead">
-        <p><Link href="/layer-1">Technology</Link> · arXiv {f.code} · weeks through {f.through}</p>
+        <p><Link href="/layer-1">Technology</Link> <span className="soft">arXiv {f.code}, weeks through {f.through}</span></p>
         <h1>{f.name}</h1>
         <p>What is rising and falling inside this field, counted only in its own papers.</p>
         {f.note && <p className="note">{f.note}</p>}
