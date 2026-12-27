@@ -766,7 +766,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
     if latest:
-        out["Weekly report"] = {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
+        out["Weekly report"] = {"how_to_read": "A record of the moment in written_at. Layers that ran later may show other numbers, and that is not a problem."} | {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
     return out
 
 

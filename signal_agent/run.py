@@ -330,6 +330,8 @@ def run_supervisor() -> int:
     now, github, db = datetime.now(timezone.utc), supervisor.from_environment(), store.connect()
     models, notes, previous = Models(db), supervisor.Notes(), read("supervisor.json")
     (claims, first, third, latest), log = published(), read("activity.json") or []
+    # Read now, not after the slow checks: a report that is written in between is not on this copy of the site yet.
+    kept = {d["_id"] for d in db.reports.find({}, {"_id": 1})} if db is not None else None
 
     late: list[str] = []
     try:
@@ -372,7 +374,7 @@ def run_supervisor() -> int:
     short = read("shortage.json")
     supervisor.check_shortage(notes, short)
     supervisor.check_companies(notes, read("companies.json"), [filed, raised, patented, spreading, short])
-    supervisor.check_reports_saved(notes, {p.stem for p in (DATA / "reports").glob("*.json")}, {d["_id"] for d in db.reports.find({}, {"_id": 1})} if db is not None else None)
+    supervisor.check_reports_saved(notes, {p.stem for p in (DATA / "reports").glob("*.json")}, kept)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed, raised, hired, patented, spreading, short, read("companies.json")) if first and first.get("papers") else None
     supervisor.check_report(notes, latest, facts, ROOT / "web" / "public" / "reports" / f"signal-agent-{latest['id']}.pdf" if latest else None,
@@ -384,7 +386,7 @@ def run_supervisor() -> int:
     decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading, short),
                                   (models.opus if models.full else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
-    ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"])]
+    ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"]) and o["agent"] != "Weekly report"]  # A report is a dated record, not rewritten when numbers move.
     restarted = supervisor.restart(list(dict.fromkeys(late + ordered)), github, previous, now)
     result = supervisor.summary(notes, now, previous, restarted, decision)
     if any(r["check"] == "Reasons fit the evidence" and r["status"] in (supervisor.PASS, supervisor.FAIL) for r in notes.rows):

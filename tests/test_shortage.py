@@ -191,6 +191,11 @@ class Run(unittest.TestCase):
     def test_names_are_not_cut_inside_a_word(self):
         self.assertEqual(sh.short_name("Printed circuit assemblies, loaded boards, modules and consumer electronics"), "Printed circuit assemblies, loaded boards, modules")
 
+    def test_a_cut_name_is_made_whole_again(self):
+        full = {"name": "Bare printed circuit boards, all kinds", "way": "worse", "beats": 90, "year": 5}
+        b = sh.put_together([{"name": "Bare printed circ", "plain": "", "facts": [0]}], [{"where": "numbers", "kind": "price", "row": full}])[0]
+        self.assertEqual(b["name"], full["name"])
+
     def test_lost_source_keeps_the_last_good_numbers(self):
         def web(url):
             if "wp.data" in url:

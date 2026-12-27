@@ -466,7 +466,9 @@ def put_together(groups: list[dict], facts: list[dict]) -> list[dict]:
                 votes.append("worse" if worse >= 2 and worse > easing else "easing" if easing >= 2 and easing > worse else "steady")
         up, down = votes.count("worse"), votes.count("easing")
         voices = [r["way"] for r in (*numbers, *companies, *reports)]
-        out.append({"name": short_name(g["name"]), "plain": g["plain"], "voices": {w: voices.count(w) for w in ("worse", "steady", "easing")}, "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
+        # An official name that was cut off once is written again from the full one.
+        name = next((r["name"] for r in numbers if r["name"].startswith(g["name"])), g["name"])
+        out.append({"name": short_name(name), "plain": g["plain"], "voices": {w: voices.count(w) for w in ("worse", "steady", "easing")}, "places": places, "way": "worse" if up > down else "easing" if down > up else "steady" if not up else "mixed",
                     "numbers": numbers[:6], "companies": companies, "news": reports[:8]})
     strength = lambda b: (len(b["places"]), len(b["companies"]) + len(b["news"]), max([n["beats"] for n in b["numbers"]], default=0), max([n["year"] for n in b["numbers"]], default=0))
     return sorted(out, key=strength, reverse=True)
