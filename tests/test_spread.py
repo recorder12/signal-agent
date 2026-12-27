@@ -177,6 +177,13 @@ class Recount(unittest.TestCase):
         for text in ("256-bit ECC fell", "256 bit ECC fell", "the 256-bit-ECC key"):
             self.assertEqual("256 bit ecc" in sp.phrases.extract("", text), bool(s.recount("256 bit ecc", [{"title": "", "text": text}])), text)
 
+    def test_both_ways_of_counting_agree_on_many_spellings(self):
+        texts = ["I run Qwen4-35B-A3B at home", "I run Qwen4 35B at home", "I run Qwen4-35B at home", "a post-quantum curve", "the post quantum curves", "GPT-6.3 Astra is out", "uses P-256 curves",
+                 "language-model agents work", "language model agent works", "a robot-dog walks", "robot dogs walk", "ML-KEM is slow", "on-policy training", "based on policy", "world-model-2 is here", "Gemini Neon wins"]
+        names = set().union(*(sp.phrases.extract("", t) for t in texts))
+        wrong = [(n, t) for n in names for t in texts if (n in sp.phrases.extract("", t)) != bool(s.recount(n, [{"title": "", "text": t}]))]
+        self.assertEqual(wrong, [])
+
 
 class Polite(unittest.TestCase):
     def test_a_throttled_site_is_asked_again_later(self):

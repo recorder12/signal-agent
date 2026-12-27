@@ -164,10 +164,13 @@ def recount(phrase: str, papers: list[dict]) -> int:
     ending = f"(?:{re.escape(last)}s?|{re.escape(last[:-1])}ies)" if last.endswith("y") else f"{re.escape(last)}s?"
     words, joined = [*head, last], ""
     weak = {w for w in words if w in STOP or w.isdigit()}
+    number = lambda w: not w.split("-")[0].isalpha()
     for i, text in enumerate([*map(re.escape, head), ending]):
         # Around a word like "on" or a bare number, only the hyphenated form is a name: "on-policy", not "based on policy".
-        joined += ("" if i == 0 else "-" if {words[i - 1], words[i]} & weak else r"[\s\-]+") + text
-    pattern = re.compile(r"(?<![a-z0-9])" + joined + r"(?![a-z0-9])")
+        # "Qwen4-35B" with a hyphen is one name of its own, so "Qwen4 35B" is only the form with a space.
+        gap = "-" if i and {words[i - 1], words[i]} & weak else r"\s+" if number(words[i]) else r"[\s\-]+"
+        joined += ("" if i == 0 else gap) + text
+    pattern = re.compile(r"(?<![a-z0-9])" + (r"(?<![a-z0-9]-)" if number(words[0]) else "") + joined + r"(?![a-z0-9]|-[a-z]*\d)")
     # Abstracts write names in italics: "\\textit{Gaia} DR4", "{\\it Gaia} DR4", "*Gaia* DR4", "Gaia~DR4".
     plain = lambda p: re.sub(r"\\[a-z]+|[{}*~`'/]", " ", f"{p['title']}. {p['text']}".lower())
     return sum(bool(pattern.search(plain(p))) for p in papers)
