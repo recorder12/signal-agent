@@ -8,6 +8,14 @@
   "detail": "0 had a keyword and were judged. 0 new highlights."
  },
  {
+  "at": "2026-12-28T20:20:23+00:00",
+  "layer": 2,
+  "agent": "Layer 2",
+  "kind": "check",
+  "title": "Communities counted through 2026-12-27",
+  "detail": "3 topics rise slowly: Qwen4-35B-A3B, Gemini Neon, GPT-6.3 Astra."
+ },
+ {
   "at": "2026-12-28T20:20:20+00:00",
   "layer": 1,
   "agent": "Funding",
