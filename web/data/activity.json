@@ -16,6 +16,13 @@
   "detail": "efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
  },
  {
+  "at": "2026-12-28T21:27:30+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked arXiv",
+  "detail": "5 papers read. The open week is counted when it ends."
+ },
+ {
   "at": "2026-12-28T21:12:11+00:00",
   "layer": 2,
   "agent": "Layer 2",
