@@ -27,7 +27,7 @@ p { max-width:78ch; } ul,ol { padding-left:20px; margin:0; } li { max-width:78ch
 
 main { min-height:70vh; } main > section,main > details,main > div:not(.grid) > section,main > div > div > section,main > div > div > details,main > div > div > div > section,main > div > div > div > details { padding:20px var(--pad); border-top:1px solid var(--line); }
 main > section:first-child { border-top:0; }
-.lead { padding-block:26px 20px !important; } .lead h1 + p { font-size:1.12rem; margin-top:6px; } .lead .note { margin-top:6px; } .lead .summary { font-size:1.12rem; margin-top:10px; } .lead p + h1 { margin-top:8px; }
+.lead { padding-block:26px 20px !important; } .lead h1 + p { font-size:1.12rem; margin-top:6px; } .lead h1 + .meaning { margin-top:10px; line-height:1.5; } .lead .note { margin-top:6px; } .lead .summary { font-size:1.12rem; margin-top:10px; } .lead p + h1 { margin-top:8px; }
 .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 24px; margin-bottom:8px; } .key { font-size:.94rem; color:var(--soft); }
 footer { display:flex; flex-wrap:wrap; gap:6px 24px; padding:18px var(--pad) 26px; border-top:1px solid var(--rule); color:var(--soft); font-size:.94rem; } footer span { margin-right:auto; }
 

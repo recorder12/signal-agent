@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import Link from "next/link";
 import { When } from "@/components/Guide";
@@ -49,7 +50,7 @@ export default function Page() {
       <Warning agents={["Layer 4"]} />
       <section className="lead">
         <h1>Bottlenecks</h1>
-        <p>What is hard to get now, and what may run short next.</p>
+        <Meaning id="bottlenecks" />
         {!s ? <p><b>Not running yet.</b> The first list appears after the first run.</p>
           : <p className="note">Checked {day(s.run_at)}.{bad.length > 0 && ` Could not be read: ${bad.join(", ")}. The last good data is shown.`} {s.note}</p>}
         {s && <When id="shortages"><p>Official numbers, company filings, and news are read apart from each other, and each counts the same.{n?.prices && ` Prices of ${n.prices.followed} products through ${month(n.prices.month)}.`}{n?.orders && ` Orders and factories of ${n.orders.followed + (n.factories?.followed ?? 0)} industries.`} {s.filings.found} filings of the last {s.filings.days} days with words such as “supply constraints”.{s.filings.left > 0 && ` ${s.filings.left} are still to be read.`}</p></When>}

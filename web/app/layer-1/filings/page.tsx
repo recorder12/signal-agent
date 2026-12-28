@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { FilingList } from "@/components/FilingList";
@@ -18,10 +19,10 @@ export default function Page() {
       <Warning agents={["Filings"]} />
       <section className="lead">
         <h1>Company filings</h1>
-        <p>Real events in new SEC filings. Gemini and Claude must both see one.</p>
+        <Meaning id="filings" />
         {f ? <p className="note">{f.sources.filings.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(f.sources.filings.checked_at)}. {num(read)} filings read on {f.days.length} days. {f.highlights.length} listed.{f.judged.failed > 0 && ` ${num(f.judged.failed)} could not be judged and will be tried again.`}{f.judged.left > 0 && ` ${num(f.judged.left)} are still waiting to be judged.`}</p>
           : <p><b>Not running yet.</b> The first list appears after the first run.</p>}
-        <When id="filings"><p>Every new 8-K, 10-Q, 10-K and S-1 is searched for the keywords at the bottom of this page. The two models are asked separately.</p></When>
+        <When id="filings"><p>Every new 8-K, 10-Q, 10-K and S-1 is searched for the keywords at the bottom of this page. Gemini and Claude are asked separately, and a filing is listed only if both see a real event.</p></When>
       </section>
       {f && <FilingList highlights={f.highlights} topics={f.topics} />}
       {f && <Fold title="Keywords" side={`${f.topics.length} groups`}>

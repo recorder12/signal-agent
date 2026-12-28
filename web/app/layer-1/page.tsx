@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { Warning } from "@/components/Warning";
@@ -46,7 +47,7 @@ export default function Page() {
       <Warning agents={["Layer 1", "Cross-check"]} />
       <section className="lead">
         <h1>Technology</h1>
-        <p>What is rising in every new research paper on arXiv.</p>
+        <Meaning id="papers" />
         <p className="note">{LABEL[sources.papers.status]}. Weeks through {papers.through}, checked {day(sources.papers.checked_at)}.</p>
         <When id="papers"><p>Every new paper is read, sorted by field and counted. No topic is chosen in advance. {papers.note}</p></When>
       </section>

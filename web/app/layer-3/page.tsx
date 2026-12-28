@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import type { Metadata } from "next";
 import { Warning } from "@/components/Warning";
 import { Line } from "@/components/Trends";
@@ -29,7 +30,7 @@ export default function Layer3Page() {
       <Warning agents={["Layer 3"]} />
       <section className="lead">
         <h1>Business formation</h1>
-        <p>Where people plan to start businesses, by sector.</p>
+        <Meaning id="formation" />
         <p className="note">Census {LABEL[sources.census.status].toLowerCase()}, data through {census?.latest_month ?? "–"}, checked {day(sources.census.checked_at)}. Connecticut {LABEL[sources.connecticut.status].toLowerCase()}{sources.connecticut.checked_at && `, checked ${day(sources.connecticut.checked_at)}`}.</p>
         <details className="when"><summary>An application is a plan, not an open business. <u>About this data</u></summary><p>These are applications for a US employer ID number. They are not seasonally adjusted, so every comparison uses the same months of the previous year. Census counts all food-service applications as likely employers.</p></details>
       </section>

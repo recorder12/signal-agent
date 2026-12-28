@@ -28,5 +28,6 @@
 - The supervisor checks every agent against records the agent cannot write. A new agent needs a check there. If the supervisor cannot look, it says "could not check", never "passed".
 - A failed source is an error, never a trend. Never invent data, activity entries or past runs.
 - Design (`web/app/globals.css`): a market screen. Color only means up or down, and amber only means search. Numbers and lines come first, and explanations are closed (`Fold`, `When`, rows that open). The search box in the header (`Finder`) and the company page share `lib/find.ts`.
+- What each layer page means stands in `web/lib/meaning.ts`: two to four sentences in sight, the rest closed. Keep it true to the rules of the agent.
 - Site text is English, plain and short. Say "applications", not "startups", for Census data.
 - Secrets go in GitHub Secrets or Vercel settings, never in the repository. This repository is public.

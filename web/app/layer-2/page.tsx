@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { Risers } from "@/components/Risers";
@@ -20,7 +21,7 @@ export default function Page() {
       <Warning agents={["Layer 2"]} />
       <section className="lead">
         <h1>Spread</h1>
-        <p>Topics that rise slowly among experts, before the public notices.</p>
+        <Meaning id="spread" />
         {!s ? <p><b>Not running yet.</b> The first numbers appear after the first run.</p>
           : <p className="note">{s.loading ? "The past year of each community is still being read." : `Weeks through ${s.through}.`} Checked {day(s.run_at)}.{bad.length > 0 && ` Could not be read: ${bad.map((c) => c.name).join(", ")}. Last good data is shown.`} {s.note}</p>}
         {b?.ages && !b.passed && <p className="note"><b>Nothing here is called a signal yet.</b> Our test of old topics could not tell what lasts.</p>}

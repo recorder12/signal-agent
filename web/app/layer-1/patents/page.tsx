@@ -1,3 +1,4 @@
+import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export default function Page() {
       <Warning agents={["Patents"]} />
       <section className="lead">
         <h1>Patents</h1>
-        <p>What is rising in every US patent application.</p>
+        <Meaning id="patents" />
         {p ? <p className="note">{p.sources.patents.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(p.sources.patents.checked_at)}. Applications published through {p.through}.</p>
           : <p><b>Not running yet.</b> Three years of applications are counted first.</p>}
         <When id="patents"><p>Applications are counted on the Thursday they are published. {p?.note}</p></When>
