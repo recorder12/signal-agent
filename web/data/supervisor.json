@@ -1,32 +1,35 @@
 {
- "at": "2026-12-28T21:21:19+00:00",
+ "at": "2026-12-28T21:33:55+00:00",
  "pass": 63,
  "fail": 1,
  "unknown": 0,
  "waiting": 0,
- "restarted": [
-  "Layer 4"
- ],
+ "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost every published figure matches its source on recount, and the budget, database and PDF checks pass. The one failure is Layer 4's companies source, which returned HTTP 500 on its latest run, so its companies evidence dates from 27 December. Layer 4 also lost rows by mistake on 27 December.",
+  "summary": "Almost every published figure matches its outside source, and the arXiv, USPTO, SEC, Census and Wikipedia recounts all pass. Layer 4's companies source is still failing with HTTP 500 after a restart, so its company evidence is from the last good read on 27 December. Four company signals also lack a current source even though that check passed.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The companies source returned HTTP 500 on the 20:03 run and was last read on 27 December, yet the shortage rows still cite companies evidence, and the earlier 20:08 supervisor check flagged this without a restart.",
+    "problem": "The companies source has returned HTTP 500 since 20:03 on 28 December, and the 21:21 restart produced no new run, so the companies evidence behind its bottleneck rows dates from 27 December 22:01 with no stale-data note on the site.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "On 27 December two shortage rows were withdrawn by mistake from a failed sort, and a third withdrawal was logged the same minute, which points to repeated instability in how this agent sorts its evidence.",
+    "problem": "Layer 4 has failed repeatedly: the memory chip and printed circuit board rows were dropped by mistake on 27 December, and its source read failed again on 28 December.",
+    "serious": false
+   },
+   {
+    "agent": "Companies",
+    "problem": "The source check passed, yet its detail lists four signals (CarMax, Carvana, Clearfield, fal - Features & Labels) that no longer have a source in the layers' data.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Layer 4",
-    "why": "Companies source failed with HTTP 500; a fresh run may read it and clear the stale evidence."
+    "why": "Retry the companies source; the HTTP 500 may be transient, and a new run could restore it."
    }
   ]
  },
@@ -107,13 +110,13 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Filings",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-28T20:20 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-28T21:33 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 1",
@@ -143,7 +146,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -155,7 +158,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "107 entries compared with GitHub's record."
+   "detail": "108 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -173,13 +176,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-01-27, picked at random: 4,643 papers stored, 4,643 at arXiv."
+   "detail": "Week of 2025-04-14, picked at random: 4,945 papers stored, 4,945 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Astrometry 135 shown, 135 found; Linear Gaussian 32 shown, 32 found; View consistency 44 shown, 44 found; reflection symmetry 37 shown, 37 found; Keyframe 107 shown, 107 found."
+   "detail": "Counted again a second way: segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found; Physical plausibility 37 shown, 37 found; Camera trajectory 62 shown, 62 found; Hand object interaction 45 shown, 45 found."
   },
   {
    "agent": "Layer 1",
@@ -191,7 +194,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. quant-ph, quality factor: 14 shown, 14 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.CR, Agent security: 18 shown, 18 found; cond-mat.str-el, Hubbard: 70 shown, 71 found; hep-th, quadrupole: 14 shown, 14 found; math, positive borel measure: 15 shown, 15 found."
+   "detail": "42 fields. cs, token compression: 37 shown, 37 found; astro-ph.HE, maximum mass: 14 shown, 13 found; quant-ph, magnet: 17 shown, 17 found; hep-th, massless scalar: 19 shown, 19 found; math.NA, manufactured solution: 14 shown, 14 found; gr-qc, De Sitter spacetime: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -233,7 +236,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -245,7 +248,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-15: 184 stored, 184 at SEC."
+   "detail": "2026-12-02: 196 stored, 196 at SEC."
   },
   {
    "agent": "Funding",
@@ -263,7 +266,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Sales, Project Management, Arts & Entertainment, Loading & Stocking."
+   "detail": "Counted again from Indeed's file: Food Preparation & Service, Civil Engineering, Medical Technician, Childcare."
   },
   {
    "agent": "Hiring",
@@ -281,13 +284,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-08-06, picked at random: 8,020 stored, 8,020 in USPTO's search."
+   "detail": "2025-10-23, picked at random: 6,516 stored, 6,516 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: potassium 63 shown, 63 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Imaging system 132 shown, 132 found; Client device 217 shown, 217 found; Nanowire 35 shown, 35 found; Voltage regulator 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -299,7 +302,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: ML-KEM 114 shown, 115 found; P-521 60 shown, 60 found; Post-quantum cryptography (PQC) 354 shown, 354 found."
+   "detail": "Different people in each of four weeks, counted a second way: C-22 62 shown, 62 found; ML-KEM 114 shown, 115 found; HashiCorp Cloud Platform (HCP) 52 shown, 52 found."
   },
   {
    "agent": "Layer 2",
@@ -317,7 +320,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Sebastian Raschka, Ahead of AI's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "SemiAnalysis's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
@@ -329,13 +332,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Taps, carbide indexible, and throwaway inserts for machine tools: 19.3% in a year shown, 19.3% at the government's other service."
+   "detail": "Aeronautical, nautical, and navigational instruments: 29.4% in a year shown, 29.4% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
+   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -365,13 +368,13 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "D. Boral Acquisition I Corp.: DBCA shown, DBCA, DBCAU, DBCAW in the SEC's record of D. Boral Acquisition I Corp.."
+   "detail": "Definitive Healthcare Corp.: DH shown, DH in the SEC's record of Definitive Healthcare Corp.."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
+   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
   },
   {
    "agent": "Weekly report",
@@ -407,7 +410,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$13.75 recorded, $13.75 shown at the last run, cap $20."
+   "detail": "$13.90 recorded, $13.76 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -417,6 +420,18 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-28T21:33:55+00:00",
+   "pass": 63,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-28T21:21:19+00:00",
    "pass": 63,
@@ -1513,21 +1528,11 @@
    "problems": [],
    "restarted": [],
    "verdict": "trust"
-  },
-  {
-   "at": "2026-12-26T05:15:55+00:00",
-   "pass": 7,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 3,
-   "problems": [],
-   "restarted": [],
-   "verdict": "trust"
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 237.5,
+  "used_mb": 237.6,
   "limit_mb": 512,
   "share": 0.464,
   "parts_mb": {
@@ -1550,8 +1555,8 @@
    "patent_meta": 0.3,
    "companies": 0.2,
    "layer_runs": 0.1,
-   "hiring": 0.1,
    "examples": 0.1,
+   "hiring": 0.1,
    "verdicts": 0.1,
    "raise_notes": 0.0,
    "filing_days": 0.0,
