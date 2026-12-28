@@ -754,8 +754,8 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
                           "highlights": [{k: h[k] for k in ("company", "form", "date", "topic", "what", "importance", "quote")} for h in filed["highlights"][:15]]}
     if short and short.get("bottlenecks"):
         out["Layer 4"] = {k: short[k] for k in ("run_at", "sources", "numbers", "filings", "news", "note")} | {
-            "how_to_read": "Each row shows at most 2 numbers, 3 companies and 3 reports of those it has. companies_in_all is the real count. Most texts do not say if a shortage grows, "
-                           "so evidence_by_direction has no_direction_given, and way follows only those that do say. In filings, read and found count this run, and older answers are kept.", "bottlenecks": [
+            "how_to_read": f"These are the first {min(15, len(short['bottlenecks']))} of {len(short['bottlenecks'])} rows. Each row shows at most 2 numbers, 3 companies and 3 reports of those it has. companies_in_all is the real count. Most texts do not say if a shortage grows, "
+                           "so evidence_by_direction has no_direction_given, and way follows only those that do say. So way can be worse while most evidence gives no direction. In filings, read and found count this run, and older answers are kept.", "bottlenecks": [
             {k: b[k] for k in ("name", "plain", "places", "way") if k in b} | {"companies_in_all": b["said_by"], "reports_in_all": len(b["news"]),
              "evidence_by_direction": {("no_direction_given" if w == "steady" else w): n for w, n in (b.get("voices") or {}).items()}} | {"numbers": [{k: v for k, v in n.items() if k != "line"} for n in b["numbers"][:2]],
              "companies": [{k: c[k] for k in ("company", "item", "side", "quote")} for c in b["companies"][:3]], "news": [{k: n[k] for k in ("item", "says", "date", "title")} for n in b["news"][:3]],
@@ -767,7 +767,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
         out["Patents"] = {"run_at": patented["run_at"], "sources": patented["sources"], "through": patented["through"],
                           "rising_this_month": [{k: r.get(k) for k in ("name", "plain", "now", "before", "change", "yoy", "who", "one")} | {"in_papers": r.get("in_papers") and r["in_papers"]["change"]} for r in patented["keywords"]["month"]["rising"][:12]]}
     if hired and hired.get("postings"):
-        out["Hiring"] = {"run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
+        out["Hiring"] = {"how_to_read": "month.now and month.before are averages of four weeks. The checks compare the value of one day, so the two differ.", "run_at": hired["run_at"], "sources": hired["sources"], "through": hired["postings"]["through"],
                          "occupations": [{"name": r["name"], "month": r["periods"]["month"], "record": r["record"]} for r in hired["postings"]["rows"] if r["record"] or r["name"] == "All postings"],
                          "openings": hired["openings"] and {"month": hired["openings"]["month"], "total": hired["openings"]["rows"][0]["openings"]}}
     if raised and raised.get("industries"):
@@ -777,7 +777,7 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
     if latest:
-        out["Weekly report"] = {"how_to_read": "A record of the moment in written_at. Layers that ran later may show other numbers, and that is not a problem."} | {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
+        out["Weekly report"] = {"how_to_read": "A record of the moment in written_at. Layers that ran later may show other numbers, and that is not a problem. In reports written before December 28, 2026, evidence with 'no clear change' is evidence that gives no direction."} | {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
     return out
 
 
