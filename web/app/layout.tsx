@@ -22,7 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Tabs />
         </header>
         <main>{children}</main>
-        <footer><span>Built by Byeonggeon Kim. Research tool, not investment advice.</span><Link href="/activity">All activity</Link><Link href="/trust">How it checks itself</Link><Link href="/guide">How to read the sources</Link></footer>
+        <footer><span>Built by Byeonggeon Kim. Research tool, not investment advice.</span><Link href="/activity">All activity</Link><Link href="/trust">How it checks itself</Link><Link href="/guide">How to read the sources</Link><Link href="/admin" prefetch={false}>Admin</Link></footer>
       </body>
     </html>
   );

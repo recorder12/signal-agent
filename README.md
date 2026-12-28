@@ -4,16 +4,16 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 
 | Layer | Question | Status |
 | --- | --- | --- |
-| 1 | Which technologies are emerging? | Built: every new arXiv paper by week, month, quarter and year, notable company filings, and private raises |
-| 2 | How is a topic spreading between communities? | Planned |
+| 1 | Which technologies are emerging? | Built: every new arXiv paper by week, month, quarter and year, company filings, private raises, job postings and patent applications |
+| 2 | How is a topic spreading between communities? | Built |
 | 3 | Where are people starting companies? | Built |
-| 4 | Where is supply running short? | Planned |
+| 4 | Where is supply running short? | Built |
 
 ## How it fits together
 
 - `signal_agent/`: Python agents, run by GitHub Actions. No agent framework.
 - `prompts/`: the exact text sent to the models.
-- `web/`: Next.js site. It reads results and never runs an agent.
+- `web/`: Next.js site. The public pages only read results. The Admin page, for the owner, can start the workflows below.
 
 ## Rules enforced by code
 
@@ -30,6 +30,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Patents.** Every US patent application published on Thursdays (about 7,500 a week) is counted by keyword and official class, over three years. A keyword that also rises in papers is marked. The page shows which organisations file.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. GitHub can drop scheduled runs, so a watcher looks eight times a day and starts a missed agent.
+- **Admin page.** The owner signs in to start an agent, change a prompt or the model of a task, hide a company, change filing keywords, and go back to an older version. The page can only start GitHub workflows. A new prompt goes live only if exactly that text was tested on questions the agents really asked and the answers still have the form the code reads. The monthly caps cannot be changed there. Rules: `signal_agent/admin.py`.
 - **Source errors.** A failed source keeps its last good data and is marked as an error.
 
 ## Run it
@@ -53,3 +54,5 @@ cd web && npm install && npm run dev
 ```
 
 Layer 1 and the report need `MONGODB_URI`, which holds the counts and the spending cap, and `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`. `CONTACT_EMAIL` is required to read SEC filings: SEC asks automated readers for a contact address.
+
+The Admin page needs two settings on Vercel: `ADMIN_PASSWORD` (12 characters or more) and `GITHUB_ADMIN_TOKEN` (a fine-grained token for this repository only, with Actions: Read and write).

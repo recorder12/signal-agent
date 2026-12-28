@@ -1,5 +1,5 @@
 name: Company review
-run-name: ${{ inputs.action }} ${{ inputs.companies }}
+run-name: ${{ inputs.action }} ${{ inputs.companies }} ${{ inputs.request }}
 # A form for the owner. Only people who can write to this repository see the button.
 on:
   workflow_dispatch:
@@ -12,6 +12,9 @@ on:
       companies:
         description: Names or tickers, separated by commas
         required: true
+      request:
+        description: Leave empty. The Admin page uses it to find its run.
+        required: false
 concurrency: { group: companies }
 jobs:
   change:

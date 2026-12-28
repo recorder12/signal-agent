@@ -94,8 +94,8 @@ class MongoLedger:
 
 class Budget:
     def __init__(self, ledger: Ledger, cap: float = MONTHLY_CAP_USD,
-                 clock: Callable[[], str] = month_key, provider: str = "claude"):
-        self.ledger, self.cap, self.provider = ledger, cap, provider
+                 clock: Callable[[], str] = month_key, provider: str = "claude", purpose: str = ""):
+        self.ledger, self.cap, self.provider, self.purpose = ledger, cap, provider, purpose
         # Each provider has its own line in the ledger, so the caps never mix.
         self.clock = lambda: f"{provider}:{clock()}"
 
@@ -109,12 +109,13 @@ class Budget:
         month, reserved = reservation
         self.ledger.adjust(month, actual - reserved)
 
-    def receipt(self, model: str, number: str, instructions: str, cost: float) -> None:
+    def receipt(self, model: str, number: str, instructions: str, cost: float, tokens: tuple[int, int] = (0, 0), searches: int = 0) -> None:
         """Keeps the id the provider gave this call. The supervisor counts these, not what an agent says."""
         log = getattr(self.ledger, "log", None)
         if log:
             log({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "provider": self.provider, "model": model,
-                 "receipt": number, "task": task_name(instructions), "cost_usd": cost})
+                 "receipt": number, "task": task_name(instructions), "cost_usd": cost, "tokens": list(tokens), "searches": searches}
+                | ({"purpose": self.purpose} if self.purpose else {}))
 
     def release(self, reservation: tuple[str, float]) -> None:
         self.settle(reservation, 0.0)

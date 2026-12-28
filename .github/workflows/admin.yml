@@ -1,0 +1,62 @@
+name: Admin
+run-name: ${{ inputs.action }} ${{ inputs.name }} ${{ inputs.request }}
+# Started by the Admin page of the site. Every rule stands in signal_agent/admin.py, and the monthly caps cannot be changed here.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [test, apply, model, restore]
+        required: true
+      name:
+        description: The task, for example report_chapter
+        required: true
+      text:
+        description: The new prompt (test and apply)
+        required: false
+      provider:
+        description: claude or gemini (model, or a test with another model)
+        required: false
+      model:
+        description: The model, or auto
+        required: false
+      sha:
+        description: The version to go back to (restore)
+        required: false
+      request:
+        description: A number that the page uses to find this run
+        required: true
+concurrency: { group: admin }
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      # The inputs go through the environment, so their text is never run as a command.
+      - run: python -m signal_agent.run admin
+        env:
+          ACTION: ${{ inputs.action }}
+          NAME: ${{ inputs.name }}
+          TEXT: ${{ inputs.text }}
+          PROVIDER: ${{ inputs.provider }}
+          MODEL: ${{ inputs.model }}
+          SHA: ${{ inputs.sha }}
+          REQUEST: ${{ inputs.request }}
+          RESULT: admin-result.json
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { path: admin-result.json, archive: false, retention-days: 14 }
+      - if: inputs.action != 'test'
+        run: rm admin-result.json && scripts/publish.sh "Admin $ACTION $NAME" prompts signal_agent/models.json signal_agent/company_review.json signal_agent/filing_topics.json
+        env:
+          ACTION: ${{ inputs.action }}
+          NAME: ${{ inputs.name }}

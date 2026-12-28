@@ -1,4 +1,4 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | companies | company-review | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | companies | company-review | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch | admin"""
 from __future__ import annotations
 
 import argparse
@@ -8,11 +8,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, arxiv, companies, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, uspto
+from . import activity, admin, arxiv, companies, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, tasks, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini, ModelError
-from .pricing import HAIKU, OPUS, SONNET
+from .pricing import GEMINI_LITE, HAIKU, OPUS, SONNET
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "web" / "data"
@@ -37,10 +37,13 @@ class Models:
         if self.ready:
             self.claude, self.gemini = (Budget(MongoLedger(db.budget), provider=p) for p in ("claude", "gemini"))
             self.full = choose_mode(self.claude.spent(), self.claude.cap) == FULL
-            self.lite = Gemini(gemini, self.gemini)
-            self.haiku, self.sonnet = Claude(claude, HAIKU, self.claude), Claude(claude, SONNET, self.claude)
+            self.db = db
+            # Each one asks the model that the owner chose for a task, if there is a choice.
+            examples, by_claude, by_gemini = tasks.Examples(db.examples), lambda m: Claude(claude, m, self.claude), lambda m: Gemini(gemini, self.gemini, m)
+            self.lite = tasks.Picked(by_gemini(GEMINI_LITE), by_gemini, examples=examples)
+            self.haiku, self.sonnet = (tasks.Picked(by_claude(m), by_claude, examples=examples) for m in (HAIKU, SONNET))
             # The supervisor is a model that does none of the work it checks.
-            self.opus = Claude(claude, OPUS, self.claude)
+            self.opus = tasks.Picked(by_claude(OPUS), by_claude, examples=examples)
 
     def save_usage(self) -> None:
         if self.ready:
@@ -48,7 +51,12 @@ class Models:
             write("usage.json", {
                 "month": month_key(),
                 "claude": {"spent": round(c.spent(), 4), "cap": c.cap, "mode": choose_mode(c.spent(), c.cap)},
-                "gemini": {"spent": round(g.spent(), 4), "cap": g.cap, "mode": "running" if g.spent() < g.cap * 0.98 else "stopped"}})
+                "gemini": {"spent": round(g.spent(), 4), "cap": g.cap, "mode": "running" if g.spent() < g.cap * 0.98 else "stopped"},
+                "tasks": tasks.costs(list(self.db.calls.find({}, {"_id": 0})))})
+
+
+def calls_of(db, days: int, now: datetime) -> list[dict]:
+    return list(db.calls.find({"at": {"$gte": (now - timedelta(days=days)).isoformat(timespec="seconds")}}, {"_id": 0}))
 
 
 def need_database():
@@ -287,6 +295,40 @@ def run_load_history() -> int:
     return 0 if done else 1
 
 
+def run_admin() -> int:
+    """One change or test from the Admin page. The answer is a file that the page reads."""
+    ask = {k: os.environ.get(k.upper(), "").strip() for k in ("action", "name", "provider", "model", "sha", "request")}
+    text, out, now = os.environ.get("TEXT", ""), {"ok": False, "message": ""}, datetime.now(timezone.utc)
+    try:
+        if ask["action"] in ("test", "apply"):
+            db = need_database()
+            tested = store.MongoDict(db.prompt_tests)
+        if ask["action"] == "test":
+            keys = {"claude": os.environ.get("ANTHROPIC_API_KEY", "").strip(), "gemini": os.environ.get("GEMINI_API_KEY", "").strip()}
+            budgets, chosen = {p: Budget(MongoLedger(db.budget), provider=p, purpose="test") for p in keys}, tasks.choices().get(ask["name"], {})
+
+            def model_for(provider: str, wanted: str | None, then: str | None):
+                model = wanted or chosen.get(provider, {}).get("model") or then or {"claude": HAIKU, "gemini": GEMINI_LITE}[provider]
+                if wanted and wanted not in tasks.TASKS[ask["name"]].get(provider, []):
+                    raise ValueError("This model is not offered for the task")
+                return Claude(keys["claude"], model, budgets["claude"]) if provider == "claude" else Gemini(keys["gemini"], budgets["gemini"], model)
+            out = admin.test(ask["name"], text, tasks.Examples(db.examples), model_for, {ask["provider"]: ask["model"]} if ask["model"] else None)
+            tested[f"{ask['name']}:{out['digest']}"] = {"ok": out["ok"], "at": now.isoformat(timespec="seconds")}
+        elif ask["action"] == "apply":
+            out = {"ok": True, "message": admin.apply(ask["name"], text, tested)}
+        elif ask["action"] == "model":
+            out = {"ok": True, "message": admin.set_model(ask["name"], ask["provider"], ask["model"], now)}
+        elif ask["action"] == "restore":
+            out = {"ok": True, "message": admin.restore(ask["name"], ask["sha"])}
+        else:
+            raise ValueError("There is no such action")
+    except ValueError as e:
+        out = {"ok": False, "message": f"{str(e).rstrip('.')}."}
+    Path(os.environ.get("RESULT", "/tmp/result.json")).write_text(json.dumps(out | {"action": ask["action"], "name": ask["name"], "at": now.isoformat(timespec="seconds")}, ensure_ascii=False))
+    print(f"::notice title=Admin::{ask['action']} {ask['name']}: {out['message']}")
+    return 0 if out["ok"] or ask["action"] == "test" else 1
+
+
 def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     first, third = read("layer_1.json"), read("layer_3.json")
     latest = max((json.loads(p.read_text()) for p in (DATA / "reports").glob("*.json")), key=lambda r: r["written_at"], default=None)
@@ -352,8 +394,7 @@ def run_supervisor() -> int:
             supervisor.check_fields(notes, first, [json.loads(p.read_text()) for p in sorted((DATA / "fields").glob("*.json"))], box["recent"])
         calls = None
         if db is not None:
-            since = (now - timedelta(days=45)).isoformat(timespec="seconds")
-            calls = list(db.calls.find({"at": {"$gte": since}}, {"_id": 0}))
+            calls = calls_of(db, 45, now)
         # The model audit costs money, so the same reasons are read once. New reasons or new rules are read again.
         reasons = supervisor.reasons_key(first["checked"])
         audited = (previous or {}).get("audited") == reasons
@@ -384,6 +425,7 @@ def run_supervisor() -> int:
     if db is not None and read("usage.json"):
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
+    supervisor.check_choices(notes, tasks.CHOICES.read_text(), calls_of(db, 45, now) if db is not None else None)
     decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading, short),
                                   (models.opus if models.full else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
@@ -403,7 +445,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "companies": run_companies, "company-review": run_company_review, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "companies": run_companies, "company-review": run_company_review, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch, "admin": run_admin}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

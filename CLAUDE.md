@@ -29,5 +29,8 @@
 - A failed source is an error, never a trend. Never invent data, activity entries or past runs.
 - Design (`web/app/globals.css`): a market screen. Color only means up or down, and amber only means search. Numbers and lines come first, and explanations are closed (`Fold`, `When`, rows that open). The search box in the header (`Finder`) and the company page share `lib/find.ts`.
 - What each layer page means stands in `web/lib/meaning.ts`: two to four sentences in sight, the rest closed. Keep it true to the rules of the agent.
+- Admin page (`web/app/admin`, `Desk.tsx`, `lib/admin.ts`): signs in with `ADMIN_PASSWORD` and only starts workflows with `GITHUB_ADMIN_TOKEN` (Actions only). Every rule stands in `signal_agent/admin.py` and runs in the `Admin` workflow, never only in the page. The caps cannot be changed there.
+- A new prompt needs a row in `web/lib/ai_tasks.json`. The first line of a prompt must stay, because receipts are matched by it. Real questions are kept for tests (`tasks.Examples`), but never for `community_words` and `topics`, which hold words of community members.
+- The model of a task: BK's choice in `models.json` wins, else the agent decides. `analyst`, `debate` and `supervisor` are fixed.
 - Site text is English, plain and short. Say "applications", not "startups", for Census data.
 - Secrets go in GitHub Secrets or Vercel settings, never in the repository. This repository is public.

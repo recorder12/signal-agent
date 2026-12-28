@@ -75,7 +75,7 @@ class Gemini:
         tokens_out = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
         cost = cost_usd(self.model, tokens_in, tokens_out)
         self.budget.settle(reservation, cost)
-        self.budget.receipt(self.model, str(data.get("responseId") or ""), instructions, cost)
+        self.budget.receipt(self.model, str(data.get("responseId") or ""), instructions, cost, (tokens_in, tokens_out))
         try:
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -137,7 +137,7 @@ class Claude:
         searches = (usage.get("server_tool_use") or {}).get("web_search_requests", 0)
         cost = cost_usd(self.model, fresh, tokens_out, written, read) + searches * WEB_SEARCH_USD
         self.budget.settle(reservation, cost)
-        self.budget.receipt(self.model, str(data.get("id") or ""), instructions, cost)
+        self.budget.receipt(self.model, str(data.get("id") or ""), instructions, cost, (fresh + written + read, tokens_out), searches)
         return (fresh + written + read, tokens_out), cost
 
     def search(self, instructions: str, content: str, searches: int = 3, max_output_tokens: int = 2048) -> tuple[Reply, dict[str, str]]:

@@ -29,6 +29,7 @@ from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
 from .phrases import STOP, fields_of
+from .tasks import TASKS
 from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
@@ -634,7 +635,7 @@ def check_verdicts(notes: Notes, data: dict, calls: list[dict] | None, auditor=N
     else:
         # Verdicts on unchanged evidence are reused, so the receipts can be older than the last run.
         task = task_name(load_prompt("analyst"))
-        kept = [c for c in calls if c.get("receipt") and c.get("task") == task]
+        kept = [c for c in calls if c.get("receipt") and c.get("task") == task and not c.get("purpose")]  # a test by the owner is not a verdict
         made = {p: sum(c["provider"] == p for c in kept) for p in ("gemini", "claude")}
         notes.test(name, "Both models were really called", all(made.values()),
                    f"Receipts from the model companies in the last 45 days: Gemini {made['gemini']}, Claude {made['claude']}.")
@@ -662,6 +663,30 @@ def check_spending(notes: Notes, usage: dict, ledger, month: str) -> None:
         real, shown = ledger.spent(f"{provider}:{month}"), usage[provider]["spent"] if usage["month"] == month else 0
         notes.test("Budget", f"{provider.title()} spending is true and under the cap", real <= usage[provider]["cap"] and shown <= real + 0.001,
                    f"${real:.2f} recorded, ${shown:.2f} shown at the last run, cap ${usage[provider]['cap']:.0f}.")
+
+
+def check_choices(notes: Notes, raw: str, calls: list[dict] | None) -> None:
+    """The owner chooses models in the Admin page. The receipts show which model was really asked."""
+    try:
+        chosen, wrong = json.loads(raw), []
+        for task, given in chosen.items():
+            wrong += [f"{task}: {c.get('model')}" for p, c in given.items() if c.get("model") not in TASKS.get(task, {}).get(p, [])]
+    except (ValueError, AttributeError):
+        notes.test("Budget", "The chosen models are used", False, "The file with the choices cannot be read.")
+        return
+    if not chosen:
+        return
+    if calls is None:
+        notes.add("Budget", "The chosen models are used", UNKNOWN, "The database is not connected.")
+        return
+    seen = 0
+    for task, given in chosen.items():
+        first = task_name(load_prompt(task)) if task in TASKS else None
+        for provider, c in given.items():
+            after = [x for x in calls if x.get("task") == first and x["provider"] == provider and not x.get("purpose") and x["at"] > (when(c["since"]) + timedelta(minutes=45)).isoformat(timespec="seconds")]
+            seen += len(after)
+            wrong += sorted({f"{task}: {x['model']} was asked" for x in after if x["model"] != c["model"]})
+    notes.test("Budget", "The chosen models are used", not wrong, f"{sum(len(g) for g in chosen.values())} choices of the owner compared with {seen} receipts." + (f" Wrong: {', '.join(wrong[:4])}." if wrong else ""))
 
 
 # ---- Layer 3 and the report ----------------------------------------------

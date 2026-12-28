@@ -1,5 +1,5 @@
 name: Filing keywords
-run-name: ${{ inputs.action }} ${{ inputs.group }}
+run-name: ${{ inputs.action }} ${{ inputs.group }} ${{ inputs.request }}
 # A form for the owner. Only people who can write to this repository see the button.
 on:
   workflow_dispatch:
@@ -14,6 +14,9 @@ on:
         required: true
       keywords:
         description: Keywords in English, separated by commas (not needed to remove a group)
+        required: false
+      request:
+        description: Leave empty. The Admin page uses it to find its run.
         required: false
 concurrency: { group: filing-keywords }
 jobs:
