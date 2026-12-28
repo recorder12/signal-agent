@@ -8,6 +8,14 @@
   "detail": "0 had a keyword and were judged. 0 new highlights."
  },
  {
+  "at": "2026-12-28T21:33:25+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "error",
+  "title": "The companies source could not be read",
+  "detail": "efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
+ },
+ {
   "at": "2026-12-28T21:12:11+00:00",
   "layer": 2,
   "agent": "Layer 2",
