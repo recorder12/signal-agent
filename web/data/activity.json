@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-28T21:42:59+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "check",
+  "title": "Read 0 new private raises",
+  "detail": "0 are unusual for their industry."
+ },
+ {
   "at": "2026-12-28T21:33:31+00:00",
   "layer": 1,
   "agent": "Filings",
