@@ -153,7 +153,7 @@ def company_events(before: dict | None, after: dict) -> list[dict]:
     new = [c for c in after["companies"] if c["id"] not in old]
     met = [c["name"] for c in after["companies"] if c["apart"] > 1 and old.get(c["id"], 0) < c["apart"]]
     add = lambda kind, title, detail="": {"at": after["run_at"], "layer": 0, "agent": "Companies", "kind": kind, "title": title, "detail": detail}
-    out = [add("error", "The SEC list of companies could not be read", s.get("message", "")[:120]) for s in after["sources"].values() if s["status"] != "ok"]
+    out = [add("error", {"listed": "The SEC list of companies could not be read", "abroad": "Listings outside the US could not be read"}[k], s.get("message", "")[:120]) for k, s in after["sources"].items() if s["status"] != "ok"]
     if met:
         out.append(add("change", f"{len(met)} {'company is' if len(met) == 1 else 'companies are'} now named by more than one layer", ", ".join(met[:6]) + "."))
     return out + ([add("check", f"{len(after['companies'])} companies in the search", f"{len(new)} are new.")] if new or not out else [])

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -23,7 +24,18 @@ MAKER_DAYS = 28
 ENDINGS = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "llc", "lp", "plc", "gmbh", "ag", "nv", "sa", "se", "ab", "publ", "kk", "the", "de", "nj", "sd", "kabushiki", "kaisha", "lc", "pbc", "adr"}
 # Names under which a firm files patents, and the name it is listed under.
 SAME = {"google": "alphabet", "microsoft technology licensing": "microsoft", "toyota jidosha": "toyota motor", "telefonaktiebolaget lm ericsson": "ericsson lm telephone", "ericsson": "ericsson lm telephone",
-        "dell products": "dell technologies", "beijing xiaomi mobile software": "xiaomi", "tsmc": "taiwan semiconductor manufacturing", "amd": "advanced micro devices", "ibm": "international business machines", "samsung": "samsung electronics"}
+        "dell products": "dell technologies", "beijing xiaomi mobile software": "xiaomi", "tsmc": "taiwan semiconductor manufacturing", "amd": "advanced micro devices", "ibm": "international business machines", "samsung": "samsung electronics", "interdigital patent": "interdigital", "interdigital patent holdings": "interdigital"}
+# Where shares trade outside the US: Wikidata's number of the exchange, its name, and the ending of the ticker. The home market of a firm comes before London and Frankfurt.
+WIKIDATA = "https://www.wikidata.org/w/api.php?format=json&"
+EXCHANGES = {"Q495372": ("Korea Exchange", "KR"), "Q491503": ("KOSDAQ", "KR"), "Q548621": ("Taiwan Stock Exchange", "TW"), "Q5598539": ("Taipei Exchange", "TW"), "Q217475": ("Tokyo Stock Exchange", "JP"),
+             "Q496672": ("Hong Kong Stock Exchange", "HK"), "Q739514": ("Shanghai Stock Exchange", "CN"), "Q517750": ("Shenzhen Stock Exchange", "CN"), "Q819468": ("Xetra", "DE"), "Q2385849": ("Euronext Paris", "FR"),
+             "Q478720": ("Euronext Amsterdam", "NL"), "Q1146518": ("Euronext Brussels", "BE"), "Q661834": ("SIX Swiss Exchange", "CH"), "Q1019992": ("Nasdaq Stockholm", "SE"), "Q936563": ("Borsa Italiana", "IT"),
+             "Q617426": ("Madrid Stock Exchange", "ES"), "Q638740": ("National Stock Exchange of India", "IN"), "Q638398": ("Bombay Stock Exchange", "IN"), "Q818723": ("Toronto Stock Exchange", "CA"),
+             "Q732670": ("Australian Securities Exchange", "AU"), "Q171240": ("London Stock Exchange", "UK"), "Q151139": ("Frankfurt Stock Exchange", "DE")}
+# Listed, but Wikidata does not say so. Each one was looked up by hand.
+KNOWN = {"macronix international": {"ticker": "2337.TW", "exchange": "Taiwan Stock Exchange", "url": "https://finance.yahoo.com/quote/2337.TW/"}}
+TELLS_SEC = {"Raise", "New company", "Filing"}  # These firms report to the SEC, so its own list is the answer.
+MISS_DAYS = 7
 
 
 def plain(name: str) -> str:
@@ -50,6 +62,16 @@ class Listed:
             self.by_name: dict[str, int] = {}
             for cik, (_, title) in self.by_cik.items():
                 self.by_name.setdefault(plain(title), cik)
+            # "Alibaba Group" is "Alibaba Group Holding" in the list. A shorter name counts only if it fits one company.
+            short: dict[str, set[int]] = {}
+            for cik, (_, title) in self.by_cik.items():
+                words = plain(title).split()
+                while len(words) > 1 and words[-1] in ("holding", "holdings"):
+                    words.pop()
+                    short.setdefault(" ".join(words), set()).add(cik)
+            for name, ciks in short.items():
+                if len(ciks) == 1:
+                    self.by_name.setdefault(name, *ciks)
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             raise SourceError("The SEC list of companies had an unknown layout") from e
         if len(self.by_cik) < 3:
@@ -64,6 +86,53 @@ class Listed:
         found = self.by_ticker.get(symbol)
         # A ticker from the web can be wrong or foreign, so the name must fit too.
         return found if found and plain(self.by_cik[found][1]).split()[:1] == plain(name).split()[:1] else None
+
+
+def look_abroad(name: str, get=fetch) -> dict | None:
+    """The listing of a company outside the US, as Wikidata states it. The name must be the same, not only alike."""
+    try:
+        ask = lambda **q: json.loads(get(WIKIDATA + urllib.parse.urlencode(q)))
+        ids = [x["id"] for x in ask(action="wbsearchentities", search=plain(name), language="en", type="item", limit=10)["search"]]
+        if not ids:
+            return None
+        found = ask(action="wbgetentities", ids="|".join(ids), props="labels|aliases|claims", languages="en")["entities"]
+        for q in ids:
+            e = found[q]
+            names = [x["value"] for x in [*e.get("labels", {}).values(), *(a for group in (e.get("aliases") or {}).values() for a in group)]]
+            if plain(name) not in {plain(n) for n in names} or "P576" in e["claims"]:  # P576: the firm no longer exists
+                continue
+            now = {}
+            for c in e["claims"].get("P414", []):  # P414: stock exchange, P249: ticker, P582: until
+                more = c.get("qualifiers", {})
+                codes = [t["datavalue"]["value"] for t in more.get("P249", []) if "datavalue" in t]
+                if "datavalue" in c["mainsnak"] and codes and "P582" not in more and c.get("rank") != "deprecated":
+                    now.setdefault(c["mainsnak"]["datavalue"]["value"]["id"], codes[0])
+            for number, (exchange, ending) in EXCHANGES.items():
+                if number in now:
+                    return {"ticker": f"{now[number]}.{ending}", "exchange": exchange, "url": f"https://www.wikidata.org/wiki/{q}"}
+        return None
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise SourceError("Wikidata answered in an unknown layout") from e
+
+
+def abroad(rows: list[dict], cache, today: date, get=fetch) -> tuple[list[dict], str]:
+    """The SEC list holds only US listings. The other companies are looked up on the exchanges of other countries."""
+    out, error = [], ""
+    for c in rows:
+        if c["cik"] or {s["kind"] for s in c["signals"]} & TELLS_SEC:
+            out.append(c)
+            continue
+        key = plain(c["name"])
+        note = cache[f"abroad:{key}"] if f"abroad:{key}" in cache else None
+        found = KNOWN.get(key) or (note or {}).get("found")
+        if key not in KNOWN and not error and (note is None or (today - date.fromisoformat(note["at"])).days >= (MAKER_DAYS if found else MISS_DAYS)):
+            try:
+                found = look_abroad(c["name"], get)
+                cache[f"abroad:{key}"] = {"at": today.isoformat(), "found": found}
+            except SourceError as e:
+                error = str(e)
+        out.append(c | {"listed": True, "ticker": found["ticker"], "exchange": found["exchange"], "listing": found["url"]} if found else c)
+    return out, error
 
 
 def makers(topics: list[dict], model, cache, today: date) -> list[dict]:
@@ -155,6 +224,11 @@ def choose(rows: list[dict], choice: dict) -> list[dict]:
     return [c | {"review": "approved" if keys(c) & good else "new"} for c in rows if not keys(c) & gone]
 
 
+def _key(s: dict) -> tuple:
+    """Counts change every week, so the new one replaces the old one."""
+    return s["layer"], s["kind"], "" if s["kind"] == "Patents" else s["url"] or s["text"].split(":")[0]
+
+
 def join(rows: list[dict], listed: Listed | None, before: list[dict], today: date, choice: dict) -> list[dict]:
     """One entry for each company. Older signals stay for half a year, so a company can meet the layers at different times."""
     book: dict[str, dict] = {}
@@ -176,15 +250,14 @@ def join(rows: list[dict], listed: Listed | None, before: list[dict], today: dat
         e["names"].append(old["name"])
         for s in old["signals"]:
             if s["date"] >= since:
-                e["signals"][(s["layer"], s["kind"], s["url"] or s["text"].split(":")[0])] = s | {"now": False}
+                e["signals"][_key(s)] = s | {"now": False}
     for r in rows:
         e = entry(r["company"], r["ticker"], r["cik"])
         e["names"].append(r["company"])
         e["does"] = r["does"] or e["does"]
         e["listed"] = e["listed"] or r["listed"]
         s = r["signal"]
-        # Counts change every week, so the new one replaces the old one.
-        e["signals"][(s["layer"], s["kind"], s["url"] or s["text"].split(":")[0] if s["kind"] != "Patents" else "")] = s | {"now": True}
+        e["signals"][_key(s)] = s | {"now": True}
     out = []
     for key, e in book.items():
         if not e["signals"]:
@@ -213,5 +286,6 @@ def run(previous: dict | None, *, filed=None, raised=None, patented=None, spread
             listed = Listed(json.dumps({k: {"cik_str": k, "ticker": v[0], "title": v[1]} for k, v in cache["listed"].items()}).encode())
     topics = [t for t in (spreading or {}).get("topics", []) if t["stage"] in ("early", "spreading", "hot")]
     rows = signals(filed, raised, patented, makers(topics, model, cache, today), short, today)
-    found = join(rows, listed, previous.get("companies", []), today, review())
-    return {"run_at": at, "sources": {"listed": source}, "signals": len(rows), "companies": found}
+    found, error = abroad(join(rows, listed, previous.get("companies", []), today, review()), cache, today, get)
+    other = {"status": "ok", "checked_at": at} if not error else {"status": "source_error", "message": error[:200], "checked_at": previous.get("sources", {}).get("abroad", {}).get("checked_at")}
+    return {"run_at": at, "sources": {"listed": source, "abroad": other}, "signals": len(rows), "companies": found}

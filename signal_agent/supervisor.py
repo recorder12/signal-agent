@@ -432,6 +432,17 @@ def check_companies(notes: Notes, data: dict | None, layers: list[dict | None], 
         return c["ticker"] in record["tickers"], f"{c['name']}: {c['ticker']} shown, {', '.join(record['tickers']) or 'none'} in the SEC's record of {record['name']}."
     notes.attempt(name, "Tickers are right", ticker)
 
+    def foreign():
+        found = [c for c in rows if "wikidata.org/wiki/" in c.get("listing", "")]
+        if not found:
+            return True, "No company listed only outside the US is shown."
+        c = pick(found, 1)[0]
+        number = c["listing"].rsplit("/", 1)[1]
+        page = json.loads(get(f"https://www.wikidata.org/wiki/Special:EntityData/{number}.json"))["entities"][number]
+        codes = {t["datavalue"]["value"] for x in page["claims"].get("P414", []) for t in x.get("qualifiers", {}).get("P249", []) if "datavalue" in t}
+        return c["ticker"].rsplit(".", 1)[0] in codes, f"{c['name']}: {c['ticker']} shown, {', '.join(sorted(codes)) or 'none'} in the record of {page['labels']['en']['value']}."
+    notes.attempt(name, "Listings outside the US are right", foreign)
+
 
 def check_reports_saved(notes: Notes, site: set[str], database: set[str] | None) -> None:
     """No report may disappear. The first one was written before reports were also kept in the database."""

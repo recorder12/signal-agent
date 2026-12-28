@@ -29,7 +29,7 @@ export function CompanySearch({ companies }: { companies: Company[] }) {
     <section>
       <div className="filters">
         <div className="periods" role="group" aria-label="Layers">{LAYERS.map((l) => <button key={l.n} type="button" aria-pressed={layers.includes(l.n)} onClick={() => change(() => setLayers((x) => (x.includes(l.n) ? x.filter((y) => y !== l.n) : [...x, l.n])))}>{l.n} {l.name}</button>)}</div>
-        <div className="periods" role="group" aria-label="Kind of company">{[["all", "All"], ["listed", "Listed on an exchange"], ["other", "Not listed, or not known"]].map(([k, n]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => change(() => setKind(k))}>{n}</button>)}</div>
+        <div className="periods" role="group" aria-label="Kind of company">{[["all", "All"], ["listed", "Listed on an exchange"], ["other", "No listing found"]].map(([k, n]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => change(() => setKind(k))}>{n}</button>)}</div>
       </div>
       <p className="count" aria-live="polite"><b>{rows.length}</b> {rows.length === 1 ? "company" : "companies"}{text && ` for “${text}”`}</p>
       {rows.length > 0 && <div className="items">
@@ -39,6 +39,7 @@ export function CompanySearch({ companies }: { companies: Company[] }) {
             <summary><b>{c.name}</b><span className="ticker">{c.ticker || "–"}</span><span className={c.does ? "does" : "does soft"}>{about(c)}</span><span data-label="Signals">{c.signals.length}</span><Cells on={c.layers} /></summary>
             <div className="inside">
               {c.does && <p>{c.does}</p>}
+              {c.listing && <p>Listed on the {c.exchange} as {c.ticker.replace(/\.[A-Z]+$/, "")}. <a href={c.listing}>Source</a></p>}
               <table className="signals"><tbody>{c.signals.map((s) => <tr key={s.kind + s.text}><td>{s.date}</td><td><Link href={s.page}>{s.layer} {s.kind}</Link></td><td>{s.text}{s.url && <> <a href={s.url}>Source</a></>}</td></tr>)}</tbody></table>
               <p className="note">{c.review === "approved" ? "Reviewed by the owner." : "Not reviewed yet."}{c.layers.length > 1 && c.apart === 1 && " Its layers come from one SEC form."}</p>
             </div>

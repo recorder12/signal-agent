@@ -259,7 +259,8 @@ def run_companies() -> int:
     write("companies.json", result, None)
     activity.append(DATA / "activity.json", activity.company_events(previous, result))
     models.save_usage()
-    source = result["sources"]["listed"]
+    source = next((s for s in result["sources"].values() if s["status"] != "ok"), result["sources"]["listed"])
+    print(f"::notice title=Listed outside the US::{[(c['name'], c['ticker']) for c in result['companies'] if c.get('exchange')]}. No listing found: {[c['name'] for c in result['companies'] if not c['listed']]}")
     print(f"::notice title=Companies::{len(result['companies'])} companies from {result['signals']} signals. Named by independent layers: {[(c['name'], c['layers']) for c in result['companies'] if c['apart'] > 1][:20]}. Error: {source.get('message', 'none')}")
     return 0
 

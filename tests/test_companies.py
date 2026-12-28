@@ -1,4 +1,4 @@
-import json, unittest
+import json, unittest, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 from signal_agent import activity, companies as c, supervisor as s
@@ -24,7 +24,33 @@ class Finder:
         return type("R", (), {"text": json.dumps({"companies": [{"company": "Google", "ticker": "", "source": "https://g.com"}, {"company": "Invented", "source": "https://no.com"}]})}), {"https://g.com": "G"}
 
 
-def go(before=None, now=NOW, get=lambda u: SEC, **k):
+def item(name, *listings, **more):
+    claim = lambda x, code, end: {"mainsnak": {"datavalue": {"value": {"id": x}}}, "rank": "normal", "qualifiers": {"P249": [{"datavalue": {"value": code}}]} | ({"P582": [{}]} if end else {})}
+    return {"labels": {"en": {"value": name}}, "aliases": {}, "claims": {"P414": [claim(*x) for x in listings]} | more}
+
+
+WIKI = {"Q1": item("Samsung SDI Hungary", ("Q495372", "999999", False)), "Q2": item("Samsung SDI", ("Q171240", "SDI", False), ("Q495372", "006400", False)),
+        "Q3": item("Gone Motor", ("Q217475", "1111", True)), "Q4": item("Dead Motor", ("Q217475", "2222", False), P576=[{}])}
+
+
+def web(url):
+    """The SEC list, or Wikidata."""
+    if "wikidata" not in url:
+        return SEC
+    if "EntityData" in url:
+        number = url.rsplit("/", 1)[1][:-5]
+        return json.dumps({"entities": {number: WIKI[number]}}).encode()
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    if q["action"] == ["wbsearchentities"]:
+        return json.dumps({"search": [{"id": k} for k, v in WIKI.items() if v["labels"]["en"]["value"].lower().startswith(q["search"][0])]}).encode()
+    return json.dumps({"entities": {k: WIKI[k] for k in q["ids"][0].split("|")}}).encode()
+
+
+def filers(*names):
+    return {"through": "2026-12-24", "companies": {"quarter": [{"name": n, "now": 471, "change": 43.2, "yoy": 8.8} for n in names]}}
+
+
+def go(before=None, now=NOW, get=web, **k):
     return c.run(before, **({"filed": FILED, "raised": RAISED, "patented": PATENTS, "spreading": SPREAD, "short": SHORT} | k), now=now, get=get)
 
 
@@ -76,6 +102,39 @@ class Companies(unittest.TestCase):
         self.assertEqual((out["sources"]["listed"]["status"], self.by(out)["TSMC"]["ticker"]), ("source_error", "TSM"))
         self.assertTrue(any(e["kind"] == "error" for e in activity.company_events(None, out)))
 
+    def test_listings_outside_the_us(self):
+        out = c.run(None, patented=filers("Samsung SDI Co., Ltd.", "Gone Motor Co., Ltd.", "Dead Motor Co.", "MACRONIX International Co., Ltd."), raised=RAISED, cache={}, now=NOW, get=web)
+        by = self.by(out)
+        sdi = by["Samsung SDI Co., Ltd."]
+        self.assertEqual((sdi["listed"], sdi["ticker"], sdi["exchange"]), (True, "006400.KR", "Korea Exchange"))
+        self.assertTrue(by["MACRONIX International Co., Ltd."]["listed"])
+        self.assertEqual([by[n]["listed"] for n in ("Gone Motor Co., Ltd.", "Dead Motor Co.", "Young AI, Inc.")], [False] * 3)
+
+    def test_wikidata_is_asked_once_and_kept_when_it_is_down(self):
+        cache, asked = {}, []
+
+        def get(url):
+            asked.append(url)
+            if len(asked) > 4:
+                raise SourceError("down")
+            return web(url)
+        first = c.run(None, patented=filers("Samsung SDI Co., Ltd."), cache=cache, now=NOW, get=get)
+        second = c.run(first, patented=filers("Samsung SDI Co., Ltd."), cache=cache, now=NOW, get=get)
+        self.assertEqual(sum("wikidata" in u for u in asked), 2)
+        later = c.run(second, patented=filers("Samsung SDI Co., Ltd."), cache=cache, now=NOW + timedelta(days=40), get=get)
+        self.assertEqual((later["sources"]["abroad"]["status"], later["companies"][0]["ticker"]), ("source_error", "006400.KR"))
+        self.assertTrue(any("outside the US" in e["title"] for e in activity.company_events(second, later)))
+
+    def test_a_count_is_shown_once(self):
+        first = c.run(None, patented=filers("Samsung SDI Co., Ltd."), cache={}, now=NOW, get=web)
+        again = c.run(first, patented=filers("Samsung SDI Co., Ltd."), cache={}, now=NOW, get=web)
+        self.assertEqual(len(again["companies"][0]["signals"]), 1)
+
+    def test_holding_companies_fit_the_shorter_name(self):
+        rows = [(1, "SYY", "Sysco Holdings Corp"), (2, "BABA", "Alibaba Group Holding Ltd"), (3, "AAA", "Vision Holdings Inc"), (4, "BBB", "Vision Holding Corp")]
+        found = c.Listed(json.dumps({str(k): {"cik_str": k, "ticker": t, "title": n} for k, t, n in rows}).encode())
+        self.assertEqual([found.find(n) for n in ("Sysco Corp", "Alibaba Group", "Vision Inc")], [1, 2, None])
+
     def test_makers_are_asked_once(self):
         f, cache = Finder(), {}
         for _ in range(2):
@@ -83,20 +142,20 @@ class Companies(unittest.TestCase):
         self.assertEqual(f.calls, 1)
 
     def test_supervisor(self):
-        out = json.loads(json.dumps(go()))
-        record = lambda url: json.dumps({"name": "X", "tickers": [{1: "MU", 2: "TSM", 3: "GOOGL", 4: "DE"}[int(url[-15:-5])]]}).encode()
+        out = json.loads(json.dumps(go(patented=PATENTS | {"companies": {"quarter": PATENTS["companies"]["quarter"] + filers("Samsung SDI Co., Ltd.")["companies"]["quarter"]}})))
+        record = lambda url: web(url) if "wikidata" in url else json.dumps({"name": "X", "tickers": [{1: "MU", 2: "TSM", 3: "GOOGL", 4: "DE"}[int(url[-15:-5])]]}).encode()
 
         def check(data):
             n = s.Notes()
             s.check_companies(n, data, [FILED, RAISED, PATENTS, SPREAD, SHORT], record, lambda rows, k: rows[:k])
             return [r["status"] for r in n.rows]
-        self.assertEqual(check(out), [s.PASS] * 3)
+        self.assertEqual(check(out), [s.PASS] * 4)
         for x in out["companies"]:
             x["ticker"] = "ZZZ" if x["ticker"] else ""
             for g in x["signals"]:
                 g["url"] = g["url"] and "https://invented.com"
             x["layers"] = [2]
-        self.assertEqual(check(out), [s.FAIL] * 3)
+        self.assertEqual(check(out), [s.FAIL] * 4)
 
 
 if __name__ == "__main__":
