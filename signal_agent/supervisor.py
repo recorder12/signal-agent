@@ -451,7 +451,8 @@ def check_reports_saved(notes: Notes, site: set[str], database: set[str] | None)
         notes.add("Weekly report", "Every report is kept", UNKNOWN, "The database could not be asked.")
         return
     lost = database - site
-    notes.test("Weekly report", "Every report is kept", not lost, f"{len(site)} on the site, {len(database)} also in the database." + (f" Missing on the site: {', '.join(sorted(lost))}." if lost else ""))
+    notes.test("Weekly report", "Every report is kept", not lost, f"{len(site)} on the site, {len(database)} also in the database."
+               + (" The first report is older than the copies in the database, so it stands only on the site, and a new run cannot add it." if len(site) == len(database) + 1 else "") + (f" Missing on the site: {', '.join(sorted(lost))}." if lost else ""))
 
 
 def check_shortage(notes: Notes, data: dict | None, get=fetch, pick=random.sample, bls=None) -> None:
