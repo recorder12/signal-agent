@@ -1,49 +1,28 @@
 {
- "at": "2026-12-28T04:09:58+00:00",
- "pass": 64,
- "fail": 0,
+ "at": "2026-12-28T20:08:28+00:00",
+ "pass": 59,
+ "fail": 5,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Layer 2",
+  "Funding",
+  "Filings",
+  "Layer 1"
+ ],
  "decision": {
-  "by": "claude-haiku-5-5",
+  "by": null,
   "verdict": "careful",
-  "summary": "Every automated check passes and the published numbers I recounted agree with their sources. Two records need attention: one weekly report is missing from the database, and the activity log gives two different reasons for one Layer 4 withdrawal.",
-  "findings": [
-   {
-    "agent": "Weekly report",
-    "problem": "The check says 4 reports are on the site but only 3 are in the database, yet it is marked as a pass.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "The log gives two reasons for the same Memory chips withdrawal at one timestamp: a failed sort that lost the row by mistake, and an ended evidence trail.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "Layer 4 was flagged twice by earlier supervisor checks and was not restarted, though its current run now passes.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The report's claim that the national count of new business plans is flat has no source in the claims or checks, so it cannot be verified.",
-    "serious": false
-   }
-  ],
-  "orders": [
-   {
-    "agent": "Weekly report",
-    "why": "Re-run so the missing fourth report is stored in the database."
-   }
-  ]
+  "summary": "Claude gave no usable verdict (KeyError), so only the measured checks below were made.",
+  "findings": [],
+  "orders": []
  },
  "checks": [
   {
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 18 hours ago."
   },
   {
    "agent": "Companies",
@@ -55,19 +34,19 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 6 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T22:01 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-28T20:03 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
    "check": "Ran on time",
-   "status": "pass",
-   "detail": "Last successful run ended 11 hours ago."
+   "status": "fail",
+   "detail": "Last successful run ended 27 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -79,7 +58,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 10 hours ago."
+   "detail": "Last successful run ended 26 hours ago."
   },
   {
    "agent": "Patents",
@@ -91,7 +70,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 18 hours ago."
   },
   {
    "agent": "Hiring",
@@ -102,8 +81,8 @@
   {
    "agent": "Funding",
    "check": "Ran on time",
-   "status": "pass",
-   "detail": "Last successful run ended 11 hours ago."
+   "status": "fail",
+   "detail": "Last successful run ended 27 hours ago."
   },
   {
    "agent": "Funding",
@@ -114,8 +93,8 @@
   {
    "agent": "Filings",
    "check": "Ran on time",
-   "status": "pass",
-   "detail": "Last successful run ended 11 hours ago."
+   "status": "fail",
+   "detail": "Last successful run ended 27 hours ago."
   },
   {
    "agent": "Filings",
@@ -126,8 +105,8 @@
   {
    "agent": "Layer 1",
    "check": "Ran on time",
-   "status": "pass",
-   "detail": "Last successful run ended 11 hours ago."
+   "status": "fail",
+   "detail": "Last successful run ended 27 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -139,7 +118,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 50 hours ago."
+   "detail": "Last successful run ended 66 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -151,7 +130,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 6 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -163,7 +142,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "100 entries compared with GitHub's record."
+   "detail": "101 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -181,13 +160,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-07-13, picked at random: 6,532 papers stored, 6,532 at arXiv."
+   "detail": "Week of 2026-06-08, picked at random: 7,211 papers stored, 7,211 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: segmentation model 91 shown, 91 found; Video large language model (Video LLM) 43 shown, 43 found; Dexterous hand 57 shown, 57 found; Graviton 96 shown, 96 found; Gaia 342 shown, 344 found."
+   "detail": "Counted again a second way: Gripper 137 shown, 137 found; Video large language model (Video LLM) 43 shown, 43 found; Physical plausibility 37 shown, 37 found; Epoch astrometry 43 shown, 43 found; Gaia 342 shown, 344 found."
   },
   {
    "agent": "Layer 1",
@@ -199,7 +178,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. eess.SY, spacecraft: 13 shown, 13 found; cs.CV, motion capture: 32 shown, 32 found; cs.LG, multimodal model: 16 shown, 16 found; astro-ph, dormant black hole: 16 shown, 16 found; gr-qc, waveform model: 26 shown, 26 found; cs, 3D generative model: 18 shown, 18 found."
+   "detail": "42 fields. cs, target frame: 20 shown, 20 found; cs.CL, looped language model: 12 shown, 12 found; astro-ph.SR, Gaia DR4 epoch: 16 shown, 16 found; math.AP, homogeneous Neumann boundary: 13 shown, 13 found; quant-ph, magnet: 17 shown, 17 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -241,7 +220,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -253,7 +232,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-03: 175 stored, 175 at SEC."
+   "detail": "2026-12-14: 233 stored, 233 at SEC."
   },
   {
    "agent": "Funding",
@@ -271,7 +250,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Dental, Logistic Support, Installation & Maintenance, Childcare."
+   "detail": "Counted again from Indeed's file: Personal Care & Home Health, Sales, Nursing, Insurance."
   },
   {
    "agent": "Hiring",
@@ -289,13 +268,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-06-25, picked at random: 8,464 stored, 8,464 in USPTO's search."
+   "detail": "2025-09-18, picked at random: 7,187 stored, 7,187 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; potassium 63 shown, 63 found; Center cooling system 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; Language model 492 shown, 492 found."
+   "detail": "Counted again a second way: Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found; Language model 492 shown, 492 found; Client device 217 shown, 217 found; Center cooling system 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -307,7 +286,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: quantum attack 50 shown, 50 found; Skydive 183 shown, 186 found; HashiCorp Cloud Platform (HCP) 48 shown, 48 found."
+   "detail": "Different people in each of four weeks, counted a second way: Gemini Neon 109 shown, 109 found; quantum algorithm 125 shown, 125 found; secp256k1 54 shown, 54 found."
   },
   {
    "agent": "Layer 2",
@@ -330,14 +309,14 @@
   {
    "agent": "Layer 4",
    "check": "Every source was read",
-   "status": "pass",
-   "detail": "5 of 5 sources were read."
+   "status": "fail",
+   "detail": "4 of 5 sources were read. companies: efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
   },
   {
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
+   "detail": "Printed circuit assemblies, loaded boards, modules and consumer external modems: 211.0% in a year shown, 211.0% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -361,7 +340,7 @@
    "agent": "Companies",
    "check": "Every signal has its source",
    "status": "pass",
-   "detail": "187 signals compared with the data of the layers."
+   "detail": "187 signals compared with the data of the layers. Not there now: CarMax, Carvana, Clearfield, Inc.."
   },
   {
    "agent": "Companies",
@@ -373,19 +352,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Jabil Inc: JBL shown, JBL in the SEC's record of JABIL INC."
+   "detail": "Fuller H B Co: FUL shown, FUL in the SEC's record of FULLER H B CO."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
+   "detail": "Samsung Electronics: 005930.KR shown, 005930, 005935, SMSN, SMSNN, SSU, SSUN in the record of Samsung Electronics."
   },
   {
    "agent": "Weekly report",
    "check": "Every report is kept",
    "status": "pass",
-   "detail": "4 on the site, 3 also in the database."
+   "detail": "4 on the site, 3 also in the database. The first report is older than the copies in the database, so it stands only on the site, and a new run cannot add it."
   },
   {
    "agent": "Database",
@@ -415,7 +394,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$13.29 recorded, $13.26 shown at the last run, cap $20."
+   "detail": "$13.74 recorded, $13.74 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -425,6 +404,27 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-28T20:08:28+00:00",
+   "pass": 59,
+   "fail": 5,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 2: Ran on time",
+    "Funding: Ran on time",
+    "Filings: Ran on time",
+    "Layer 1: Ran on time",
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [
+    "Layer 2",
+    "Funding",
+    "Filings",
+    "Layer 1"
+   ],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-28T04:09:58+00:00",
    "pass": 64,
@@ -1511,20 +1511,11 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T05:08:37+00:00",
-   "pass": 6,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 3,
-   "problems": [],
-   "restarted": []
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 249.1,
+  "used_mb": 249.2,
   "limit_mb": 512,
   "share": 0.487,
   "parts_mb": {
@@ -1549,6 +1540,7 @@
    "layer_runs": 0.1,
    "hiring": 0.1,
    "verdicts": 0.1,
+   "examples": 0.1,
    "raise_notes": 0.0,
    "filing_days": 0.0,
    "raise_meta": 0.0,
