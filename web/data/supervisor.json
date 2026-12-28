@@ -1,29 +1,76 @@
 {
- "at": "2026-12-28T01:49:57+00:00",
+ "at": "2026-12-28T02:01:30+00:00",
  "pass": 64,
- "fail": 0,
+ "fail": 1,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Hiring"
+ ],
  "decision": {
-  "by": null,
+  "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Claude gave no usable verdict (KeyError), so only the measured checks below were made.",
-  "findings": [],
-  "orders": []
+  "summary": "The automated checks all pass and the data is largely consistent, so most published figures can be relied on. However, the weekly report contradicts the Layer 4 data on memory-chip counts and direction, and a Hiring figure does not match its check.",
+  "findings": [
+   {
+    "agent": "Weekly report",
+    "problem": "The report says most memory-chip direction evidence shows no clear change, but Layer 4 records 8 'worse' against 2 'easing' and sets the way to 'worse'.",
+    "serious": true
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The report says 22 companies report memory-chip shortages, but Layer 4 records 21 companies_in_all for Memory chips.",
+    "serious": false
+   },
+   {
+    "agent": "Hiring",
+    "problem": "The all-postings figure published is 107.6, but the check says 107.13 was shown for 2026-12-04, and the Software Development figure it cites is not in the published data.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The log and check say 30 rows were followed and counted, but the published data holds only 15 bottlenecks.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "Two rows were withdrawn at 20:31 as lost by mistake and later restored, and the log gives a second, conflicting reason for the same withdrawal.",
+    "serious": false
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The 'Every report is kept' check passes with 4 reports on the site but only 3 in the database, and the reports from the 20:25 and 20:31 window were written while Layer 4 was losing rows.",
+    "serious": false
+   },
+   {
+    "agent": "Companies",
+    "problem": "Companies lists Dell Products L.P. as shared across layers, but Layer 4 names Dell Technologies Inc., so cross-layer matching may be incomplete.",
+    "serious": false
+   }
+  ],
+  "orders": [
+   {
+    "agent": "Weekly report",
+    "why": "Rewrite memory-chip count to 21 and correct the direction wording to match Layer 4."
+   },
+   {
+    "agent": "Hiring",
+    "why": "Re-run to confirm the all-postings figure matches its checked source value."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Companies",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-27T20:45 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-28T01:49 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 4",
@@ -53,7 +100,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 8 hours ago."
   },
   {
    "agent": "Patents",
@@ -89,7 +136,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 8 hours ago."
+   "detail": "Last successful run ended 9 hours ago."
   },
   {
    "agent": "Filings",
@@ -137,7 +184,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "98 entries compared with GitHub's record."
+   "detail": "99 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -155,13 +202,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-09-29, picked at random: 6,811 papers stored, 6,811 at arXiv."
+   "detail": "Week of 2026-03-23, picked at random: 6,517 papers stored, 6,517 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Astrometry 135 shown, 135 found; Video large language model (Video LLM) 43 shown, 43 found; Neon 52 shown, 52 found; 3D geometry 83 shown, 83 found; Gripper 137 shown, 137 found."
+   "detail": "Counted again a second way: reflection symmetry 37 shown, 37 found; Brown dwarf 54 shown, 54 found; Graviton 96 shown, 96 found; 3D geometry 83 shown, 83 found; Video large language model (Video LLM) 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -173,7 +220,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph, Gaia: 334 shown, 336 found; eess, anatomical structure: 12 shown, 12 found; cs.CV, target frame: 19 shown, 19 found; quant-ph, postprocessing: 12 shown, 12 found; math.AP, homogeneous Neumann boundary: 13 shown, 13 found; cond-mat.mes-hall, Excitonic: 14 shown, 14 found."
+   "detail": "42 fields. cond-mat.str-el, Hubbard: 70 shown, 71 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found; cs, target frame: 20 shown, 20 found; cs.LG, multi view: 18 shown, 18 found; cs.AI, visual question answering: 12 shown, 12 found; cs.CR, Agent security: 18 shown, 18 found."
   },
   {
    "agent": "Cross-check",
@@ -215,7 +262,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -227,7 +274,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-09: 182 stored, 182 at SEC."
+   "detail": "2026-12-10: 169 stored, 172 at SEC."
   },
   {
    "agent": "Funding",
@@ -245,7 +292,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Construction, Installation & Maintenance, Logistic Support, Social Science."
+   "detail": "Counted again from Indeed's file: Community & Social Service, Media & Communications, Medical Information, Customer Service."
   },
   {
    "agent": "Hiring",
@@ -263,13 +310,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-09-10, picked at random: 9,151 stored, 9,151 in USPTO's search."
+   "detail": "2025-03-20, picked at random: 8,961 stored, 8,960 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found; Center cooling system 34 shown, 34 found; Client device 217 shown, 217 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; potassium 63 shown, 63 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found."
   },
   {
    "agent": "Layer 2",
@@ -281,7 +328,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Digital Signature Algorithm (DSA) 188 shown, 188 found; HashiCorp Cloud Platform (HCP) 48 shown, 48 found; secp256k1 54 shown, 54 found."
+   "detail": "Different people in each of four weeks, counted a second way: P-521 56 shown, 56 found; P-256 203 shown, 204 found; Qwen4 35B 46 shown, 45 found."
   },
   {
    "agent": "Layer 2",
@@ -299,7 +346,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
+   "detail": "Ethan Mollick, One Useful Thing's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -311,13 +358,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
+   "detail": "Deep sea water transportation of freight: 45.9% in a year shown, 45.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -335,25 +382,25 @@
    "agent": "Companies",
    "check": "Every signal has its source",
    "status": "pass",
-   "detail": "181 signals compared with the data of the layers."
+   "detail": "187 signals compared with the data of the layers."
   },
   {
    "agent": "Companies",
    "check": "Layers and choices are right",
    "status": "pass",
-   "detail": "170 companies counted again, 0 hidden by the owner."
+   "detail": "175 companies counted again, 0 hidden by the owner."
   },
   {
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Clearfield, Inc.: CLFD shown, CLFD in the SEC's record of Clearfield, Inc.."
+   "detail": "SoftBank Group Corp.: SFTBF shown, SFTBF, SFBQF in the SEC's record of SOFTBANK GROUP CORP.."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "No company listed only outside the US is shown."
+   "detail": "Samsung SDI Co., Ltd.: 006400.KR shown, 006400 in the record of Samsung SDI."
   },
   {
    "agent": "Weekly report",
@@ -389,16 +436,36 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$13.26 recorded, $13.24 shown at the last run, cap $20."
+   "detail": "$13.27 recorded, $13.26 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
    "detail": "$1.28 recorded, $1.28 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The report says most memory-chip direction evidence shows no clear change, but Layer 4 records 8 'worse' against 2 'easing' and sets the way to 'worse'."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-28T02:01:30+00:00",
+   "pass": 64,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [
+    "Hiring"
+   ],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-28T01:49:57+00:00",
    "pass": 64,
