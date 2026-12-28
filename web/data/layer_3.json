@@ -1,14 +1,14 @@
 {
  "layer": 3,
- "run_at": "2026-12-26T01:43:29+00:00",
+ "run_at": "2026-12-28T23:48:22+00:00",
  "sources": {
   "census": {
    "status": "ok",
-   "checked_at": "2026-12-26T01:43:29+00:00"
+   "checked_at": "2026-12-28T23:48:22+00:00"
   },
   "connecticut": {
    "status": "ok",
-   "checked_at": "2026-12-26T01:43:29+00:00"
+   "checked_at": "2026-12-28T23:48:22+00:00"
   }
  },
  "census": {
@@ -3362,9 +3362,9 @@
    {
     "code": "513210",
     "name": "Software Publishers",
-    "before": 50,
+    "before": 51,
     "now": 304,
-    "yoy": 508.0
+    "yoy": 496.1
    },
    {
     "code": "541512",
@@ -3383,9 +3383,9 @@
    {
     "code": "458110",
     "name": "Clothing and Clothing Accessories Retailers",
-    "before": 156,
+    "before": 155,
     "now": 200,
-    "yoy": 28.2
+    "yoy": 29.0
    },
    {
     "code": "484121",
