@@ -16,6 +16,38 @@
   "detail": "9 are new."
  },
  {
+  "at": "2026-12-29T20:02:04+00:00",
+  "layer": 0,
+  "agent": "AI's Picks",
+  "kind": "change",
+  "title": "Monet brought a memo on Modal Motors",
+  "detail": "Sector: Motors and magnets without Chinese rare earths."
+ },
+ {
+  "at": "2026-12-29T20:02:04+00:00",
+  "layer": 0,
+  "agent": "AI's Picks",
+  "kind": "change",
+  "title": "Seurat brought a memo on Autumn Labs",
+  "detail": "Sector: Warehouse and Factory Manipulation Robotics."
+ },
+ {
+  "at": "2026-12-29T20:02:04+00:00",
+  "layer": 0,
+  "agent": "AI's Picks",
+  "kind": "change",
+  "title": "Monet brought a memo on Tensormesh",
+  "detail": "Sector: Memory-saving software for AI inference."
+ },
+ {
+  "at": "2026-12-29T20:02:04+00:00",
+  "layer": 0,
+  "agent": "AI's Picks",
+  "kind": "change",
+  "title": "Seurat brought a memo on Zingage",
+  "detail": "Sector: Home Health Agency Operations Software."
+ },
+ {
   "at": "2026-12-29T19:52:03+00:00",
   "layer": 1,
   "agent": "Hiring",
