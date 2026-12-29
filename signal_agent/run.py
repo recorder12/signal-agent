@@ -411,6 +411,10 @@ def run_picks() -> int:
     if not models.ready or not first or not first.get("papers"):
         print("::error title=AI's Picks::A model key or the data of Layer 1 is missing")
         return 1
+    last = next((r["written_at"] for r in all_picks()), "")
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and last > (now - timedelta(days=4)).isoformat():
+        print(f"::notice title=AI's Picks::The last report is from {last[:10]}, so the next one comes in a week")
+        return 0
     start, start_gemini = models.claude.spent(), models.gemini.spent()
     month = sum(d.get("cost", {}).get("claude", 0) for d in db.picks.find({"at": {"$gte": f"{today:%Y-%m}-01"}}, {"cost": 1}))
     if month >= picks.MONTH_USD or start + picks.RUN_USD / 2 > models.claude.cap * picks.LAST:

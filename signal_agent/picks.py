@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import date, datetime
 
 from . import memo, profile, startups
@@ -131,7 +132,7 @@ def scout(model, second, sectors: list[dict], today: date, get=fetch_start, slee
     raw, proof = _json(reply.text), Proof(Pages(get, 24), found)
     here = lambda x: isinstance(x, dict) and isinstance(x.get("s"), int) and 0 <= x["s"] < len(sectors)
     for x in [x for x in raw.get("facts") or [] if here(x)][:16]:
-        text = _text(x.get("text"), 300)
+        text = _own(_text(x.get("text"), 300))
         if text and _numbers(text) <= _numbers(str(x.get("quote"))) | _numbers(str(x.get("date"))):
             proof.add("facts", text, x, {"text": text, "sector": sectors[x["s"]]["name"]})
         elif text:
@@ -184,11 +185,20 @@ def candidates(firms: list[dict], sectors: list[dict], web: list[dict], profiles
 
 # ---- 3. each analyst decides ----------------------------------------------------------------
 
+# The page marks a judgment already, so the text need not say it again.
+SAID = re.compile(r"^(?:in )?my (?:own )?(?:judge?ment|view|opinion)\s*[:,]\s*|^against the idea:\s*", re.I)
+
+
+def _own(text: str) -> str:
+    text = SAID.sub("", text)
+    return text[:1].upper() + text[1:]
+
+
 def _reasons(v, facts: list[dict], more: str = "", limit: int = 5) -> list[dict]:
     """A reason with facts may only use their numbers. One without facts is the analyst's judgment, and holds no number at all."""
     out = []
     for x in v if isinstance(v, list) else []:
-        text = _text(x.get("text"), 420) if isinstance(x, dict) else ""
+        text = _own(_text(x.get("text"), 420)) if isinstance(x, dict) else ""
         n = memo._facts(x.get("facts"), len(facts)) if text else []
         if text and _numbers(text) <= _numbers(" ".join(facts[i - 1]["text"] for i in n) + " " + more):
             out.append({"text": text, "facts": n, "kind": "judgment" if not n else "web" if any(facts[i - 1]["kind"] == "web" for i in n) else "data"})

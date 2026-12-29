@@ -21,14 +21,17 @@ const W = {
     how: "만드는 방법", older: "지난 보고서", raised: "추가 투자 유치", when: "작성", through: "데이터 기준일", firm: "회사", picked: "추천일", then: "당시 의견", since: "그 뒤", print: "인쇄 또는 PDF 저장", all: "모든 보고서" },
 };
 type Lang = "en" | "ko";
+const end = (x: string) => (/[.!?…]$/.test(x) ? x : `${x}.`);
+// The first report said it in words too, next to the mark.
+const own = (x: string) => { const y = x.replace(/^(?:in )?my (?:judgment|view)\s*[:,]\s*|^against the idea:\s*|^(?:제|나의|내) (?:판단|생각|견해|의견)(?:으로는|에는|에서는|로는)?\s*[:,]\s*/i, ""); return y[0].toUpperCase() + y.slice(1); };
 
 export function PicksView({ r, memos, track, older }: { r: PickReport; memos: string[]; track: Track[]; older: { id: string; date: string; names: string[] }[] }) {
   const both = Object.keys(r.ko ?? {}).length > 0;
   const [lang, setLang] = useState<Lang>("en");
   const w = W[lang], t = (x: string) => (lang === "ko" ? r.ko[x] ?? x : x);
-  const Reasons = ({ a, rows }: { a: Analyst; rows: Reason[] }) => <ul className="reasons">{rows.map((x) => <li key={x.text}><span className={`from f-${x.kind}`}>{FROM[lang][x.kind]}</span><span><Hot>{t(x.text)}</Hot> <span className="refs">{x.facts.map((n) => <a key={n} href={`#${a.id}-${n}`} title={t(a.facts[n - 1]?.text ?? "")}>{n}</a>)}</span></span></li>)}</ul>;
+  const Reasons = ({ a, rows }: { a: Analyst; rows: Reason[] }) => <ul className="reasons">{rows.map((x) => <li key={x.text}><span className={`from f-${x.kind}`}>{FROM[lang][x.kind]}</span><span><Hot>{own(t(x.text))}</Hot> <span className="refs">{x.facts.map((n) => <a key={n} href={`#${a.id}-${n}`} title={t(a.facts[n - 1]?.text ?? "")}>{n}</a>)}</span></span></li>)}</ul>;
   return (
-    <article className="picks" lang={lang}>
+    <div className="picks" lang={lang}>
       <section className="lead">
         <h1>{w.title}</h1><p>{w.about}</p>
         <p className="note">{w.when} {shortDate(r.written_at.slice(0, 10))}, {w.through} {shortDate(r.through)}</p>
@@ -38,9 +41,9 @@ export function PicksView({ r, memos, track, older }: { r: PickReport; memos: st
       </section>
       <section><div className="head"><h2>{w.memos}</h2><p className="note">{w.memosNote}</p></div>
         <div className="brought">{r.picks.map((p) => (
-          <article key={p.company} className={`pick who-${p.by}`}><p className="tags-row"><span className="name-tag">{w.by} {NAME[p.by]}</span>{p.also && <span className="soft">{w.also} {NAME[p.also]}</span>}</p>
-            <h3><Link href={`/memos/${p.company}`}>{p.name}</Link>{p.stage && <span className="tag solid">{p.stage.name}</span>}</h3><p className="soft">{t(p.does)}. {t(p.sector)}</p><p>{t(p.why)}</p>
-            <dl className="views">{p.views.map((v) => <div key={v.analyst}><dt>{NAME[v.analyst]}</dt><dd><b className={`tag s-${v.final}`}>{STANCE[lang][v.final]}</b> {t(v.line)}</dd></div>)}</dl>
+          <article key={p.company} className={`brought-one who-${p.by}`}><p className="tags-row"><span className="name-tag">{w.by} {NAME[p.by]}</span>{p.also && <span className="soft">{w.also} {NAME[p.also]}</span>}</p>
+            <h3><Link href={`/memos/${p.company}`}>{p.name}</Link>{p.stage && <span className="tag solid">{p.stage.name}</span>}</h3><p className="soft">{end(t(p.does))} {t(p.sector)}</p><p>{t(p.why)}</p>
+            <dl className="two-views">{p.views.map((v) => <div key={v.analyst}><dt>{NAME[v.analyst]}</dt><dd><b className={`tag s-${v.final}`}>{STANCE[lang][v.final]}</b> {t(v.line)}</dd></div>)}</dl>
             <p className="foot">{memos.includes(p.memo) ? <Link className="more main" href={`/memo/${p.memo}`}>{w.read}</Link> : <span className="soft">{w.off}</span>}</p></article>))}</div>
         {r.stopped && <p className="note">{t(r.stopped)}</p>}
         {r.dropped.length > 0 && <details className="when"><summary><u>{w.dropped}: {r.dropped.length}</u></summary><ul>{r.dropped.map((d) => <li key={d.by + d.name}><b>{d.name}</b> ({NAME[d.by]}): {t(d.why)}</li>)}</ul></details>}</section>
@@ -48,11 +51,11 @@ export function PicksView({ r, memos, track, older }: { r: PickReport; memos: st
         <div key={a.id} className={`partner who-${a.id}`}><h3 className="name-tag">{a.name}</h3>{a.sectors.map((s, i) => (
           <details key={s.name} className="sector" open={i === 0}><summary><b>{t(s.name)}</b><span className="soft">{SURE[lang][s.confidence]}</span><span className="line">{t(s.line)}</span></summary>
             <h4>{w.why}</h4><Reasons a={a} rows={s.why} />{s.against.length > 0 && <><h4>{w.against}</h4><Reasons a={a} rows={s.against} /></>}
-            <h4>{w.firms}</h4><ul className="in-it">{s.companies.map((c) => <li key={c.id}><b>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</b> <span className="soft">{t(c.does)}{c.raised > 0 && <>. <mark>{dollars(c.raised)}</mark></>}{c.batch && `. YC ${c.batch}`}{c.web && `. ${w.web}`}</span><br />{t(c.why)}</li>)}</ul></details>))}</div>))}</div></section>
+            <h4>{w.firms}</h4><ul className="in-it">{s.companies.map((c) => <li key={c.id}><b>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</b> <span className="soft">{end(t(c.does))}{c.raised > 0 && <> <mark>{dollars(c.raised)}</mark></>}{c.batch && ` YC ${c.batch}`}{c.web && ` (${w.web})`}</span><br />{t(c.why)}</li>)}</ul></details>))}</div>))}</div></section>
       <section><div className="head"><h2>{w.record}</h2><p className="note">{w.recordNote}</p></div><div className="scroll"><table className="left record"><thead><tr><th>{w.firm}</th><th>{w.picked}</th><th>{w.then}</th><th>{w.since}</th></tr></thead><tbody>
         {track.map((x) => <tr key={x.id + x.date}><td><Link href={`/memos/${x.id}`}><b>{x.name}</b></Link><small>{NAME[x.by]}{x.also && `, ${NAME[x.also]}`}</small></td><td>{shortDate(x.date)}</td><td><span className={`tag s-${x.stance}`}>{STANCE[lang][x.stance]}</span></td>
           <td>{x.raised > 0 && <><mark>{dollars(x.raised)}</mark> {w.raised}. </>}{x.news ? <><Kind k={x.news.kind} /> <a href={x.news.url}>{x.news.title}</a> <small>{shortDate(x.news.date)}</small></> : !x.raised && <span className="soft">{w.none}</span>}</td></tr>)}</tbody></table></div></section>
-      {r.analysts.map((a) => <details key={a.id} className="fold sources"><summary><h2>{w.facts}: {a.name}</h2><span className="side">{a.facts.length}</span></summary><div className="inside"><ol className="facts">{a.facts.map((f) => <li key={f.n} id={`${a.id}-${f.n}`}><b>{f.n}</b><div>{t(f.text)} {f.kind === "data" ? <Link href={f.url}>Signal Agent</Link> : <a href={f.url}>{siteOf(f.url)}</a>}{f.state === "closed" && <span className="soft"> {w.closed}</span>}</div></li>)}</ol></div></details>)}
+      {r.analysts.map((a) => <details key={a.id} className="fold sources"><summary><h2>{w.facts}: {a.name}</h2><span className="side">{a.facts.length}</span></summary><div className="inside"><ol className="facts">{a.facts.map((f) => <li key={f.n} id={`${a.id}-${f.n}`}><b>{f.n}</b><div>{own(t(f.text))} {f.kind === "data" ? <Link href={f.url}>Signal Agent</Link> : <a href={f.url}>{siteOf(f.url)}</a>}{f.state === "closed" && <span className="soft"> {w.closed}</span>}</div></li>)}</ol></div></details>)}
       <details className="fold"><summary><h2>{w.how}</h2></summary><div className="inside">{lang === "ko" ? <>
         <p>두 분석가는 같은 숫자를 보지만 따로 일하고, 서로 다른 눈으로 봅니다. 먼저 이 사이트의 데이터와 자신의 지식으로 섹터 후보를 냅니다. 그다음 Claude Haiku가 웹에서 찬성과 반대 근거, 그리고 회사를 찾습니다. 프로그램은 스타트업 목록에서 맞는 회사를 찾습니다. 이번 주에 살펴본 회사는 {r.analysts.map((a) => `${a.name} ${a.looked_at.companies}곳`).join(", ")}입니다.</p>
         <p>숫자는 근거로 단 사실에 있어야만 남습니다. 사실이 없는 문장은 “AI의 판단”으로 표시하고 숫자를 쓸 수 없습니다. 웹의 사실은 인용문이 실제 페이지에 있는지 프로그램이 확인합니다. {r.check.sentences}개 문장 중 {r.check.removed}개를 지웠습니다.</p>
@@ -61,5 +64,5 @@ export function PicksView({ r, memos, track, older }: { r: PickReport; memos: st
         <p>A number stays only if it stands in the facts that the reason names. A reason without a fact is marked as judgment and may hold no number. For facts from the web, code opens the page and looks for the words. {r.check.removed} of {r.check.sentences} sentences were removed.</p>
         <p>An analyst can change its mind after the research, so a company that was brought can still end with “Pass”. These are judgments of AI models and not advice to invest.</p></>}</div></details>
       {older.length > 0 && <section className="noprint"><h2>{w.older}</h2><ul className="reports">{older.map((o) => <li key={o.id}><Link href={`/picks/${o.id}`}>{shortDate(o.date)}</Link><span>{o.names.join(", ")}</span></li>)}</ul></section>}
-    </article>);
+    </div>);
 }

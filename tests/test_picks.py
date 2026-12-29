@@ -22,7 +22,7 @@ FOUND = {"facts": [{"s": 0, "text": "Acme Robotics raised $5 million.", "url": S
 
 def choice(*picked, **k):
     one = lambda n: {"name": f"Sector {n}", "line": "Bakers buy arms.", "confidence": "medium", "companies": [{"c": c, "why": "Worth a look."} for c in ("c1", "c2", "c3", "c777")],
-                     "why": [{"text": "101 papers in 4 weeks.", "facts": [2]}, {"text": "Bakers will not go back.", "facts": []}, {"text": "The market is 77 billion.", "facts": []}, {"text": "There are 500 papers.", "facts": [2]}], "against": [{"text": "Large firms can copy it.", "facts": []}]}
+                     "why": [{"text": "101 papers in 4 weeks.", "facts": [2]}, {"text": "My judgment: bakers will not go back.", "facts": []}, {"text": "The market is 77 billion.", "facts": []}, {"text": "There are 500 papers.", "facts": [2]}], "against": [{"text": "Large firms can copy it.", "facts": []}]}
     return {"headline": "Arms go to work", "sectors": [one(1), one(2), one(3)], "picks": [{"c": c, "why": "It could be large."} for c in picked]} | k
 
 

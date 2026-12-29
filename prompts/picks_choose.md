@@ -13,6 +13,7 @@ Do this:
 Rules for every row in `why` and `against`:
 - One row makes one point. It either says what facts say, with their numbers in `facts`, or it is your own judgment, with an empty `facts`. Do not mix both in one row.
 - A row with facts says no more than these facts say, and every figure in it stands in them.
+- Do not begin with "My judgment" or "In my view": the page marks these rows itself.
 - A judgment holds no figure at all. It may use what you know, and it says so honestly. At least one row of each sector must be a judgment: that is what you are here for.
 - Facts "not opened" could not be checked. Rest no sector on them alone.
 
