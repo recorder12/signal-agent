@@ -1,16 +1,32 @@
 {
- "at": "2026-12-29T03:09:46+00:00",
- "pass": 70,
- "fail": 2,
+ "at": "2026-12-29T03:21:54+00:00",
+ "pass": 71,
+ "fail": 1,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
-  "by": null,
+  "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Claude gave no usable verdict (KeyError), so only the measured checks below were made.",
-  "findings": [],
-  "orders": []
+  "summary": "Almost everything published checks out against the sources: counts, dates, and quotes all match, and the budget is under cap. Layer 4 cannot read the SEC companies source (HTTP 500), so its companies evidence is stale from 2026-12-27 and the weekly report's memory-chip company count depends on it. That is a gap to fix, not a wrong published number.",
+  "findings": [
+   {
+    "agent": "Layer 4",
+    "problem": "The SEC companies source has failed with HTTP 500 across the last several runs and was last read 2026-12-27, yet the published bottleneck company counts still draw on it.",
+    "serious": false
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The headline memory-chip claim of 21 companies relies on Layer 4's stale companies source, and the report does not say so.",
+    "serious": false
+   }
+  ],
+  "orders": [
+   {
+    "agent": "Layer 4",
+    "why": "Companies source returns HTTP 500; a fresh run may read it now."
+   }
+  ]
  },
  "checks": [
   {
@@ -23,7 +39,7 @@
    "agent": "Startups",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T02:52 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-29T03:12 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Companies",
@@ -89,7 +105,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 6 hours ago."
   },
   {
    "agent": "Funding",
@@ -113,7 +129,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 6 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -125,7 +141,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -137,7 +153,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -149,7 +165,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "120 entries compared with GitHub's record."
+   "detail": "122 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -167,13 +183,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-09-07, picked at random: 8,089 papers stored, 8,089 at arXiv."
+   "detail": "Week of 2025-12-29, picked at random: 3,709 papers stored, 3,708 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Camera trajectory 62 shown, 62 found; Gripper 137 shown, 137 found; 3D geometry 83 shown, 83 found; View consistency 44 shown, 44 found; Epoch astrometry 43 shown, 43 found."
+   "detail": "Counted again a second way: Dexterous hand 57 shown, 57 found; Video large language model (Video LLM) 43 shown, 43 found; Action model 404 shown, 404 found; Neon 52 shown, 52 found; Graviton 96 shown, 96 found."
   },
   {
    "agent": "Layer 1",
@@ -185,7 +201,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CV, spatial localization: 20 shown, 20 found; cs.CV, motion capture: 32 shown, 32 found; astro-ph, astrometric orbit: 23 shown, 23 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found; astro-ph, Grace Roman Space: 21 shown, 21 found; cs.RO, verifier: 27 shown, 27 found."
+   "detail": "42 fields. cs, ACL2: 16 shown, 16 found; math.AP, manifold: 69 shown, 69 found; cs.IT, minimax: 12 shown, 12 found; cs.LG, Training trajectory: 15 shown, 15 found; quant-ph, magnet: 17 shown, 17 found; math, cokernel: 23 shown, 23 found."
   },
   {
    "agent": "Cross-check",
@@ -227,7 +243,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -239,7 +255,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-14: 233 stored, 233 at SEC."
+   "detail": "2026-12-17: 255 stored, 255 at SEC."
   },
   {
    "agent": "Funding",
@@ -257,7 +273,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Software Development, Childcare, Medical Technician, Data & Analytics."
+   "detail": "Counted again from Indeed's file: Human Resources, Industrial Engineering, Scientific Research & Development, Education & Instruction."
   },
   {
    "agent": "Hiring",
@@ -275,13 +291,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-02-13, picked at random: 8,110 stored, 8,110 in USPTO's search."
+   "detail": "2026-02-12, picked at random: 6,481 stored, 6,479 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Integrated circuit structure 36 shown, 36 found; Language model 492 shown, 492 found."
+   "detail": "Counted again a second way: Client device 217 shown, 217 found; Imaging system 132 shown, 132 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found; Alkali metal salt 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
@@ -293,7 +309,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Ed448 40 shown, 40 found; Allstate 51 shown, 51 found; HashiCorp Cloud Platform (HCP) 52 shown, 52 found."
+   "detail": "Different people in each of four weeks, counted a second way: X25519 62 shown, 65 found; X25519MLKEM768 40 shown, 40 found; ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found."
   },
   {
    "agent": "Layer 2",
@@ -311,7 +327,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Scott Aaronson's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
@@ -323,13 +339,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Russet potatoes: 106.6% in a year shown, 106.6% at the government's other service."
+   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
+   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -359,31 +375,31 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "NextDecade Corp: NEXT shown, NEXT in the SEC's record of NextDecade Corp."
+   "detail": "Alibaba Group: BABA shown, BABA, BABAF, BBAAY in the SEC's record of Alibaba Group Holding Ltd."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Samsung Electronics: 005930.KR shown, 005930, 005935, SMSN, SMSNN, SSU, SSUN in the record of Samsung Electronics."
+   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Gigaverse Games, picked at random: $2,000,000 shown for 2025-10-16, $2,000,000 in the SEC form of Gigaverse Games Inc.."
+   "detail": "Alivo, picked at random: $1,110,000 shown for 2025-01-10, $1,110,000 in the SEC form of Alivo, Inc.."
   },
   {
    "agent": "Startups",
    "check": "The follow list is right",
    "status": "pass",
-   "detail": "3 followed, 0 chosen and 0 stopped by the owner."
+   "detail": "7 followed, 0 chosen and 0 stopped by the owner."
   },
   {
    "agent": "Startups",
    "check": "Every followed company was looked at",
    "status": "pass",
-   "detail": "0 of 3 wait for more than two weeks."
+   "detail": "0 of 7 wait for more than two weeks."
   },
   {
    "agent": "Startups",
@@ -394,14 +410,14 @@
   {
    "agent": "Memos",
    "check": "Both partners were really asked",
-   "status": "fail",
-   "detail": "2 memos in 60 days. Receipts of views and answers: Claude Opus 1 and 1, Gemini Neon 1 and 1."
+   "status": "pass",
+   "detail": "1 memos in 60 days. Receipts of views and answers: Claude Opus 1 and 1, Gemini Neon 1 and 1."
   },
   {
    "agent": "Memos",
    "check": "Private memos stay private",
    "status": "pass",
-   "detail": "2 memos, 0 made public by the owner, 0 on the open site."
+   "detail": "1 memos, 0 made public by the owner, 0 on the open site."
   },
   {
    "agent": "Weekly report",
@@ -437,16 +453,29 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$15.91 recorded, $15.37 shown at the last run, cap $20."
+   "detail": "$15.96 recorded, $15.76 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.56 recorded, $1.56 shown at the last run, cap $20."
+   "detail": "$1.57 recorded, $1.56 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T03:21:54+00:00",
+   "pass": 71,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T03:09:46+00:00",
    "pass": 70,
@@ -1506,20 +1535,6 @@
    "fail": 3,
    "unknown": 0,
    "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T15:53:18+00:00",
-   "pass": 19,
-   "fail": 3,
-   "unknown": 0,
-   "waiting": 4,
    "problems": [
     "Cross-check: Reasons fit the evidence",
     "Cross-check: Claude found a problem",
