@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T23:48:46+00:00",
+ "at": "2026-12-29T00:00:13+00:00",
  "pass": 63,
  "fail": 1,
  "unknown": 0,
@@ -8,18 +8,23 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost every check passes, and the counts, prices, filings and budget spot-checks matched their sources. Layer 4's companies source has returned HTTP 500 since 20:03 UTC, so its shortage company evidence dates from 27 December and is not refreshed. Treat the shortage view as partly stale until that source is read again.",
+  "summary": "Almost every check passes, and the counts and figures I could compare against outside records match. Layer 4 cannot read the SEC companies source (HTTP 500, failing across repeated runs), so its company-based shortage evidence dates from 27 December and is not refreshed. The published data is not wrong, but it is stale in that part.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The companies source has failed with HTTP 500 in every run since 20:03 UTC on 28 December, so the company evidence in the shortage view is from 27 December.",
+    "problem": "The companies source has returned HTTP 500 on every run since 27 December, and restarts have not fixed it, so its company evidence is a day old.",
+    "serious": false
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The report says 22 companies report memory-chip shortages, but Layer 4's data counts 21 for the same bottleneck, a small mismatch that the report's own number check did not catch.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Layer 4",
-    "why": "Companies source still fails with HTTP 500; a fresh run may succeed if the server recovers."
+    "why": "Companies source still returns HTTP 500; retry the run to refresh it."
    }
   ]
  },
@@ -28,13 +33,13 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Companies",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-28T01:49 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-28T23:56 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 4",
@@ -52,7 +57,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -76,7 +81,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Hiring",
@@ -148,7 +153,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "115 entries compared with GitHub's record."
+   "detail": "116 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -166,13 +171,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-05-05, picked at random: 4,836 papers stored, 4,836 at arXiv."
+   "detail": "Week of 2026-06-22, picked at random: 7,031 papers stored, 7,030 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Gaia 342 shown, 344 found; Keyframe 107 shown, 107 found; Brown dwarf 54 shown, 54 found; segmentation model 91 shown, 91 found; GPT-6.2 53 shown, 53 found."
+   "detail": "Counted again a second way: Neon 52 shown, 52 found; Brown dwarf 54 shown, 54 found; Graviton 96 shown, 96 found; Astrometry 135 shown, 135 found; Video large language model (Video LLM) 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -184,7 +189,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CV, motion capture: 32 shown, 32 found; quant-ph, tensor product: 27 shown, 27 found; cs.LG, multimodal model: 16 shown, 16 found; astro-ph.SR, Black hole: 39 shown, 39 found; astro-ph.SR, Astrometry: 47 shown, 47 found; math, Three-sphere: 20 shown, 20 found."
+   "detail": "42 fields. gr-qc, De Sitter spacetime: 13 shown, 13 found; gr-qc, Numerical relativity simulation: 15 shown, 15 found; cond-mat, Wannier: 42 shown, 42 found; math.NA, manufactured solution: 14 shown, 14 found; cs.CV, target frame: 19 shown, 19 found; astro-ph, rp spectra: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -238,7 +243,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-14: 233 stored, 233 at SEC."
+   "detail": "2026-12-01: 203 stored, 204 at SEC."
   },
   {
    "agent": "Funding",
@@ -256,7 +261,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Marketing, Media & Communications, Human Resources, Sales."
+   "detail": "Counted again from Indeed's file: Legal, Physicians & Surgeons, Security & Public Safety, Construction."
   },
   {
    "agent": "Hiring",
@@ -274,13 +279,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-04-03, picked at random: 6,271 stored, 6,271 in USPTO's search."
+   "detail": "2026-04-23, picked at random: 6,463 stored, 6,463 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Language model 492 shown, 492 found; Voltage regulator 34 shown, 34 found; Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; Client device 217 shown, 217 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found."
   },
   {
    "agent": "Layer 2",
@@ -292,13 +297,13 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: endometriosis 39 shown, 39 found; NemoChonk 49 shown, 49 found; ML-KEM 114 shown, 115 found."
+   "detail": "Different people in each of four weeks, counted a second way: GPT-6.3 Astra 98 shown, 98 found; C-22 62 shown, 62 found; Qwen4-35B-A3B 122 shown, 125 found."
   },
   {
    "agent": "Layer 2",
    "check": "Wikipedia readers are right",
    "status": "pass",
-   "detail": "Post-quantum cryptography: 159,838 readers in four weeks shown, 159,042 at Wikipedia."
+   "detail": "Post-quantum cryptography: 159,838 readers in four weeks shown, 159,838 at Wikipedia."
   },
   {
    "agent": "Layer 2",
@@ -310,7 +315,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Ethan Mollick, One Useful Thing's post was opened again and searched for “GPT-6.3 Astra”."
+   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -322,13 +327,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
+   "detail": "Electronic computers and computer equipment: 29.4% in a year shown, 29.4% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -346,25 +351,25 @@
    "agent": "Companies",
    "check": "Every signal has its source",
    "status": "pass",
-   "detail": "187 signals compared with the data of the layers. Not there now: CarMax, Carvana, fal - Features & Labels, Inc.."
+   "detail": "203 signals compared with the data of the layers."
   },
   {
    "agent": "Companies",
    "check": "Layers and choices are right",
    "status": "pass",
-   "detail": "175 companies counted again, 0 hidden by the owner."
+   "detail": "187 companies counted again, 0 hidden by the owner."
   },
   {
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Sonos Inc: SONO shown, SONO in the SEC's record of Sonos Inc."
+   "detail": "Strawberry Fields REIT, Inc.: STRW shown, STRW in the SEC's record of Strawberry Fields REIT, Inc.."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
+   "detail": "Samsung Electronics: 005930.KR shown, 005930, 005935, SMSN, SMSNN, SSU, SSUN in the record of Samsung Electronics."
   },
   {
    "agent": "Weekly report",
@@ -400,7 +405,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$13.93 recorded, $13.92 shown at the last run, cap $20."
+   "detail": "$13.94 recorded, $13.93 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -410,6 +415,18 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T00:00:13+00:00",
+   "pass": 63,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-28T23:48:46+00:00",
    "pass": 63,
@@ -1484,25 +1501,6 @@
     "Cross-check: Claude found a problem",
     "Cross-check: Claude found a problem",
     "Layer 1: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T14:58:35+00:00",
-   "pass": 17,
-   "fail": 8,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Layer 1: Keyword counts by field are right",
-    "Cross-check: Reasons fit the evidence",
-    "Layer 1: Claude found a problem",
-    "Cross-check: Claude found a problem",
-    "Layer 1: Claude found a problem",
-    "Layer 1: Claude found a problem",
-    "Layer 1: Claude found a problem",
-    "Cross-check: Claude found a problem"
    ],
    "restarted": [],
    "verdict": "careful"
