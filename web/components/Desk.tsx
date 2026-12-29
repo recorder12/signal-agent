@@ -216,7 +216,7 @@ export function Desk({ usage, companies }: { usage: Usage; companies: { name: st
   const reload = useCallback(() => { call<Lists>("lists").then((r) => { setLists(r); setTrouble(""); }, (e) => setTrouble(e.message)); }, []);
   useEffect(reload, [reload]);
   return <>
-    <section className="lead"><div className="head"><h1>Admin</h1><button type="button" className="more" onClick={() => call("logout", {}).finally(() => window.location.reload())}>Sign out</button></div>
+    <section className="lead"><h1>Admin</h1>
       <p>Start an agent, change what the AI is told and which model answers, and go back to an older version.</p>
       <p className="note">Claude {usd(usage.claude.spent)} of ${usage.claude.cap} this month{usage.claude.mode === "economy" ? ", so the agents choose the cheapest model" : ""}. Gemini {usd(usage.gemini.spent)} of ${usage.gemini.cap}. The caps cannot be changed here.</p>
       {trouble && <p className="down" role="alert">{trouble}</p>}</section>

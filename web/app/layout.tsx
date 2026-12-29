@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-semi-condensed";
+import { Account } from "@/components/Account";
 import { Arrive } from "@/components/Arrive";
 import { Finder } from "@/components/Finder";
 import { Tabs } from "@/components/Tabs";
@@ -23,6 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <header className="top">
           <Link href="/" className="brand">Signal Agent</Link>
           <Finder count={without(companies?.companies ?? [], startups?.companies ?? []).length + (startups?.count.companies ?? 0)} />
+          <Account />
           <Tabs />
         </header>
         <main>{children}</main>

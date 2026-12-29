@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { COOKIE, enter, foreign, give, missing, say, session } from "@/lib/admin";
+import { COOKIE, HINT, enter, foreign, give, missing, say, session } from "@/lib/admin";
 
 export async function POST(request: Request) {
   const no = foreign(request);
@@ -12,6 +12,8 @@ export async function POST(request: Request) {
     return answer === "wait" ? say("Too many wrong passwords. Try again in 15 minutes.", 429) : say("The password is not right.", 401);
   }
   const s = session();
-  (await cookies()).set(COOKIE, s.value, { httpOnly: true, secure: process.env.NODE_ENV === "production" && !process.env.GITHUB_API, sameSite: "strict", path: "/", maxAge: s.maxAge });
+  const how = { secure: process.env.NODE_ENV === "production" && !process.env.GITHUB_API, sameSite: "strict" as const, path: "/", maxAge: s.maxAge }, jar = await cookies();
+  jar.set(COOKIE, s.value, { ...how, httpOnly: true });
+  jar.set(HINT, "1", how);
   return give({ ok: true });
 }

@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 const API = process.env.GITHUB_API ?? "https://api.github.com";
 const REPO = `${API}/repos/recorder12/signal-agent`;
 export const COOKIE = "signal-admin";
+// Only tells the page to ask if the owner is signed in, so that visitors cost no request. It opens nothing.
+export const HINT = "signal-owner";
 const HOURS = 12;
 const TRIES = 8, WAIT = 15 * 60_000;
 
