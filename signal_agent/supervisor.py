@@ -24,17 +24,18 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import communities, companies, filings, hiring, layer_3, report, shortage, trends, uspto
+from . import communities, companies, filings, hiring, layer_3, profile, report, shortage, startups, trends, uspto
 from .budget import task_name
 from .crosscheck import (AGREED, AGREED_AFTER_DEBATE, DISPUTED, NO_REASON, NO_RESULT, Candidate, Verdict, load_prompt, quote_exists,
                          same_answer)
 from .phrases import STOP, fields_of
+from .pricing import NEON, OPUS
 from .tasks import TASKS
 from .web import SourceError, fetch, fetch_start
 
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
-AGENTS = {"Companies": ("companies.yml", timedelta(hours=26)), "Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
+AGENTS = {"Startups": ("startups.yml", timedelta(hours=26)), "Companies": ("companies.yml", timedelta(hours=26)), "Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
           "Weekly report": ("report.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3", 4: "Layer 4"}
 SLACK = timedelta(minutes=2)
@@ -445,6 +446,63 @@ def check_companies(notes: Notes, data: dict | None, layers: list[dict | None], 
     notes.attempt(name, "Listings outside the US are right", foreign)
 
 
+def check_startups(notes: Notes, data: dict | None, pages: dict[str, dict], kept, get=fetch_start, pick=random.sample) -> None:
+    name = "Startups"
+    if not data:
+        notes.add(name, "Raises match the SEC", WAITING, "The list of startups has not published yet.")
+        return
+    rows = data["companies"]
+
+    def raises():
+        r = pick([r for r in rows if r.get("raises")], 1)[0]
+        day, sold, number = r["raises"][0]
+        text = get(f"{filings.BASE}/edgar/data/{r['cik']}/{number.replace('-', '')}/primary_doc.xml", 2_000_000).decode("utf-8", "replace")
+        real = int(float((re.search(r"<totalAmountSold>\s*([\d.]+)", text) or [None, "0"])[1]))
+        firm = html.unescape((re.search(r"<entityName>\s*([^<]*?)\s*</entityName>", text) or [None, ""])[1])
+        return real == sold and companies.plain(r["name"]).split()[0] in companies.plain(firm), f"{r['name']}, picked at random: ${sold:,} shown for {day}, ${real:,} in the SEC form of {firm}."
+    notes.attempt(name, "Raises match the SEC", raises)
+    chosen = startups.choices()
+    on = {companies.plain(p["name"]) for p in pages.values() if p["followed"]} | {companies.plain(x["name"]) for x in data["followed"]}
+    wrong = [n for n in chosen["stop"] if companies.plain(n.split("|")[0]) in on]
+    lost = [x["name"] for x in data["followed"] if x["by"] == "agent" and not x["page"]]
+    notes.test(name, "The follow list is right", not wrong and not lost and len(data["followed"]) <= data["slots"] + len(chosen["follow"]), f"{len(data['followed'])} followed, {len(chosen['follow'])} chosen and {len(chosen['stop'])} stopped by the owner."
+               + (f" Wrong: {', '.join((wrong + lost)[:5])}." if wrong or lost else ""))
+    late = [p["name"] for p in pages.values() if p["followed"] and datetime.now(timezone.utc).date() - date.fromisoformat(p["looked"]) > timedelta(days=2 * profile.LOOK_DAYS)]
+    notes.test(name, "Every followed company was looked at", len(late) <= len(data["followed"]) * 0.2 or bool(data["did"]["stopped"]), f"{len(late)} of {len(data['followed'])} wait for more than two weeks." + (f" {data['did']['stopped']}." if data["did"]["stopped"] else ""))
+    if not pages:
+        return
+    if kept is None:
+        notes.add(name, "The proof stands on the pages", UNKNOWN, "The database is not connected.")
+        return
+
+    def proof():
+        quotes = [(kept[i]["name"], q) for i in pick(sorted(pages), min(4, len(pages))) if i in kept for q in pick(kept[i]["quotes"], min(1, len(kept[i]["quotes"])))]
+        read = profile.Pages(get)
+        seen = [(n, q, read.text(q["url"])) for n, q in quotes]
+        opened = [(n, q, t) for n, q, t in seen if t is not None]
+        if not opened:
+            return True, "None of the pages picked at random could be opened today."
+        bad = [n for n, q, t in opened if not profile.stands(q["quote"], t)]
+        # A page can change after it was read, so one that no longer holds its words is not yet a failure.
+        return len(bad) <= 1, f"{len(opened)} claims picked at random and their pages opened again. Words not there now: {', '.join(bad) or 'none'}."
+    notes.attempt(name, "The proof stands on the pages", proof)
+
+
+def check_memos(notes: Notes, memos: list[dict] | None, calls: list[dict] | None, public: set[str]) -> None:
+    """Memos are private, so nothing here may name a company."""
+    if memos is None or calls is None:
+        notes.add("Memos", "Both partners were really asked", UNKNOWN, "The database is not connected.")
+        return
+    if not memos:
+        return
+    since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat(timespec="seconds")
+    recent = [m for m in memos if m["at"] >= since]
+    asked = {(t, p): sum(c.get("task") == task_name(load_prompt(t)) and c["model"] == p and not c.get("purpose") for c in calls) for t in ("memo_view", "memo_reply") for p in (OPUS, NEON)}
+    notes.test("Memos", "Both partners were really asked", min(asked.values()) >= len(recent), f"{len(recent)} memos in 60 days. Receipts of views and answers: Claude Opus {asked['memo_view', OPUS]} and {asked['memo_reply', OPUS]}, Gemini Neon {asked['memo_view', NEON]} and {asked['memo_reply', NEON]}.")
+    shown, open_ = {m["_id"] for m in memos if m.get("public")}, public
+    notes.test("Memos", "Private memos stay private", open_ <= shown, f"{len(memos)} memos, {len(shown)} made public by the owner, {len(open_)} on the open site.")
+
+
 def check_reports_saved(notes: Notes, site: set[str], database: set[str] | None) -> None:
     """No report may disappear. The first one was written before reports were also kept in the database."""
     if database is None:
@@ -761,7 +819,7 @@ def check_report(notes: Notes, latest: dict | None, facts: dict | None, pdf: Pat
 TRUST, CAREFUL, DO_NOT = "trust", "careful", "do_not_trust"
 
 
-def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None, short: dict | None = None) -> dict:
+def claims_for(first: dict | None, third: dict | None, latest: dict | None, activity: list[dict], previous: dict | None, filed: dict | None = None, raised: dict | None = None, hired: dict | None = None, patented: dict | None = None, spread: dict | None = None, short: dict | None = None, young: dict | None = None) -> dict:
     out: dict = {"activity_log": activity[:20], "earlier_supervisor_checks": [
         {k: h.get(k) for k in ("at", "fail", "unknown", "problems", "restarted", "verdict")} for h in (previous or {}).get("history", [])[:7]]}
     if first and first.get("papers"):
@@ -802,6 +860,9 @@ def claims_for(first: dict | None, third: dict | None, latest: dict | None, acti
                           "highlights": [{k: h[k] for k in ("name", "state", "industry", "founded", "date", "sold", "why", "usual", "note")} for h in raised["highlights"][:15]]}
     if third:
         out["Layer 3"] = {"run_at": third["run_at"], "sources": third["sources"], "latest_month": (third.get("census") or {}).get("latest_month")}
+    if young:
+        out["Startups"] = {"how_to_read": "Thousands of companies are only listed. Researched ones have a page. `not_found` means that no page was surely about the company, which is an honest answer. `lost` rows failed the proof and are not shown.",
+                           "run_at": young["run_at"], "sources": young["sources"], "count": young["count"], "followed": len(young["followed"]), "places": young["slots"], "did": young["did"]}
     if latest:
         out["Weekly report"] = {"how_to_read": "A record of the moment in written_at. Layers that ran later may show other numbers, and that is not a problem. In reports written before December 28, 2026, evidence with 'no clear change' is evidence that gives no direction."} | {k: latest[k] for k in ("id", "through", "written_at", "headline", "summary", "check")}
     return out
@@ -816,7 +877,7 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         reply = claude.ask(load_prompt("supervisor_verdict"), f"<checks>\n{json.dumps(notes.rows, ensure_ascii=False)}\n</checks>\n"
                            f"<claims>\n{json.dumps(claims, ensure_ascii=False)}\n</claims>", 16_000)
         raw = json.loads(re.search(r"\{.*\}", reply.text, re.S)[0])
-        names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database"}
+        names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database", "Memos"}
         findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
                     for f in raw["findings"] if f.get("agent") in names and f.get("problem")]
         orders = [{"agent": o["agent"], "why": str(o.get("why", ""))[:160]} for o in raw["orders"] if o.get("agent") in AGENTS]
@@ -838,7 +899,7 @@ def summary(notes: Notes, now: datetime, previous: dict | None, restarted: list[
     count = {s: sum(r["status"] == s for r in notes.rows) for s in (PASS, FAIL, UNKNOWN, WAITING)}
     at = now.isoformat(timespec="seconds")
     problems = [f"{r['agent']}: {r['check']}" for r in notes.rows if r["status"] == FAIL]
-    day = {"at": at, **count, "problems": problems, "restarted": restarted, "verdict": (decision or {}).get("verdict")}
+    day = {"at": at, **count, "problems": problems, "restarted": restarted, "verdict": (decision or {}).get("verdict"), "by": (decision or {}).get("by")}
     return {"at": at, **count, "restarted": restarted, "decision": decision, "checks": notes.rows, "history": [day, *(previous or {}).get("history", [])][:90]}
 
 

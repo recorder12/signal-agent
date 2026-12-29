@@ -159,6 +159,18 @@ def company_events(before: dict | None, after: dict) -> list[dict]:
     return out + ([add("check", f"{len(after['companies'])} companies in the search", f"{len(new)} are new.")] if new or not out else [])
 
 
+def startup_events(before: dict | None, after: dict) -> list[dict]:
+    did, old = after["did"], ((before or {}).get("count") or {}).get("companies")
+    add = lambda kind, title, detail="": {"at": after["run_at"], "layer": 0, "agent": "Startups", "kind": kind, "title": title, "detail": detail}
+    names = {"yc": "The Y Combinator list", "sbir": "The list of research grants", "raises": "The stored raises"}
+    out = [add("error", f"{names[k]} could not be read", s.get("message", "")[:120]) for k, s in after["sources"].items() if s["status"] != "ok"]
+    out += [add("change", f"{n['name']}: {n['title']}", f"Dated {n['date']}.") for n in did["news"][:8]]
+    if did["researched"]:
+        out.append(add("change", f"{len(did['researched'])} {'startup' if len(did['researched']) == 1 else 'startups'} researched", ", ".join(did["researched"][:8]) + "."))
+    n = after["count"]["companies"]
+    return out + ([add("check", f"{n:,} startups in the search", f"{len(after['followed'])} are followed.")] if old != n or not out else [])
+
+
 def shortage_events(before: dict | None, after: dict) -> list[dict]:
     at, events, old = after["run_at"], [], {b["name"]: b for b in (before or {}).get("bottlenecks", [])}
 

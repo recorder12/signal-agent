@@ -13,6 +13,7 @@ OPUS = "claude-opus-5-6"
 WEB_SEARCH_USD = 0.01  # for each search Claude makes
 GEMINI_LITE = "gemini-3.5-flash-lite"
 GEMINI_FLASH = "gemini-3.8-flash"
+NEON = "gemini-4-neon"        # checked 2026-12-28
 
 # model -> [(max prompt tokens for this tier, input price, output price)]
 PRICES: dict[str, list[tuple[float, float, float]]] = {
@@ -21,6 +22,7 @@ PRICES: dict[str, list[tuple[float, float, float]]] = {
     OPUS: [(float("inf"), 4.0, 20.0)],
     GEMINI_LITE: [(float("inf"), 0.30, 2.50)],
     GEMINI_FLASH: [(float("inf"), 1.50, 7.50)],
+    NEON: [(float("inf"), 3.0, 15.0)],
 }
 
 

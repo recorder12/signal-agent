@@ -42,8 +42,9 @@ class Examples:
         self.c = collection
 
     def add(self, task: str, provider: str, example: dict) -> None:
-        # Questions of these tasks hold titles that members of communities wrote. They are never stored.
-        if TASKS[task].get("example") or len(example["content"]) > LONGEST:
+        # Questions of these tasks hold titles that members of communities wrote, or a private memo. They are never stored,
+        # because the answer of a test is a file that everyone can open.
+        if TASKS[task].get("example") or TASKS[task].get("private") or len(example["content"]) > LONGEST:
             return
         self.c.update_one({"_id": f"{task}:{provider}"}, {"$push": {"rows": {"$each": [pack(example)], "$slice": -KEEP}}}, upsert=True)
 

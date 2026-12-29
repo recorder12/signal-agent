@@ -1,18 +1,20 @@
-"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | companies | company-review | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch | admin"""
+"""Entry point: python -m signal_agent.run layer-1 | layer-3 | spread | shortage | companies | startups | follow | memo | company-review | filings | funding | hiring | patents | report | load-history | load-patents | supervise | watch | admin"""
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, admin, arxiv, companies, figures, filings, funding, hiring, layer_1, layer_3, papers, patents, phrases, report, shortage, spread, store, study, supervisor, tasks, uspto
+from . import activity, admin, arxiv, companies, figures, filings, funding, hiring, layer_1, layer_3, memo, papers, patents, phrases, profile, report, shortage, spread, startups, store, study, supervisor, tasks, uspto
 from .budget import FULL, Budget, MongoLedger, choose_mode, month_key
 from .crosscheck import CrossChecker
 from .models import Claude, Gemini, ModelError
-from .pricing import GEMINI_LITE, HAIKU, OPUS, SONNET
+from .pricing import GEMINI_LITE, HAIKU, NEON, OPUS, SONNET
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "web" / "data"
@@ -44,6 +46,7 @@ class Models:
             self.haiku, self.sonnet = (tasks.Picked(by_claude(m), by_claude, examples=examples) for m in (HAIKU, SONNET))
             # The supervisor is a model that does none of the work it checks.
             self.opus = tasks.Picked(by_claude(OPUS), by_claude, examples=examples)
+            self.neon = tasks.Picked(by_gemini(NEON), by_gemini, examples=examples)
 
     def save_usage(self) -> None:
         if self.ready:
@@ -273,6 +276,125 @@ def run_companies() -> int:
     return 0
 
 
+def startup_pool(db, today) -> tuple[list[dict], dict, store.MongoDict]:
+    """Every startup in order, the state of the lists, and the box with what is remembered between runs."""
+    weeks, box, firms = store.MongoDict(db.raise_weeks), store.MongoDict(db.startup_lists), read("companies.json") or {"companies": []}
+    keys = sorted(d["_id"] for d in db.raise_weeks.find({}, {"_id": 1}))[-startups.WEEKS:]
+    counts: dict[str, int] = {}
+    for d in db.patents.aggregate([{"$match": {"who": {"$exists": True}}}, {"$group": {"_id": "$who", "n": {"$sum": 1}}}]):
+        counts[companies.plain(d["_id"])] = counts.get(companies.plain(d["_id"]), 0) + d["n"]
+    # A raise stands in the same SEC form that this list starts from, so it is not a second sign.
+    named = {companies.plain(c["name"]): sorted({s["layer"] for s in c["signals"] if s["kind"] not in ("Raise", "New company")}) for c in firms["companies"]}
+    known = store.MongoDict(db.companies)
+    listed = {int(k) for k in known["listed"]} if "listed" in known else set()
+    topics = startups.themes(read("layer_1.json"), read("spread.json"), read("patents.json"), read("shortage.json"))
+    rows, state = startups.collect(box["state"] if "state" in box else {}, {k: weeks[k] for k in keys}, box, counts, {k: v for k, v in named.items() if v}, topics, listed,
+                                   {companies.plain(n) for n in companies.review()["hidden"]}, today)
+    return rows, state, box
+
+
+def run_startups() -> int:
+    db, now = need_database(), datetime.now(timezone.utc)
+    models, today, previous = Models(db), now.date(), read("startups.json")
+    firms, sources, box = startup_pool(db, today)
+    profiles, state, chosen = store.MongoDict(db.startups), box["state"] if "state" in box else {}, startups.choices()
+    names = {tasks.task_name(tasks.load_prompt(t)): t for t in tasks.TASKS}
+    month = [c for c in calls_of(db, 32, now) if c["at"][:7] == month_key(now)]
+    limit = int(os.environ.get("RESEARCH", "") or profile.RESEARCH_A_RUN)
+    did = profile.run(firms, profiles, state, chosen, startups.find, startups.by_hand, models.haiku if models.ready else None, models.lite if models.ready else None,
+                      profile.spent(month, names), models.claude if models.ready else None, today, research_limit=limit)
+    box["state"] = state
+    kept, by_id, pages = {d["_id"] for d in db.startups.find({}, {"_id": 1})}, {f["id"]: f for f in firms}, {}
+    hidden = {companies.plain(n) for n in companies.review()["hidden"]}
+    for i in sorted(kept):
+        p, mine = profiles[i], state["followed"].get(i)
+        # A page needs proof that it speaks about the right firm. The owner's own choice is shown with a warning.
+        if (p["same"] or mine and mine["by"] == "owner") and companies.plain(p["name"]) not in hidden:
+            pages[i] = profile.public(p, by_id.get(i), mine)
+    folder = DATA / "startup"
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("*.json"):
+        if old.stem not in pages:
+            old.unlink()
+    for i, page in pages.items():
+        write(f"startup/{i}.json", page, None)
+    rows = [startups.row(f, pages.get(f["id"]), state["followed"].get(f["id"])) for f in firms]
+    result = {"run_at": now.isoformat(timespec="seconds"), "sources": sources, "count": startups.count(rows), "slots": profile.SLOTS, "did": did,
+              "followed": [{"id": i, "name": pages[i]["name"] if i in pages else i, "page": i in pages} | x for i, x in sorted(state["followed"].items())], "companies": rows}
+    write("startups.json", result, None)
+    activity.append(DATA / "activity.json", activity.startup_events(previous, result))
+    models.save_usage()
+    bad = {k: s["message"] for k, s in sources.items() if s["status"] != "ok"}
+    print(f"::notice title=Startups::{result['count']}. Followed {len(state['followed'])} of {profile.SLOTS}. Errors: {bad or 'none'}")
+    print(f"::notice title=Research::{ {k: v for k, v in did.items() if k != 'news'} }. News: {[(n['name'], n['date'], n['title']) for n in did['news']][:12]}")
+    print("::notice title=Checks::" + " | ".join(f"{p['name']}: {(p['stage'] or {}).get('name')}, {p['check']['kept']} of {p['check']['rows']}, closed {p['check']['closed']}, same: {p['same'][:60]}" for p in list(pages.values())[-14:]))
+    return 1 if len(bad) == len(sources) else 0
+
+
+def run_follow() -> int:
+    try:
+        done = startups.change_follow(os.environ.get("ACTION", ""), os.environ.get("COMPANIES", ""))
+    except ValueError as e:
+        print(f"::error title=Follow::{e}")
+        return 1
+    print(f"::notice title=Follow::{done}")
+    return 0
+
+
+def run_memo() -> int:
+    """Writes, publishes or withdraws a memo. This log is public and a memo is private, so only numbers may be printed here."""
+    db, now = need_database(), datetime.now(timezone.utc)
+    ask = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs") or {}
+    action, name, request = ask.get("action") or "write", (ask.get("company") or "").strip()[:160], (ask.get("request") or "").strip()[:40]
+    if action in ("publish", "withdraw"):
+        found = db.memos.find_one({"_id": name, "status": "done"})
+        if not found:
+            print("::error title=Memo::There is no such memo")
+            return 1
+        path = DATA / "memos" / f"{name}.json"
+        if action == "publish":
+            write(f"memos/{name}.json", json.loads(found["memo"]), None)
+        elif path.exists():
+            path.unlink()
+        db.memos.update_one({"_id": name}, {"$set": {"public": action == "publish"}})
+        return 0
+    if action != "write" or not name:
+        print("::error title=Memo::Choose what to do, and give a company")
+        return 1
+    key = request or f"{now:%Y%m%d%H%M%S}"
+    note = lambda **k: db.memos.update_one({"_id": f"request:{key}"}, {"$set": {"request": key, "at": now.isoformat(timespec="seconds"), **k}}, upsert=True)
+    note(status="writing", asked=name, message="Reading what is known")
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            models, today = Models(db), now.date()
+            if not models.ready:
+                raise ModelError("A model key is missing")
+            box, profiles = store.MongoDict(db.startup_lists), store.MongoDict(db.startups)
+            firms, _, box = startup_pool(db, today)
+            firm = startups.find(firms, name) or startups.by_hand(name)
+            if firm["id"] not in profiles:
+                note(status="writing", message="Researching the company first")
+                fresh = profile.research(firm, models.haiku, models.lite, today)
+                if not fresh["found"]:
+                    raise ModelError("No page was found that is surely about this company. Give its name and website, such as: Name | https://website")
+                fresh["looked"] = today.isoformat()
+                profile.merge(fresh, profile.from_forms(fresh | {"at": "2000-01-01"}, firm), [], today)
+                profiles[firm["id"]] = fresh
+            note(status="writing", message="Looking for evidence, then the two partners write")
+            made = memo.write(profiles[firm["id"]], firm, models.sonnet if models.full else models.haiku, models.opus, models.neon, models.lite, models.haiku, now)
+            made["id"] = memo.new_id(firm["id"], today, {d["_id"] for d in db.memos.find({}, {"_id": 1})})
+            db.memos.insert_one({"_id": made["id"], "company": firm["id"], "name": made["name"], "at": made["written_at"], "status": "done", "public": False, "stances": [x["final"]["stance"] for x in made["partners"]],
+                                 "memo": json.dumps(made, ensure_ascii=False)})
+            note(status="done", message="Written", memo=made["id"])
+    except Exception as e:  # The reason may hold a name, so it goes to the owner and not into the log.
+        note(status="failed", message=f"{type(e).__name__}: {str(e)[:400]}")
+        print(f"::error title=Memo::It could not be written ({type(e).__name__}). The owner sees the reason on the site.")
+        return 1
+    c = made["check"]
+    print(f"::notice title=Memo::Written. {len(made['facts'])} facts, {c['facts_kept']} of {c['facts_found']} new ones kept, {c['removed']} of {c['sentences']} sentences removed, {len(made['ko'])} texts in Korean, stances agree: {made['agree']}")
+    return 0
+
+
 def run_company_review() -> int:
     try:
         done = companies.change_review(os.environ.get("ACTION", ""), os.environ.get("COMPANIES", ""))
@@ -308,7 +430,7 @@ def run_admin() -> int:
             budgets, chosen = {p: Budget(MongoLedger(db.budget), provider=p, purpose="test") for p in keys}, tasks.choices().get(ask["name"], {})
 
             def model_for(provider: str, wanted: str | None, then: str | None):
-                model = wanted or chosen.get(provider, {}).get("model") or then or {"claude": HAIKU, "gemini": GEMINI_LITE}[provider]
+                model = wanted or chosen.get(provider, {}).get("model") or then or tasks.TASKS[ask["name"]].get("models", {}).get(provider) or {"claude": HAIKU, "gemini": GEMINI_LITE}[provider]
                 if wanted and wanted not in tasks.TASKS[ask["name"]].get(provider, []):
                     raise ValueError("This model is not offered for the task")
                 return Claude(keys["claude"], model, budgets["claude"]) if provider == "claude" else Gemini(keys["gemini"], budgets["gemini"], model)
@@ -337,14 +459,15 @@ def published() -> tuple[dict, dict | None, dict | None, dict | None]:
     spreading = read("spread.json")
     short = read("shortage.json")
     firms = read("companies.json")
-    return {"Companies": firms and firms["run_at"], "Layer 4": short and short["run_at"], "Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
+    young = read("startups.json")
+    return {"Startups": young and young["run_at"], "Companies": firms and firms["run_at"], "Layer 4": short and short["run_at"], "Layer 2": spreading and spreading["run_at"], "Patents": patented and patented["run_at"], "Hiring": hired and hired["run_at"], "Funding": raised and raised["run_at"], "Filings": filed and filed["run_at"], "Layer 1": first and first["run_at"], "Layer 3": third and third["run_at"], "Weekly report": latest and latest["written_at"]}, first, third, latest
 
 
 def ready_agents(db, first: dict | None) -> set[str]:
     if db is None:
         return set()
     # Filings need nothing but the database.
-    always = {"Filings", "Funding", "Hiring", "Layer 2", "Layer 4", "Companies"}
+    always = {"Filings", "Funding", "Hiring", "Layer 2", "Layer 4", "Companies", "Startups"}
     pats = store.MongoDict(db.patent_meta)
     loaded = pats["state"] if "state" in pats else {}
     if loaded.get("rules") == phrases.rules() and loaded.get("words") == patents.patent_words.rules():
@@ -416,6 +539,8 @@ def run_supervisor() -> int:
     short = read("shortage.json")
     supervisor.check_shortage(notes, short)
     supervisor.check_companies(notes, read("companies.json"), [filed, raised, patented, spreading, short])
+    supervisor.check_startups(notes, read("startups.json"), {p.stem: json.loads(p.read_text()) for p in (DATA / "startup").glob("*.json")}, store.MongoDict(db.startups) if db is not None else None)
+    supervisor.check_memos(notes, list(db.memos.find({"status": "done"}, {"memo": 0})) if db is not None else None, calls_of(db, 62, now) if db is not None else None, {p.stem for p in (DATA / "memos").glob("*.json")})
     supervisor.check_reports_saved(notes, {p.stem for p in (DATA / "reports").glob("*.json")}, kept)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed, raised, hired, patented, spreading, short, read("companies.json")) if first and first.get("papers") else None
@@ -426,8 +551,10 @@ def run_supervisor() -> int:
         supervisor.check_spending(notes, read("usage.json"), MongoLedger(db.budget), month_key())
 
     supervisor.check_choices(notes, tasks.CHOICES.read_text(), calls_of(db, 45, now) if db is not None else None)
-    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading, short),
-                                  (models.opus if models.full else models.haiku) if models.ready else None)
+    # The daily verdict is Haiku's. Opus reads everything once a week, which saves about $10 a month for research on startups.
+    weekly = not any((h.get("by") or "").startswith("claude-opus") and supervisor.when(h["at"]) > now - timedelta(days=6, hours=20) for h in (previous or {}).get("history", []))
+    decision = supervisor.verdict(notes, supervisor.claims_for(first, third, latest, log, previous, filed, raised, hired, patented, spreading, short, read("startups.json")),
+                                  (models.opus if models.full and weekly else models.haiku) if models.ready else None)
     # Claude can order a new run of an agent that has published before. Each agent restarts once a day at most.
     ordered = [o["agent"] for o in decision["orders"] if claims.get(o["agent"]) and o["agent"] != "Weekly report"]  # A report is a dated record, not rewritten when numbers move.
     restarted = supervisor.restart(list(dict.fromkeys(late + ordered)), github, previous, now)
@@ -445,7 +572,7 @@ def run_supervisor() -> int:
     return 0
 
 
-JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "companies": run_companies, "company-review": run_company_review, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch, "admin": run_admin}
+JOBS = {"layer-1": run_layer_1, "layer-3": run_layer_3, "spread": run_spread, "shortage": run_shortage, "companies": run_companies, "startups": run_startups, "follow": run_follow, "memo": run_memo, "company-review": run_company_review, "report": run_report, "filings": run_filings, "funding": run_funding, "hiring": run_hiring, "patents": run_patents, "load-patents": run_load_patents, "filing-keywords": run_filing_keywords, "load-history": run_load_history, "supervise": run_supervisor, "watch": run_watch, "admin": run_admin}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

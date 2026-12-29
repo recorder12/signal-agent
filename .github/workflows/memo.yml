@@ -1,0 +1,38 @@
+name: Memo
+run-name: Memo ${{ inputs.request }}
+# Writes an investment memo for the owner. This repository is public and a memo is private:
+# the inputs are read from the event file and never put into the environment, because GitHub prints that in the log.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Write a memo. Publish shows a finished one to everyone, withdraw takes it off the site.
+        type: choice
+        options: [write, publish, withdraw]
+        default: write
+      company:
+        description: The name of the company, or "Name | https://website". For publish and withdraw the number of the memo.
+        required: true
+      request:
+        description: Leave empty. The site uses it to find its run.
+        required: false
+concurrency: { group: memo }
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run memo
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Only a memo that the owner made public is a file.
+      - run: scripts/publish.sh "Public memos changed" web/data/memos

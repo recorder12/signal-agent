@@ -366,8 +366,12 @@ def _words(report: dict) -> list[str]:
 
 
 def korean(report: dict, model, size: int = 3000) -> dict[str, str]:
+    return translate(_words(report), model, size)
+
+
+def translate(todo: list[str], model, size: int = 3000) -> dict[str, str]:
     """{English: Korean}. A translation that changed a number is refused, and that text stays English."""
-    todo, out = _words(report), {}
+    out: dict[str, str] = {}
 
     def ask(part: list[str]) -> None:
         try:

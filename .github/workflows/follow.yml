@@ -1,0 +1,38 @@
+name: Follow a startup
+run-name: ${{ inputs.action }} ${{ inputs.request }}
+# A form for the owner. Only people who can write to this repository see the button.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Follow a company every week, stop, or reset an earlier choice
+        type: choice
+        options: [follow, stop, reset]
+        default: follow
+      companies:
+        description: Names, separated by commas. For one that is not in the search, give "Name | https://website"
+        required: true
+      request:
+        description: Leave empty. The site uses it to find its run.
+        required: false
+concurrency: { group: follow }
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      # The inputs go through the environment, so their text is never run as a command.
+      - run: python -m signal_agent.run follow
+        env:
+          ACTION: ${{ inputs.action }}
+          COMPANIES: ${{ inputs.companies }}
+      - run: scripts/publish.sh "Follow list changed" signal_agent/follow.json
+      - run: gh workflow run startups.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

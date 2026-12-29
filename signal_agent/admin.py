@@ -20,10 +20,15 @@ ROOT = Path(__file__).resolve().parent.parent
 OTHER = {"models": "signal_agent/models.json", "companies": "signal_agent/company_review.json", "keywords": "signal_agent/filing_topics.json"}
 SECRET = re.compile(r"sk-ant-|AIza[\w-]{20}|gh[pousr]_\w{20}|github_pat_|mongodb(\+srv)?://", re.I)
 SHOWN = 6000          # characters of a question or an answer that the page gets
-# Made-up questions for the two tasks whose real ones hold the words of community members.
+# Made-up questions for tasks whose real ones hold the words of community members or a private memo.
+FACTS = '<company>Lumen Weld</company>\n<today>2026-12-28</today>\n<facts>\n[{"n": 1, "topic": "product", "text": "The company says its camera finds bad welds while the robot still welds."}, {"n": 2, "topic": "funding", "text": "Told the SEC on 2026-10-02 that it had sold $4.2 million of shares or debt.", "date": "2026-10-02", "source": "public record"}, {"n": 3, "topic": "traction", "text": "The company says two car part makers use it on 14 lines."}, {"n": 4, "topic": "competition", "text": "A large robot maker sells a weld camera with its own robots."}, {"n": 5, "topic": "team", "text": "The founder led machine vision at a chip equipment firm for eight years."}, {"n": 6, "topic": "why now", "text": "Its own description names machine vision, which this site sees rising in Layer 1.", "source": "signal"}]\n</facts>\n<not_found>\n["Revenue", "Price for each line"]\n</not_found>'
+VIEW = '{"stance": "watch", "confidence": "low", "line": "Come back when a third customer pays.", "for": [{"text": "The founder knows the job.", "facts": [5]}], "against": [{"text": "A large robot maker sells the same with its robots.", "facts": [4]}], "must_be_true": ["It works on robots of every maker"], "change_my_mind": ["A paid order for 100 lines"], "questions": ["What does one line pay a year?"]}'
 MADE_UP = {
     "community_words": '<phrases>\n[{"phrase": "vector database", "example_title": "Show: a small vector database in Rust"}, {"phrase": "last year", "example_title": "What I learned last year"}, {"phrase": "passkey", "example_title": "Passkey support for my home server"}]\n</phrases>',
-    "topics": '<topics>\n[{"n": 0, "name": "Vector database", "what": "A database that finds similar items", "example": "A small vector database in Rust", "communities": ["Hacker News", "Lobsters"], "wikipedia": "Vector database: Type of database that uses vectors"}, {"n": 1, "name": "Signal", "what": "", "example": "Lost signal on my board", "communities": ["KiCad", "Hacker News"], "wikipedia": "Signal: Variation that carries information"}, {"n": 2, "name": "Passkey", "what": "A sign-in without a password", "example": "Passkeys at home", "communities": ["Hacker News"], "wikipedia": "WebAuthn: Web standard for sign-in"}]\n</topics>'}
+    "topics": '<topics>\n[{"n": 0, "name": "Vector database", "what": "A database that finds similar items", "example": "A small vector database in Rust", "communities": ["Hacker News", "Lobsters"], "wikipedia": "Vector database: Type of database that uses vectors"}, {"n": 1, "name": "Signal", "what": "", "example": "Lost signal on my board", "communities": ["KiCad", "Hacker News"], "wikipedia": "Signal: Variation that carries information"}, {"n": 2, "name": "Passkey", "what": "A sign-in without a password", "example": "Passkeys at home", "communities": ["Hacker News"], "wikipedia": "WebAuthn: Web standard for sign-in"}]\n</topics>',
+    "startup_check": '<company>\n{"name": "Lumen Weld", "city": "Detroit", "website": "https://lumenweld.example"}\n</company>\n<rows>\n[{"n": 0, "claim": "Raised Seed, $4,200,000", "quote": "Lumen Weld raised $4.2 million in seed funding to check welds", "page": "Lumen Weld raises seed round"}, {"n": 1, "claim": "Ann Lee is CEO.", "quote": "Ann Lee, an investor in Lumen Weld, said the market is large", "page": "Weld startups to know"}]\n</rows>',
+    "memo_research": '{"company": {"name": "fal", "does": "Runs image and video AI models for developers", "website": "https://fal.ai"}, "today": "2026-12-28", "known": ["fal: Runs image and video AI models for developers."], "not_found_so_far": ["Revenue"]}',
+    "memo_view": FACTS, "memo": FACTS, "memo_reply": f"{FACTS}\n<your_view>\n{VIEW}\n</your_view>\n<other_view>\n{VIEW.replace('watch', 'pass')}\n</other_view>"}
 
 
 def path_of(name: str) -> str:
@@ -89,7 +94,8 @@ def test(name: str, text: str, examples, model_for, wanted: dict[str, str] | Non
     text, now, out, spent = check_text(name, text), load_prompt(name), [], 0.0
     providers = [p for p in ("gemini", "claude") if TASKS[name].get(p)] or ["gemini", "claude"]
     for provider in providers:
-        rows = [{"kind": "ask", "content": MADE_UP[name], "more": [8192], "answer": "", "model": "", "prompt": ""}] if name in MADE_UP else examples.get(name, provider)
+        search = bool(TASKS[name].get("search"))
+        rows = [{"kind": "search" if search else "ask", "content": MADE_UP[name], "more": [4, 9000] if search else [12_000], "answer": "", "model": "", "prompt": ""}] if name in MADE_UP else examples.get(name, provider)
         # A long question or a web search costs more, so one is enough.
         rows = rows[-1:] if TASKS[name].get("search") or rows and len(rows[-1]["content"]) > 60_000 else rows
         for e in rows:

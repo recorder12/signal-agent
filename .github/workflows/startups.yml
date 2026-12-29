@@ -1,0 +1,30 @@
+name: Startups
+on:
+  schedule:
+    - cron: "19 15 * * *" # Every day 15:19 UTC, after the company search
+  push:
+    branches: [main]
+    paths: ["signal_agent/startups.py", "signal_agent/profile.py", "prompts/startup*.md", ".github/workflows/startups.yml"]
+  workflow_dispatch:
+# GitHub keeps only one waiting run per group, so agents must not share one.
+concurrency: { group: startups }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run startups
+        env:
+          # A change of the code tries the new rules on a few companies only.
+          RESEARCH: ${{ github.event_name == 'push' && '3' || '' }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: scripts/publish.sh "Startups run $(date -u +%F)" web/data
