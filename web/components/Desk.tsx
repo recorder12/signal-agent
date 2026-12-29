@@ -219,7 +219,7 @@ export function Desk({ usage, followed, slots, names, companies }: { usage: Usag
   const reload = useCallback(() => { call<Lists>("lists").then((r) => { setLists(r); setTrouble(""); }, (e) => setTrouble(e.message)); }, []);
   useEffect(reload, [reload]);
   return <>
-    <section className="lead"><h1>Admin</h1>
+    <section className="lead admin"><h1>Admin</h1>
       <p>Write and share memos, choose the companies to follow, start an agent, and change what the AI is told.</p>
       <p className="note">Claude {usd(usage.claude.spent)} of ${usage.claude.cap} this month{usage.claude.mode === "economy" ? ", so the agents choose the cheapest model" : ""}. Gemini {usd(usage.gemini.spent)} of ${usage.gemini.cap}. The caps cannot be changed here.</p>
       {trouble && <p className="down" role="alert">{trouble}</p>}</section>
