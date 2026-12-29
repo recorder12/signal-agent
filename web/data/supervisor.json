@@ -1,39 +1,32 @@
 {
- "at": "2026-12-29T18:57:20+00:00",
+ "at": "2026-12-29T19:09:38+00:00",
  "pass": 72,
  "fail": 0,
  "unknown": 0,
  "waiting": 0,
- "restarted": [
-  "Layer 4"
- ],
+ "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
-  "verdict": "careful",
-  "summary": "Every automated check passed, and the published counts, percentages and dates I could recompute are consistent. Two items need attention: the weekly report's software headline rests partly on a single street address, and Layer 4's news source was last read two days before its run.",
+  "verdict": "trust",
+  "summary": "Every check passed this round, and I found no published figure that contradicts its own evidence or the checks. The few items below are minor and should be looked at, not treated as errors. Layer 4 shows a pending restart and an older news source that have not yet been refreshed.",
   "findings": [
    {
-    "agent": "Weekly report",
-    "problem": "The headline \"Software firms are forming fast\" relies on a Connecticut rise (51 to 305) in which 49 firms share one street address, and the report does not mention this concentration.",
+    "agent": "Layer 4",
+    "problem": "Its news source was last checked 2026-12-27, not in the 2026-12-29 run, yet the layer reports all sources read and 'nothing important changed'.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The news source's last successful read is dated 2026-12-27, though the 17:18 run reports all sources checked, so the news evidence is about two days older than the rest.",
+    "problem": "It was restarted at 18:57, but its last successful run is still the 17:18 run, so the restart has not yet produced a new result.",
     "serious": false
    },
    {
-    "agent": "Weekly report",
-    "problem": "The headline \"memory chips stay short\" is firmer than Layer 4's evidence, where 18 of 28 memory-chip items give no direction and only 8 say worse.",
+    "agent": "Startups",
+    "problem": "X-Bow Launch Systems shows $190.6M sold from its Form D, while the cited press reports a $70M Series B; the gap is unexplained and was not checked.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 4",
-    "why": "News source was last read 2026-12-27; refresh it so evidence is current."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -76,7 +69,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -190,13 +183,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-11-10, picked at random: 6,265 papers stored, 6,264 at arXiv."
+   "detail": "Week of 2025-06-09, picked at random: 5,608 papers stored, 5,608 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Neon 52 shown, 52 found; Keyframe 107 shown, 107 found; Action model 404 shown, 404 found; segmentation model 91 shown, 91 found; Visual token 210 shown, 210 found."
+   "detail": "Counted again a second way: Physical plausibility 37 shown, 37 found; Astrometry 135 shown, 135 found; segmentation model 91 shown, 91 found; Graviton 96 shown, 96 found; View consistency 44 shown, 44 found."
   },
   {
    "agent": "Layer 1",
@@ -208,7 +201,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.CL, looped language model: 12 shown, 12 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; math, cokernel: 23 shown, 23 found; astro-ph, Grace Roman Space: 21 shown, 21 found; astro-ph.GA, Nancy Grace Roman: 12 shown, 12 found; cs.RO, Tool call: 13 shown, 13 found."
+   "detail": "42 fields. gr-qc, Numerical relativity simulation: 15 shown, 15 found; astro-ph, dormant black hole: 16 shown, 16 found; cond-mat.str-el, Hubbard: 70 shown, 71 found; cs.RO, differentiable world model: 23 shown, 23 found; cs.LG, Training trajectory: 15 shown, 15 found; astro-ph, Epoch astrometry: 42 shown, 42 found."
   },
   {
    "agent": "Cross-check",
@@ -250,7 +243,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -280,7 +273,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Social Science, Management, Therapy, Medical Technician."
+   "detail": "Counted again from Indeed's file: Software Development, Banking & Finance, Project Management, Social Science."
   },
   {
    "agent": "Hiring",
@@ -298,13 +291,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-03-27, picked at random: 8,907 stored, 8,907 in USPTO's search."
+   "detail": "2026-11-05, picked at random: 9,631 stored, 9,631 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found; potassium 63 shown, 63 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found; Center cooling system 34 shown, 34 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -316,7 +309,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: GPT-6.3 Astra 98 shown, 98 found; X25519 62 shown, 65 found; Allstate 51 shown, 51 found."
+   "detail": "Different people in each of four weeks, counted a second way: endometriosis 39 shown, 39 found; P-256 211 shown, 212 found; Skydive 226 shown, 229 found."
   },
   {
    "agent": "Layer 2",
@@ -334,7 +327,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Azeem Azhar, Exponential View's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Derek Lowe, In the Pipeline's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -346,7 +339,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
+   "detail": "Russet potatoes: 106.6% in a year shown, 106.6% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -382,19 +375,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Applied Energetics, Inc.: AERG shown, AERG, AERGP in the SEC's record of APPLIED ENERGETICS, INC.."
+   "detail": "SITIME Corp: SITM shown, SITM in the SEC's record of SITIME Corp."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Antofagasta: ANTO.UK shown, ANTO in the record of Antofagasta plc."
+   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Prolifagen, picked at random: $3,026,864 shown for 2025-09-23, $3,026,864 in the SEC form of Prolifagen, Inc.."
+   "detail": "Curiosities, picked at random: $10,354,997 shown for 2026-06-09, $10,354,997 in the SEC form of Curiosities Inc.."
   },
   {
    "agent": "Startups",
@@ -460,16 +453,27 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$16.69 recorded, $16.69 shown at the last run, cap $25."
+   "detail": "$16.90 recorded, $16.69 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$2.05 recorded, $2.05 shown at the last run, cap $20."
+   "detail": "$2.06 recorded, $2.05 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T19:09:38+00:00",
+   "pass": 72,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T18:57:20+00:00",
    "pass": 72,
@@ -1530,24 +1534,11 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T16:54:26+00:00",
-   "pass": 23,
-   "fail": 2,
-   "unknown": 0,
-   "waiting": 4,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 242.6,
+  "used_mb": 242.7,
   "limit_mb": 512,
   "share": 0.474,
   "parts_mb": {
@@ -1570,8 +1561,8 @@
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
    "memos": 0.2,
-   "layer_runs": 0.2,
    "examples": 0.2,
+   "layer_runs": 0.2,
    "companies": 0.2,
    "hiring": 0.1,
    "verdicts": 0.1,
