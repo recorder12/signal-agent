@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T00:00:13+00:00",
+ "at": "2026-12-29T00:46:59+00:00",
  "pass": 63,
  "fail": 1,
  "unknown": 0,
@@ -8,23 +8,18 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost every check passes, and the counts and figures I could compare against outside records match. Layer 4 cannot read the SEC companies source (HTTP 500, failing across repeated runs), so its company-based shortage evidence dates from 27 December and is not refreshed. The published data is not wrong, but it is stale in that part.",
+  "summary": "Almost every check passes, and the published counts, dates and figures recount correctly. Layer 4 has failed its source check on every run since late December 27 because the SEC companies source returns HTTP 500, so its company evidence is stale, though the page discloses this.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The companies source has returned HTTP 500 on every run since 27 December, and restarts have not fixed it, so its company evidence is a day old.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The report says 22 companies report memory-chip shortages, but Layer 4's data counts 21 for the same bottleneck, a small mismatch that the report's own number check did not catch.",
+    "problem": "The SEC companies source has returned HTTP 500 on every run since 2026-12-27 22:01 and was last read then, so company evidence on the shortage page is older than its other sources.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Layer 4",
-    "why": "Companies source still returns HTTP 500; retry the run to refresh it."
+    "why": "Companies source still failing with HTTP 500; a fresh run may succeed."
    }
   ]
  },
@@ -33,7 +28,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Companies",
@@ -45,7 +40,7 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -69,7 +64,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Patents",
@@ -93,7 +88,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Funding",
@@ -105,7 +100,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Filings",
@@ -117,7 +112,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -129,7 +124,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -141,7 +136,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 26 hours ago."
+   "detail": "Last successful run ended 27 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -171,13 +166,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-06-22, picked at random: 7,031 papers stored, 7,030 at arXiv."
+   "detail": "Week of 2025-06-23, picked at random: 5,221 papers stored, 5,221 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Neon 52 shown, 52 found; Brown dwarf 54 shown, 54 found; Graviton 96 shown, 96 found; Astrometry 135 shown, 135 found; Video large language model (Video LLM) 43 shown, 43 found."
+   "detail": "Counted again a second way: Hand object interaction 45 shown, 45 found; Brown dwarf 54 shown, 54 found; Action model 404 shown, 404 found; Camera trajectory 62 shown, 62 found; Linear Gaussian 32 shown, 32 found."
   },
   {
    "agent": "Layer 1",
@@ -189,7 +184,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. gr-qc, De Sitter spacetime: 13 shown, 13 found; gr-qc, Numerical relativity simulation: 15 shown, 15 found; cond-mat, Wannier: 42 shown, 42 found; math.NA, manufactured solution: 14 shown, 14 found; cs.CV, target frame: 19 shown, 19 found; astro-ph, rp spectra: 13 shown, 13 found."
+   "detail": "42 fields. cs, target frame: 20 shown, 20 found; quant-ph, zero field: 12 shown, 13 found; physics, hydrogen bond: 12 shown, 12 found; astro-ph.GA, Absorption line: 15 shown, 15 found; astro-ph, Gaia DR4 astrometry: 13 shown, 13 found; cond-mat.mes-hall, Excitonic: 14 shown, 14 found."
   },
   {
    "agent": "Cross-check",
@@ -231,7 +226,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -243,7 +238,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-01: 203 stored, 204 at SEC."
+   "detail": "2026-12-07: 126 stored, 126 at SEC."
   },
   {
    "agent": "Funding",
@@ -261,7 +256,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Legal, Physicians & Surgeons, Security & Public Safety, Construction."
+   "detail": "Counted again from Indeed's file: IT Infrastructure, Operations & Support, Medical Technician, Media & Communications, Banking & Finance."
   },
   {
    "agent": "Hiring",
@@ -279,13 +274,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-04-23, picked at random: 6,463 stored, 6,463 in USPTO's search."
+   "detail": "2026-08-13, picked at random: 8,173 stored, 8,173 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Language model 492 shown, 492 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found; Integrated circuit structure 36 shown, 36 found."
+   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Client device 217 shown, 217 found; Voltage regulator 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -297,7 +292,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: GPT-6.3 Astra 98 shown, 98 found; C-22 62 shown, 62 found; Qwen4-35B-A3B 122 shown, 125 found."
+   "detail": "Different people in each of four weeks, counted a second way: ML-KEM 114 shown, 115 found; secp256k1 57 shown, 57 found; P-521 60 shown, 60 found."
   },
   {
    "agent": "Layer 2",
@@ -315,7 +310,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -327,7 +322,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Electronic computers and computer equipment: 29.4% in a year shown, 29.4% at the government's other service."
+   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -363,13 +358,13 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Strawberry Fields REIT, Inc.: STRW shown, STRW in the SEC's record of Strawberry Fields REIT, Inc.."
+   "detail": "Silo Pharma, Inc.: SILO shown, SILO in the SEC's record of Silo Pharma, Inc.."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Samsung Electronics: 005930.KR shown, 005930, 005935, SMSN, SMSNN, SSU, SSUN in the record of Samsung Electronics."
+   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
   },
   {
    "agent": "Weekly report",
@@ -405,7 +400,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$13.94 recorded, $13.93 shown at the last run, cap $20."
+   "detail": "$13.95 recorded, $13.93 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
@@ -415,6 +410,18 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T00:46:59+00:00",
+   "pass": 63,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [],
+   "verdict": "careful"
+  },
   {
    "at": "2026-12-29T00:00:13+00:00",
    "pass": 63,
@@ -1486,21 +1493,6 @@
    "problems": [
     "Cross-check: Reasons fit the evidence",
     "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T15:25:06+00:00",
-   "pass": 18,
-   "fail": 4,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem",
-    "Cross-check: Claude found a problem",
-    "Layer 1: Claude found a problem"
    ],
    "restarted": [],
    "verdict": "careful"
