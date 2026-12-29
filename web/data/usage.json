@@ -1,25 +1,25 @@
 {
  "month": "2026-12",
  "claude": {
-  "spent": 13.9331,
+  "spent": 14.4998,
   "cap": 20.0,
   "mode": "economy"
  },
  "gemini": {
-  "spent": 1.3089,
+  "spent": 1.3248,
   "cap": 20.0,
   "mode": "running"
  },
  "tasks": {
   "supervisor_verdict": {
    "claude": {
-    "calls": 98,
-    "usd": 8.6773,
-    "last": "2026-12-28T23:15:45+00:00",
+    "calls": 101,
+    "usd": 8.698,
+    "last": "2026-12-29T00:57:43+00:00",
     "with": {
-     "claude-haiku-5-5": 0.3982,
-     "claude-sonnet-5-6": 7.9642,
-     "claude-opus-5-6": 15.9285
+     "claude-haiku-5-5": 0.4189,
+     "claude-sonnet-5-6": 8.3788,
+     "claude-opus-5-6": 16.7576
     },
     "model": "claude-haiku-5-5"
    }
@@ -110,12 +110,12 @@
   },
   "report_check": {
    "gemini": {
-    "calls": 45,
-    "usd": 0.091,
-    "last": "2026-12-27T21:50:27+00:00",
+    "calls": 53,
+    "usd": 0.1057,
+    "last": "2026-12-29T02:48:50+00:00",
     "with": {
-     "gemini-3.5-flash-lite": 0.091,
-     "gemini-3.8-flash": 0.2729
+     "gemini-3.5-flash-lite": 0.1057,
+     "gemini-3.8-flash": 0.3457
     },
     "model": "gemini-3.5-flash-lite"
    }
@@ -244,49 +244,77 @@
   },
   "report_chapter": {
    "claude": {
-    "calls": 16,
-    "usd": 0.0254,
-    "last": "2026-12-27T21:49:36+00:00",
+    "calls": 20,
+    "usd": 0.0331,
+    "last": "2026-12-29T02:47:33+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0254,
-     "claude-sonnet-5-6": 0.5082,
-     "claude-opus-5-6": 1.0163
+     "claude-haiku-5-5": 0.0333,
+     "claude-sonnet-5-6": 0.6661,
+     "claude-opus-5-6": 1.3322
     },
     "model": "claude-haiku-5-5"
    }
   },
   "report_views": {
    "claude": {
-    "calls": 22,
-    "usd": 0.5282,
-    "last": "2026-12-27T21:50:27+00:00",
-    "with": {},
+    "calls": 27,
+    "usd": 0.6535,
+    "last": "2026-12-29T02:48:49+00:00",
+    "with": {
+     "claude-haiku-5-5": 0.677,
+     "claude-sonnet-5-6": 3.2797,
+     "claude-opus-5-6": 6.0195
+    },
     "model": "claude-haiku-5-5"
    }
   },
   "report": {
    "claude": {
-    "calls": 6,
-    "usd": 0.0305,
-    "last": "2026-12-27T21:50:11+00:00",
+    "calls": 8,
+    "usd": 0.0404,
+    "last": "2026-12-29T02:48:31+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0305,
-     "claude-sonnet-5-6": 0.6094,
-     "claude-opus-5-6": 1.2188
+     "claude-haiku-5-5": 0.0404,
+     "claude-sonnet-5-6": 0.8085,
+     "claude-opus-5-6": 1.617
     },
     "model": "claude-haiku-5-5"
    }
   },
   "report_korean": {
    "claude": {
-    "calls": 32,
-    "usd": 0.0638,
-    "last": "2026-12-27T21:52:05+00:00",
+    "calls": 39,
+    "usd": 0.0762,
+    "last": "2026-12-29T02:50:14+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0638,
-     "claude-sonnet-5-6": 1.2762
+     "claude-haiku-5-5": 0.0762,
+     "claude-sonnet-5-6": 1.5239
     },
     "model": "claude-haiku-5-5"
+   }
+  },
+  "startup": {
+   "claude": {
+    "calls": 5,
+    "usd": 0.3906,
+    "last": "2026-12-29T02:50:00+00:00",
+    "with": {
+     "claude-haiku-5-5": 0.3906,
+     "claude-sonnet-5-6": 1.4487
+    },
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "startup_check": {
+   "gemini": {
+    "calls": 2,
+    "usd": 0.0012,
+    "last": "2026-12-29T02:48:48+00:00",
+    "with": {
+     "gemini-3.5-flash-lite": 0.0012,
+     "gemini-3.8-flash": 0.0055
+    },
+    "model": "gemini-3.5-flash-lite"
    }
   }
  }
