@@ -171,6 +171,22 @@ class Research(unittest.TestCase):
         self.assertTrue(out["check"]["second_model"])
         self.assertFalse(study(second=Model({}, broke=True))["check"]["second_model"])
 
+    def test_a_directory_proves_no_round(self):
+        out = study(dict(GOOD, rounds=[dict(GOOD["rounds"][0], url="https://closed.com/a")]))
+        self.assertEqual("closed", out["rounds"][0]["state"])
+        p.DIRECTORIES.add("closed.com")
+        try:
+            self.assertFalse(study(dict(GOOD, rounds=[dict(GOOD["rounds"][0], url="https://closed.com/a")]))["rounds"])
+        finally:
+            p.DIRECTORIES.discard("closed.com")
+
+    def test_money_after_the_last_named_round(self):
+        out, firm = study(), pool()[0]
+        self.assertEqual({"date": "2026-11-20", "sold": 5_000_000}, p.since_then(out, firm))
+        self.assertIsNone(p.since_then(out | {"stage": out["stage"] | {"date": "2026-11"}}, firm))
+        self.assertFalse(p.early(out | {"stage": None}, firm | {"raised": 34_000_000}))
+        self.assertTrue(p.early(out, firm | {"raised": 34_000_000}))
+
     def test_which_firm_is_proven(self):
         firm = pool()[0]
         self.assertIn("website", p.identity(firm, [], "https://www.acme.com/about", [], None))
@@ -247,7 +263,7 @@ class Following(unittest.TestCase):
         self.assertEqual(6_000_000, sum(r["sold"] for r in page["record"]["raises"]))
         row = s.row(pool()[0], page, {"by": "agent"})
         self.assertEqual((True, True, "Seed", "Robot arms for bakeries"), (row["page"], row["followed"], row["stage"], row["does"]))
-        self.assertNotIn("founded", s.row(pool()[-1], None, None))
+        self.assertNotIn("founded", s.row(next(f for f in pool() if f["name"].startswith("Filler")), None, None))
 
 
 def view(stance, **k):

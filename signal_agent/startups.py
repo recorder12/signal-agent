@@ -36,6 +36,9 @@ CORPORATION = re.compile(r"\b(inc|incorporated|corp|corporation|co|pbc)$", re.I)
 SIGNS = {"new": "New raise", "again": "Raised more than once", "large": "Large for its industry", "yc": "Y Combinator", "grant": "US research grant", "patent": "Patent applications", "topic": "Works on a rising topic", "layer": "Named by a layer"}
 
 
+TECH = {"yc", "grant", "patent", "topic"}
+
+
 # ---- the three lists ----------------------------------------------------
 
 def from_raises(weeks: dict[str, list[dict]], today: date) -> dict[str, dict]:
@@ -155,7 +158,7 @@ def match_topics(firms: list[dict], topics: list[dict], most: float = 0.02) -> N
 
 
 def rank(firms: list[dict], named: dict[str, list[int]], today: date) -> list[dict]:
-    """The order: how many different signs, then the newest raise. `named` holds the layers of the company search."""
+    """The order: how many different signs, with one more for technology, then the newest raise. `named` holds the layers of the company search."""
     since, usual = (today - timedelta(days=RECENT)).isoformat(), {}
     for f in firms:
         if f["raises"]:
@@ -170,7 +173,8 @@ def rank(firms: list[dict], named: dict[str, list[int]], today: date) -> list[di
         on = {"new": f["last"] >= since, "again": bool(days) and (days[0] - days[-1]).days >= 60, "large": len(all_) >= 20 and bisect_left(all_, best) >= len(all_) * 0.9,
               "yc": bool(f["yc"]), "grant": bool(f["grants"]), "patent": f["patents"] >= 1, "topic": bool(f["topics"]), "layer": bool(named.get(plain(f["legal"] or f["name"])))}
         f["signs"] = [k for k in SIGNS if on[k]]
-    return sorted(firms, key=lambda f: (len(f["signs"]), f["last"] or f"{year_of((f['yc'] or {}).get('batch', ''))}-01-01", f["raised"], f["name"]), reverse=True)
+    # A raise alone can also be a sports league or a chain of clinics, so a sign of technology counts once more.
+    return sorted(firms, key=lambda f: (len(f["signs"]) + bool(TECH & set(f["signs"])), f["last"] or f"{year_of((f['yc'] or {}).get('batch', ''))}-01-01", f["raised"], f["name"]), reverse=True)
 
 
 def name_ids(firms: list[dict], known: dict[str, str]) -> dict[str, str]:

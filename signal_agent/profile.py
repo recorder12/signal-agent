@@ -22,6 +22,9 @@ from .web import SourceError, fetch_start
 
 SLOTS = 50                       # companies that are followed
 EARLY = {"pre-seed", "seed", "series a", "angel", "pre-series a", "seed extension", "series seed", "seed+", "seed ii"}
+EARLY_USD = 25_000_000           # more than this in two years is no longer Seed to Series A, if no page names the round
+# Lists of companies that copy from each other. Without an open page they prove no round.
+DIRECTORIES = {"dealroom.co", "crunchbase.com", "pitchbook.com", "tracxn.com", "preqin.com", "cbinsights.com", "startuphub.ai", "zoominfo.com", "rocketreach.co", "owler.com", "wellfound.com", "getlatka.com", "leadiq.com"}
 GONE = {"acquired", "closed", "listed"}
 KINDS = {"raise", "product", "customer", "people", "partner", "legal", "acquired", "closed", "listed", "other"}
 LOOK_DAYS, AGAIN_DAYS, RETRY_DAYS = 7, 90, 45
@@ -228,6 +231,9 @@ def research(f: dict, model, second, today: date, get=fetch_start, sleep=time.sl
         if e:
             p.add("news", f"{e['date']}: {e['title']}", x, e | {"more": _more(x, found)})
     good = p.check(facts_of(f, people), second)
+    weak = [r for r in good if r["state"] == CLOSED and r["where"] in ("rounds", "news") and ".".join(host(r["url"]).split(".")[-2:]) in DIRECTORIES]
+    p.lost += [f"{r['where']}: only a directory that could not be opened" for r in weak]
+    good = [r for r in good if r not in weak]
     part = lambda k: [r["keep"] | {"url": r["url"], "state": r["state"]} for r in good if r["where"] == k]
     site = _link(raw.get("website"))
     how = identity(f, people, site, [(r["url"], pages.text(r["url"])) for r in good if r["state"] == SEEN], site and pages.text(site))
@@ -323,9 +329,20 @@ def from_forms(p: dict, f: dict | None) -> list[dict]:
 
 # ---- which companies ---------------------------------------------------------------
 
-def early(p: dict) -> bool:
-    """Seed to Series A. Without a named round the sum of its raises decides, and that was checked when it entered the list."""
-    return not p.get("stage") or p["stage"]["name"].lower().strip() in EARLY
+def early(p: dict, f: dict | None = None) -> bool:
+    """Seed to Series A. Without a named round the sum of its raises in two years decides."""
+    if p.get("stage"):
+        return p["stage"]["name"].lower().strip() in EARLY
+    return not f or f["raised"] <= EARLY_USD
+
+
+def since_then(p: dict, f: dict | None) -> dict | None:
+    """Money told to the SEC long after the last round that a page names. The site must not show an old round as if nothing had happened."""
+    if not p.get("stage") or not f:
+        return None
+    last = p["stage"]["date"] + "-28"[: 10 - len(p["stage"]["date"])] if len(p["stage"]["date"]) == 7 else p["stage"]["date"]
+    later = [r for r in f["raises"] if len(last) == 10 and (date.fromisoformat(r["date"]) - date.fromisoformat(last)).days > 90]
+    return {"date": later[0]["date"], "sold": sum(r["sold"] for r in later)} if later else None
 
 
 def gone(p: dict) -> str:
@@ -401,20 +418,20 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
                     did["failed"].append(f"{p['name']}: {type(e).__name__} {str(e)[:100]}")
             did["news"] += [{"id": i, "name": p["name"]} | {k: e[k] for k in ("date", "kind", "title", "url")} for e in fresh]
             profiles[i] = p
-            if followed[i]["by"] == "agent" and (gone(p) or not early(p)):
+            if followed[i]["by"] == "agent" and (gone(p) or not early(p, known.get(i))):
                 del followed[i]
-                did["left"].append(f"{p['name']}: {gone(p) or p['stage']['name']}")
+                did["left"].append(f"{p['name']}: {gone(p) or (p['stage'] or {}).get('name') or 'raised too much for an early round'}")
         # 3. Free places go to the best companies that nobody has looked at yet.
         n = 0
         for f in firms:
             if len(followed) >= SLOTS or n >= research_limit or not room():
                 break
             i = f["id"]
-            if i in followed or i in no or i in tried and (today - date.fromisoformat(tried[i]["at"])).days < RETRY_DAYS * (4 if tried[i]["found"] else 1):
+            if i in followed or i in no or f["raised"] > EARLY_USD or i in tried and (today - date.fromisoformat(tried[i]["at"])).days < RETRY_DAYS * (4 if tried[i]["found"] else 1):
                 continue
             n += 1
             p = study(f)
-            if p and p["same"] and early(p) and not gone(p):
+            if p and p["same"] and early(p, f) and not gone(p):
                 followed[i] = {"since": today.isoformat(), "by": "agent"}
         # 4. With all places taken, the oldest profile is written again.
         old = [i for i in due if i in followed and (today - date.fromisoformat(profiles[i]["at"])).days >= AGAIN_DAYS]
@@ -430,7 +447,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
 
 def public(p: dict, f: dict | None, followed: dict | None, now: datetime | None = None) -> dict:
     """What the site shows. The copied words stay in the database, because they belong to the pages."""
-    out = {k: v for k, v in p.items() if k not in ("quotes", "found", "check")} | {"check": {k: v for k, v in p["check"].items() if k != "lost"} | {"lost": len(p["check"]["lost"])}, "followed": followed}
+    out = {k: v for k, v in p.items() if k not in ("quotes", "found", "check")} | {"check": {k: v for k, v in p["check"].items() if k != "lost"} | {"lost": len(p["check"]["lost"])}, "followed": followed, "after_stage": since_then(p, f)}
     if f:
         out |= {"record": {k: f[k] for k in ("legal", "city", "state", "founded", "industry", "patents", "topics", "signs", "layers")} | {"cik": f["cik"], "yc": f["yc"], "grants": f["grants"] and {k: f["grants"][k] for k in ("count", "usd", "last", "agency", "title")},
                             "raises": [{"date": r["date"], "sold": r["sold"], "url": form_url(f["cik"], r["id"])} for r in f["raises"]]}}
