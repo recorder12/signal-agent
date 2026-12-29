@@ -7,6 +7,22 @@
   "detail": "Week through 2026-12-20."
  },
  {
+  "at": "2026-12-29T02:45:40+00:00",
+  "layer": 0,
+  "agent": "Startups",
+  "kind": "change",
+  "title": "3 startups researched",
+  "detail": "Tinfoil, Aikido Technologies, S4 Sports & Entertainment."
+ },
+ {
+  "at": "2026-12-29T02:45:40+00:00",
+  "layer": 0,
+  "agent": "Startups",
+  "kind": "check",
+  "title": "6,502 startups in the search",
+  "detail": "3 are followed."
+ },
+ {
   "at": "2026-12-28T23:56:41+00:00",
   "layer": 0,
   "agent": "Companies",
