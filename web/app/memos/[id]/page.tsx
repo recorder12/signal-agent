@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fold } from "@/components/Fold";
 import { Hot, Kind, Src } from "@/components/Mark";
-import { Owner } from "@/components/Owner";
 import { num } from "@/lib/format";
 import { open } from "@/lib/memos";
 import { dollars, shortDate, SIGNS, siteOf } from "@/lib/startup";
@@ -45,7 +44,6 @@ export default async function Page({ params }: Props) {
       </section>
       <nav className="jump" aria-label="Parts of this page">{parts.map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}</nav>
       {memos.length > 0 && <section><h2>Memos</h2><ul className="reports">{memos.map((m) => <li key={m.id}><Link href={`/memo/${m.id}`}>Memo of {shortDate(m.written_at.slice(0, 10))}</Link></li>)}</ul></section>}
-      <Owner company={{ id: p.id, name: p.name }} followed={Boolean(p.followed)} />
       <div className="firm-grid">
         <div>
           {(p.problem || p.customers) && <section className="panel">{p.problem && <><h2>Problem</h2><p className="big-text"><Hot>{p.problem.text}</Hot></p><Src p={p.problem} /></>}{p.customers && <><h2>Customers</h2><p className="big-text"><Hot>{p.customers.text}</Hot></p><Src p={p.customers} /></>}</section>}

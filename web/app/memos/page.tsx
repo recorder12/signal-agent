@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Fold } from "@/components/Fold";
 import { Hot, Kind } from "@/components/Mark";
-import { Owner } from "@/components/Owner";
 import { Warning } from "@/components/Warning";
 import { num } from "@/lib/format";
 import { day } from "@/lib/layer3";
@@ -33,7 +32,6 @@ export default function Page() {
         {startups && <p className="note">Updated {day(startups.run_at)}. {mine.length} of {startups.slots} places are followed every week, chosen from <Link href="/search">{num(startups.count.companies)} startups</Link>. A list to look into, not advice to invest.</p>}
       </section>
       {open.length > 0 && <section><h2>Memos</h2><ul className="reports">{open.map((m) => <li key={m.id}><Link href={`/memo/${m.id}`}>{m.name}</Link><span>{shortDate(m.written_at.slice(0, 10))} {m.partners.map((p) => <span key={p.who}>{p.who}: <b className={`tag s-${p.final.stance}`}>{STANCE[p.final.stance]}</b></span>)}</span></li>)}</ul></section>}
-      <Owner names={profiles.map((p) => ({ id: p.id, name: p.name }))} />
       {news.length > 0 && <section><h2>What is new</h2><ul className="timeline">{news.map((e) => <li key={e.id + e.title}><time dateTime={e.date}>{shortDate(e.date)}</time><Kind k={e.kind} /><div><Link href={`/memos/${e.id}`}><b>{e.name}</b></Link> <Hot>{e.title}</Hot>. <a href={e.url}>Source</a>{(e.more?.length ?? 0) > 0 && <span className="soft"> and {e.more!.length} more</span>}</div></li>)}</ul></section>}
       <section><div className="head"><h2>Followed every week</h2><p className="note">Newest event first</p></div>{mine.length ? <Table rows={mine} /> : <p>The first companies are being researched.</p>}</section>
       {rest.length > 0 && <Fold title="Researched, but not followed" side={`${rest.length}`}><Table rows={rest} /></Fold>}

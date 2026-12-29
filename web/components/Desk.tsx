@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Following, Memos, type Followed } from "@/components/MemoDesk";
 import tasks from "@/lib/ai_tasks.json";
 import { AGENTS, type Result, type Run, type Version } from "@/lib/agents";
 
@@ -77,7 +78,7 @@ function Updates() {
     try { await call("state", { file }); setTimeout(load, 4000); } catch (e) { setTrouble((e as Error).message); setStarted((s) => ({ ...s, [file]: 0 })); }
   };
   return (
-    <section><div className="head"><h2>Update now</h2><p className="note">Agents also run by themselves. New numbers are on the site about a minute after a run has ended.</p></div>
+    <section id="agents"><div className="head"><h2>Update now</h2><p className="note">Agents also run by themselves. New numbers are on the site about a minute after a run has ended.</p></div>
       {trouble && <p className="down" role="alert">{trouble}</p>}
       <div className="scroll"><table className="desk"><thead><tr><th>Agent</th><th>Runs by itself</th><th>Last run</th><th>Started</th><th>Took</th><th></th></tr></thead><tbody>
         {AGENTS.map((a) => { const r = runs?.[a.file], busy = fresh(a.file) || r?.status === "running" || r?.status === "waiting"; return (
@@ -166,7 +167,7 @@ function History({ name, title, after }: { name: string; title: string; after: (
 function Tasks({ usage, lists, reload }: { usage: Usage; lists: Lists | null; reload: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <section><div className="head"><h2>AI tasks</h2><p className="note">Each task has one prompt and its model. Open one to change it.</p></div>
+    <section id="tasks"><div className="head"><h2>AI tasks</h2><p className="note">Each task has one prompt and its model. Open one to change it.</p></div>
       <div className="items"><p className="cols task" aria-hidden="true"><span>Task</span><span>Agent</span><span>Model</span><span>Calls, 30 days</span><span>Cost, 30 days</span></p>
         {TASKS.map((t) => { const c = Object.values(usage.tasks?.[t.id] ?? {}), mine = lists?.models[t.id]; return (
           <details key={t.id} className="line-item task" open={open === t.id} onToggle={(e) => { if (e.currentTarget.open) setOpen(t.id); else if (open === t.id) setOpen(null); }}>
@@ -184,7 +185,7 @@ function Companies({ lists, companies, reload }: { lists: Lists | null; companie
   const { sent, send, busy } = useSend((r) => { if (r.ok) { setName(""); reload(); } });
   const go = (what: string, who: string) => send({ action: "companies", what, companies: who });
   return (
-    <section><div className="head"><h2>Companies</h2><p className="note">Hide one that does not belong in the search, or mark one as reviewed</p></div>
+    <section id="companies"><div className="head"><h2>Companies in the search</h2><p className="note">Hide one that does not belong in the search, or mark one as reviewed</p></div>
       <form className="row-of" onSubmit={(e) => e.preventDefault()}><label>Name or ticker<input list="all-companies" value={name} disabled={busy} onChange={(e) => setName(e.target.value)} /></label><datalist id="all-companies">{companies.map((c) => <option key={c.name} value={c.name}>{c.ticker}</option>)}</datalist>
         <button type="button" className="more" disabled={busy || !name.trim()} onClick={() => go("hide", name)}>Hide</button><button type="button" className="more" disabled={busy || !name.trim()} onClick={() => go("approve", name)}>Mark as reviewed</button></form>
       <Progress sent={sent} />
@@ -199,7 +200,7 @@ function Keywords({ lists, reload }: { lists: Lists | null; reload: () => void }
   const [words, setWords] = useState("");
   const { sent, send, busy } = useSend((r) => { if (r.ok) { setGroup(""); setWords(""); reload(); } });
   return (
-    <section><div className="head"><h2>Filing keywords</h2><p className="note">Company filings are searched for these. Changes count from the next run</p></div>
+    <section id="keywords"><div className="head"><h2>Filing keywords</h2><p className="note">Company filings are searched for these. Changes count from the next run</p></div>
       <form className="row-of" onSubmit={(e) => { e.preventDefault(); send({ action: "keywords", what: "add", group, keywords: words }); }}>
         <label>Group<input list="groups" value={group} disabled={busy} onChange={(e) => setGroup(e.target.value)} /></label><datalist id="groups">{lists?.topics.map((t) => <option key={t.id} value={t.name} />)}</datalist>
         <label className="wide">Keywords, separated by commas<input value={words} disabled={busy} onChange={(e) => setWords(e.target.value)} /></label>
@@ -210,16 +211,19 @@ function Keywords({ lists, reload }: { lists: Lists | null; reload: () => void }
     </section>);
 }
 
-export function Desk({ usage, companies }: { usage: Usage; companies: { name: string; ticker: string }[] }) {
+const PARTS = [["memos", "Memos"], ["following", "Followed companies"], ["agents", "Update now"], ["tasks", "AI tasks"], ["companies", "Companies in the search"], ["keywords", "Filing keywords"]] as const;
+
+export function Desk({ usage, followed, slots, names, companies }: { usage: Usage; followed: Followed[]; slots: number; names: string[]; companies: { name: string; ticker: string }[] }) {
   const [lists, setLists] = useState<Lists | null>(null);
   const [trouble, setTrouble] = useState("");
   const reload = useCallback(() => { call<Lists>("lists").then((r) => { setLists(r); setTrouble(""); }, (e) => setTrouble(e.message)); }, []);
   useEffect(reload, [reload]);
   return <>
     <section className="lead"><h1>Admin</h1>
-      <p>Start an agent, change what the AI is told and which model answers, and go back to an older version.</p>
+      <p>Write and share memos, choose the companies to follow, start an agent, and change what the AI is told.</p>
       <p className="note">Claude {usd(usage.claude.spent)} of ${usage.claude.cap} this month{usage.claude.mode === "economy" ? ", so the agents choose the cheapest model" : ""}. Gemini {usd(usage.gemini.spent)} of ${usage.gemini.cap}. The caps cannot be changed here.</p>
       {trouble && <p className="down" role="alert">{trouble}</p>}</section>
-    <Updates /><Tasks usage={usage} lists={lists} reload={reload} /><Companies lists={lists} companies={companies} reload={reload} /><Keywords lists={lists} reload={reload} />
+    <nav className="jump" aria-label="Parts of this page">{PARTS.map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}</nav>
+    <Memos names={names} /><Following followed={followed} slots={slots} names={names} /><Updates /><Tasks usage={usage} lists={lists} reload={reload} /><Companies lists={lists} companies={companies} reload={reload} /><Keywords lists={lists} reload={reload} />
   </>;
 }

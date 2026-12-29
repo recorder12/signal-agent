@@ -36,6 +36,7 @@
 - Pages share one look: a raised head (`.lead`) with its key numbers (`Tiles`), then one panel for each part. A row on the first page links to its row on a layer page with `anchor()` from `lib/anchor.ts`, and `Arrive` opens and marks it. Build both ends with the same function.
 - What each layer page means stands in `web/lib/meaning.ts`: two to four sentences in sight, the rest closed. Keep it true to the rules of the agent.
 - Admin page (`web/app/admin`, `Desk.tsx`, `lib/admin.ts`): signs in with `ADMIN_PASSWORD` and only starts workflows with `GITHUB_ADMIN_TOKEN` (Actions only). Every rule stands in `signal_agent/admin.py` and runs in the `Admin` workflow, never only in the page. The caps cannot be changed there.
+- Everything the owner does stands on `/admin` (BK, December 29, 2026): memos and followed companies too (`MemoDesk.tsx`). Public pages have no sign-in and no owner buttons.
 - Signing out: `Account.tsx` in the header, on every page, only for the signed-in owner. The cookie `signal-owner` is a hint so that visitors cost no request. It never proves anything: only `signedIn()` does.
 - A new prompt needs a row in `web/lib/ai_tasks.json`. The first line of a prompt must stay, because receipts are matched by it. Real questions are kept for tests (`tasks.Examples`), but never for `community_words` and `topics`, which hold words of community members.
 - The model of a task: BK's choice in `models.json` wins, else the agent decides. `analyst`, `debate` and `supervisor` are fixed.

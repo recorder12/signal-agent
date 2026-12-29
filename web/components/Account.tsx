@@ -10,8 +10,8 @@ export function Account() {
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState(false);
   useEffect(() => {
-    // Visitors have no hint, so the site is not asked for them outside the pages with a sign-in.
-    if (mine || !(/(^|; )signal-owner=1/.test(document.cookie) || /^\/(admin|memos?)(\/|$)/.test(path))) return;
+    // Visitors have no hint, so the site is not asked for them outside the page with the sign-in.
+    if (mine || !(/(^|; )signal-owner=1/.test(document.cookie) || path === "/admin")) return;
     let here = true;
     fetch("/api/memos/me", { cache: "no-store" }).then((r) => r.json()).then((m) => { if (here) setMine(Boolean(m.in)); }, () => {});
     return () => { here = false; };
