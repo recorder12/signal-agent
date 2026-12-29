@@ -1,25 +1,25 @@
 {
  "month": "2026-12",
  "claude": {
-  "spent": 16.6887,
+  "spent": 16.8286,
   "cap": 25.0,
   "mode": "economy"
  },
  "gemini": {
-  "spent": 2.0538,
+  "spent": 2.0552,
   "cap": 20.0,
   "mode": "running"
  },
  "tasks": {
   "supervisor_verdict": {
    "claude": {
-    "calls": 109,
-    "usd": 8.7541,
-    "last": "2026-12-29T18:40:36+00:00",
+    "calls": 110,
+    "usd": 8.7644,
+    "last": "2026-12-29T19:09:15+00:00",
     "with": {
-     "claude-haiku-5-5": 0.4748,
-     "claude-sonnet-5-6": 9.4963,
-     "claude-opus-5-6": 18.9926
+     "claude-haiku-5-5": 0.4852,
+     "claude-sonnet-5-6": 9.7033,
+     "claude-opus-5-6": 19.4067
     },
     "model": "claude-haiku-5-5"
    }
@@ -189,46 +189,46 @@
   },
   "shortage_join": {
    "claude": {
-    "calls": 12,
-    "usd": 0.9667,
-    "last": "2026-12-29T17:20:23+00:00",
+    "calls": 13,
+    "usd": 1.0535,
+    "last": "2026-12-29T19:11:45+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0551,
-     "claude-sonnet-5-6": 1.101
+     "claude-haiku-5-5": 0.0594,
+     "claude-sonnet-5-6": 1.1878
     },
     "model": "claude-sonnet-5-6"
    }
   },
   "shortage_why": {
    "claude": {
-    "calls": 33,
-    "usd": 1.008,
-    "last": "2026-12-29T17:20:49+00:00",
+    "calls": 35,
+    "usd": 1.0491,
+    "last": "2026-12-29T19:12:08+00:00",
     "with": {
-     "claude-haiku-5-5": 0.979,
-     "claude-sonnet-5-6": 4.95
+     "claude-haiku-5-5": 1.0007,
+     "claude-sonnet-5-6": 5.1502
     },
     "model": "claude-haiku-5-5"
    }
   },
   "shortage_solve": {
    "gemini": {
-    "calls": 12,
-    "usd": 0.0171,
-    "last": "2026-12-29T17:20:49+00:00",
+    "calls": 13,
+    "usd": 0.0185,
+    "last": "2026-12-29T19:12:10+00:00",
     "with": {
-     "gemini-3.5-flash-lite": 0.0171,
-     "gemini-3.8-flash": 0.0597
+     "gemini-3.5-flash-lite": 0.0185,
+     "gemini-3.8-flash": 0.0668
     },
     "model": "gemini-3.5-flash-lite"
    },
    "claude": {
-    "calls": 12,
-    "usd": 0.0168,
-    "last": "2026-12-29T17:20:58+00:00",
+    "calls": 13,
+    "usd": 0.0184,
+    "last": "2026-12-29T19:12:19+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0168,
-     "claude-sonnet-5-6": 0.3358
+     "claude-haiku-5-5": 0.0184,
+     "claude-sonnet-5-6": 0.3689
     },
     "model": "claude-haiku-5-5"
    }
