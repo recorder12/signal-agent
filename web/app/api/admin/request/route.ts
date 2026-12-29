@@ -17,7 +17,7 @@ function read(data: Buffer) {
 /** How far a change is. When its run has ended, also what the run answered. */
 export const GET = (request: Request) => guarded(request, async () => {
   const q = new URL(request.url).searchParams, id = q.get("id") ?? "", workflow = q.get("workflow") ?? "";
-  if (!/^r[0-9a-f]{16}$/.test(id) || !["admin.yml", "company-review.yml", "filing-keywords.yml"].includes(workflow)) throw new Trouble("There is no such request.");
+  if (!/^r[0-9a-f]{16}$/.test(id) || !["admin.yml", "company-review.yml", "filing-keywords.yml", "memo.yml", "follow.yml"].includes(workflow)) throw new Trouble("There is no such request.");
   const runs = (await (await github(`/actions/workflows/${workflow}/runs?per_page=20`)).json()).workflow_runs as Raw[];
   const run = runs.find((r) => r.display_title.endsWith(id));
   if (!run) return give({ status: "sent" });

@@ -4,6 +4,8 @@ import "@fontsource-variable/sofia-sans-semi-condensed";
 import { Finder } from "@/components/Finder";
 import { Tabs } from "@/components/Tabs";
 import { companies } from "@/lib/companies";
+import { without } from "@/lib/find";
+import { startups } from "@/lib/startups";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <header className="top">
           <Link href="/" className="brand">Signal Agent</Link>
-          <Finder count={companies?.companies.length ?? 0} />
+          <Finder count={without(companies?.companies ?? [], startups?.companies ?? []).length + (startups?.count.companies ?? 0)} />
           <Tabs />
         </header>
         <main>{children}</main>

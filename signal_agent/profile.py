@@ -18,6 +18,7 @@ from .crosscheck import load_prompt
 from .filings import BASE
 from .models import ModelError, Rejected
 from .report import _json, _numbers
+from .startups import area
 from .web import SourceError, fetch_start
 
 SLOTS = 50                       # companies that are followed
@@ -186,7 +187,7 @@ def _more(x: dict, found: dict[str, str]) -> list[str]:
 
 
 def facts_of(f: dict, people: list[dict]) -> dict:
-    return {k: v for k, v in {"name": f["name"], "legal_name": f["legal"], "city": f["city"], "state": f["state"], "year_of_incorporation": f["founded"] or None, "industry_on_the_form": f["industry"],
+    return {k: v for k, v in {"name": f["name"], "legal_name": f["legal"], "city": f["city"], "state": area(f["state"]), "year_of_incorporation": f["founded"] or None, "industry_on_the_form": f["industry"],
                               "raises_told_to_the_sec": [{"date": r["date"], "sold_usd": r["sold"]} for r in f["raises"][:5]], "officers_and_directors_on_the_form": people,
                               "y_combinator": f["yc"] and {"batch": f["yc"]["batch"], "says": f["about"] or f["does"]}, "website": f["website"],
                               "us_research_grants": f["grants"] and {k: f["grants"][k] for k in ("count", "usd", "agency", "title")}}.items() if v}
@@ -231,7 +232,7 @@ def research(f: dict, model, second, today: date, get=fetch_start, sleep=time.sl
         if e:
             p.add("news", f"{e['date']}: {e['title']}", x, e | {"more": _more(x, found)})
     good = p.check(facts_of(f, people), second)
-    weak = [r for r in good if r["state"] == CLOSED and r["where"] in ("rounds", "news") and ".".join(host(r["url"]).split(".")[-2:]) in DIRECTORIES]
+    weak = [r for r in good if r["where"] in ("rounds", "news") and hearsay(r)]
     p.lost += [f"{r['where']}: only a directory that could not be opened" for r in weak]
     good = [r for r in good if r not in weak]
     part = lambda k: [r["keep"] | {"url": r["url"], "state": r["state"]} for r in good if r["where"] == k]
@@ -244,6 +245,19 @@ def research(f: dict, model, second, today: date, get=fetch_start, sleep=time.sl
             "rivals": part("rivals"), "related": part("related"), "events": sorted(part("news"), key=lambda e: e["date"], reverse=True), "not_found": [_text(x, 160) for x in raw.get("not_found") or []][:8] if isinstance(raw.get("not_found"), list) else [],
             "check": {"rows": len(p.rows) + sum("results" in x for x in p.lost), "kept": len(good), "closed": sum(r["state"] == CLOSED for r in good), "second_model": p.second, "lost": p.lost[:20]},
             "quotes": [{"url": r["url"], "quote": r["quote"], "claim": r["claim"][:200]} for r in good if r["state"] == SEEN]}
+
+
+def hearsay(r: dict) -> bool:
+    return r["state"] == CLOSED and ".".join(host(r["url"]).split(".")[-2:]) in DIRECTORIES
+
+
+def tidy(p: dict) -> dict:
+    """A profile that was written under older rules loses what today's rules refuse."""
+    rounds, events = [r for r in p["rounds"] if not hearsay(r)], [e for e in p["events"] if not hearsay(e)]
+    if len(rounds) + len(events) == len(p["rounds"]) + len(p["events"]):
+        return p
+    named = next((r for r in rounds if r["date"]), None)
+    return p | {"rounds": rounds, "events": events, "stage": {k: named[k] for k in ("name", "date", "url", "state")} if named else None}
 
 
 def host(url: str) -> str:
@@ -404,7 +418,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
         # 2. What is new about the followed ones, the longest wait first.
         due = sorted((i for i in followed if i in profiles), key=lambda i: profiles[i]["looked"])
         for i in due:
-            p = profiles[i]
+            p = tidy(profiles[i])
             fresh, forms = [], from_forms(p, known.get(i))
             looked = p["looked"]
             if forms:
@@ -449,6 +463,6 @@ def public(p: dict, f: dict | None, followed: dict | None, now: datetime | None 
     """What the site shows. The copied words stay in the database, because they belong to the pages."""
     out = {k: v for k, v in p.items() if k not in ("quotes", "found", "check")} | {"check": {k: v for k, v in p["check"].items() if k != "lost"} | {"lost": len(p["check"]["lost"])}, "followed": followed, "after_stage": since_then(p, f)}
     if f:
-        out |= {"record": {k: f[k] for k in ("legal", "city", "state", "founded", "industry", "patents", "topics", "signs", "layers")} | {"cik": f["cik"], "yc": f["yc"], "grants": f["grants"] and {k: f["grants"][k] for k in ("count", "usd", "last", "agency", "title")},
+        out |= {"record": {k: f[k] for k in ("legal", "city", "founded", "industry", "patents", "topics", "signs", "layers")} | {"state": area(f["state"]), "cik": f["cik"], "yc": f["yc"], "grants": f["grants"] and {k: f["grants"][k] for k in ("count", "usd", "last", "agency", "title")},
                             "raises": [{"date": r["date"], "sold": r["sold"], "url": form_url(f["cik"], r["id"])} for r in f["raises"]]}}
     return out

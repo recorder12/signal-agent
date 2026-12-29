@@ -177,6 +177,9 @@ class Research(unittest.TestCase):
         p.DIRECTORIES.add("closed.com")
         try:
             self.assertFalse(study(dict(GOOD, rounds=[dict(GOOD["rounds"][0], url="https://closed.com/a")]))["rounds"])
+            old = p.tidy(out)
+            self.assertEqual(([], None), (old["rounds"], old["stage"]))
+            self.assertFalse([e for e in old["events"] if "closed.com" in e["url"]])
         finally:
             p.DIRECTORIES.discard("closed.com")
 

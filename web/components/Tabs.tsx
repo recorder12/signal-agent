@@ -3,11 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LAYERS } from "@/lib/layers";
 
-const REST = [["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
+const REST = [["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
 
 export function Tabs() {
   const path = usePathname();
-  const on = (href: string) => (path === href ? "page" as const : path.startsWith(`${href}/`) ? "true" as const : undefined);
+  const on = (href: string) => (path === href || (href === "/memos" && path.startsWith("/memo/")) ? "page" as const : path.startsWith(`${href}/`) ? "true" as const : undefined);
   return (
     <nav className="tabs" aria-label="Main">
       <Link href="/" aria-current={path === "/" ? "page" : undefined}>Overview</Link>

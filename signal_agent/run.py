@@ -307,7 +307,7 @@ def run_startups() -> int:
     kept, by_id, pages = {d["_id"] for d in db.startups.find({}, {"_id": 1})}, {f["id"]: f for f in firms}, {}
     hidden = {companies.plain(n) for n in companies.review()["hidden"]}
     for i in sorted(kept):
-        p, mine = profiles[i], state["followed"].get(i)
+        p, mine = profile.tidy(profiles[i]), state["followed"].get(i)
         # A page needs proof that it speaks about the right firm. The owner's own choice is shown with a warning.
         if (p["same"] or mine and mine["by"] == "owner") and companies.plain(p["name"]) not in hidden:
             pages[i] = profile.public(p, by_id.get(i), mine)
@@ -381,7 +381,7 @@ def run_memo() -> int:
                 profile.merge(fresh, profile.from_forms(fresh | {"at": "2000-01-01"}, firm), [], today)
                 profiles[firm["id"]] = fresh
             note(status="writing", message="Looking for evidence, then the two partners write")
-            made = memo.write(profiles[firm["id"]], firm, models.sonnet if models.full else models.haiku, models.opus, models.neon, models.lite, models.haiku, now)
+            made = memo.write(profile.tidy(profiles[firm["id"]]), firm, models.sonnet if models.full else models.haiku, models.opus, models.neon, models.lite, models.haiku, now)
             made["id"] = memo.new_id(firm["id"], today, {d["_id"] for d in db.memos.find({}, {"_id": 1})})
             db.memos.insert_one({"_id": made["id"], "company": firm["id"], "name": made["name"], "at": made["written_at"], "status": "done", "public": False, "stances": [x["final"]["stance"] for x in made["partners"]],
                                  "memo": json.dumps(made, ensure_ascii=False)})

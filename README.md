@@ -27,6 +27,8 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 - **Spread (Layer 2).** Topics that rise slowly in small expert communities: Hacker News, Lobsters, Hugging Face, Open Robotics, PyTorch, KiCad, OpenEnergyMonitor, Lab Automation, Ethereum Research and three Stack Exchange sites, plus the blogs of 30 experts. Code counts different people, gives each topic a score by week. A study of 195 past topics (`research/`) found no early rule that beats size alone, so no topic is called a signal yet.
 - **Bottlenecks (Layer 4).** What is running short, from three places read apart: producer prices of thousands of products, unfilled orders and factory use; company filings, read by two models; and news. Shows who says so, who makes it, what in Layer 1 could ease it, and what may run short next (an AI estimate).
 - **Company search.** Every company that a layer names, joined by name and SEC number, with each signal and its source. Companies in more layers come first. The owner approves or hides them with a form.
+- **Startups.** Young private companies from three public lists: SEC Form D, the [Y Combinator directory](https://github.com/yc-oss/api) and US research grants (SBIR and STTR). Code joins them and orders them by signs that can be counted. Up to 50 are followed every week. Claude searches for rounds, people, vision, rivals and news, and must copy the words that prove each line. Code opens the page and looks for these words, and Gemini compares claim and words. What fails is left out.
+- **Investment memos.** On request, Claude Opus and Gemini Neon read the same numbered facts, write their views apart, answer each other once and give a final view. Both views are shown. A memo is private until the owner shows it to everyone.
 - **Patents.** Every US patent application published on Thursdays (about 7,500 a week) is counted by keyword and official class, over three years. A keyword that also rises in papers is marked. The page shows which organisations file.
 - **Weekly report.** Claude writes it from the counts. A sentence with a number that is not in the data is removed, and Gemini checks the rest.
 - **Supervisor.** Claude Opus, which does none of the other work, gives the verdict and can order a new run. It cannot overrule a failed check. After every run, code compares the agents' claims with GitHub's record of runs, the original sources, a second way of counting, and the receipts of the model companies. GitHub can drop scheduled runs, so a watcher looks eight times a day and starts a missed agent.
@@ -46,6 +48,7 @@ python -m signal_agent.run hiring
 python -m signal_agent.run spread
 python -m signal_agent.run shortage
 python -m signal_agent.run companies
+python -m signal_agent.run startups
 python -m signal_agent.run patents        # needs USPTO_API_KEY and, once, load-patents
 python -m signal_agent.run report
 python -m signal_agent.run layer-3
@@ -55,4 +58,4 @@ cd web && npm install && npm run dev
 
 Layer 1 and the report need `MONGODB_URI`, which holds the counts and the spending cap, and `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`. `CONTACT_EMAIL` is required to read SEC filings: SEC asks automated readers for a contact address.
 
-The Admin page needs two settings on Vercel: `ADMIN_PASSWORD` (12 characters or more) and `GITHUB_ADMIN_TOKEN` (a fine-grained token for this repository only, with Actions: Read and write).
+The Admin page needs two settings on Vercel: `ADMIN_PASSWORD` (12 characters or more) and `GITHUB_ADMIN_TOKEN` (a fine-grained token for this repository only, with Actions: Read and write). To read private memos on the site it also needs `MONGODB_URI`; a database user that can only read is enough.

@@ -5,6 +5,8 @@ import { Log } from "@/components/Log";
 import { Line } from "@/components/Trends";
 import { Score } from "@/components/TopicList";
 import usage from "@/data/usage.json";
+import { KINDS, shortDate } from "@/lib/startup";
+import { newest, profiles } from "@/lib/startups";
 import { companies } from "@/lib/companies";
 import { about } from "@/lib/find";
 import { num, pct, tone } from "@/lib/format";
@@ -29,6 +31,7 @@ function Pane({ n, what, at, head, children }: { n: number; what: string; at?: s
 }
 
 export default function Home() {
+  const news = newest(6);
   const r = reports[0], s = supervisor;
   // Product names and rises that both models called not real do not belong on the first page.
   const rejected = new Set(Object.values(layer1?.checked ?? {}).filter((c) => c.final && !c.final.is_signal).map((c) => c.name));
@@ -57,6 +60,8 @@ export default function Home() {
           {short.map((b) => <tr key={b.name}><td title={b.plain}>{b.name}</td><td>{b.said_by}</td><td>{b.news.length}</td><td className={WAY_TONE[b.way]}>{WAY[b.way]}</td></tr>)}
         </Pane>
       </div>
+      {news.length > 0 && <section className="met young"><div className="head"><h2>New on the startups we follow</h2><Link href="/memos">All {profiles.filter((p) => p.followed).length} followed startups</Link></div>
+        <ul className="timeline">{news.map((e) => <li key={e.id + e.title}><time dateTime={e.date}>{shortDate(e.date)}</time><span className="soft">{KINDS[e.kind]}</span><div><Link href={`/memos/${e.id}`}><b>{e.name}</b></Link> {e.title}.</div></li>)}</ul></section>}
       <section className="met">
         <div className="head"><h2>Companies named by more than one layer</h2><Link href="/search">All {companies?.companies.length ?? 0} companies</Link></div>
         <ul>{met.map((c) => <li key={c.id}><Link href={`/search?q=${encodeURIComponent(c.name)}`}><b>{c.name}</b><span className="ticker">{c.ticker}</span><span className={c.does ? "does" : "does soft"}>{about(c)}</span><Cells on={c.layers} /></Link></li>)}</ul>

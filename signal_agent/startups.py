@@ -36,6 +36,17 @@ CORPORATION = re.compile(r"\b(inc|incorporated|corp|corporation|co|pbc)$", re.I)
 SIGNS = {"new": "New raise", "again": "Raised more than once", "large": "Large for its industry", "yc": "Y Combinator", "grant": "US research grant", "patent": "Patent applications", "topic": "Works on a rising topic", "layer": "Named by a layer"}
 
 
+# The SEC writes places outside the US as codes (sec.gov/edgar/searchedgar/edgarstatecodes.htm). A rare one is left out.
+PLACES = {"A0": "Alberta", "A1": "British Columbia", "A2": "Manitoba", "A5": "Nova Scotia", "A6": "Ontario", "A8": "Quebec", "Z4": "Canada", "C3": "Australia", "C4": "Austria", "C9": "Belgium", "D0": "Bermuda", "D5": "Brazil", "D8": "British Virgin Islands", "E9": "Cayman Islands", "F3": "Chile",
+          "F4": "China", "F5": "Taiwan", "F8": "Colombia", "G4": "Cyprus", "G7": "Denmark", "1H": "Estonia", "H9": "Finland", "I0": "France", "2M": "Germany", "J3": "Greece", "K3": "Hong Kong", "K7": "India", "K8": "Indonesia", "L2": "Ireland", "L3": "Israel", "L6": "Italy", "M0": "Japan", "M3": "Kenya", "M5": "South Korea",
+          "1Q": "Lithuania", "N4": "Luxembourg", "N8": "Malaysia", "O5": "Mexico", "P7": "Netherlands", "Q2": "New Zealand", "Q5": "Nigeria", "Q8": "Norway", "R5": "Peru", "R6": "Philippines", "R9": "Poland", "S1": "Portugal", "T0": "Saudi Arabia", "U0": "Singapore", "T3": "South Africa", "U3": "Spain", "V7": "Sweden",
+          "V8": "Switzerland", "W1": "Thailand", "W8": "Turkey", "2H": "Ukraine", "C0": "United Arab Emirates", "X0": "United Kingdom", "X3": "Uruguay", "Q1": "Vietnam"}
+
+
+def area(state: str) -> str:
+    return PLACES.get(state, "") if re.search(r"\d", state) else state
+
+
 TECH = {"yc", "grant", "patent", "topic"}
 
 
@@ -263,7 +274,7 @@ def collect(previous: dict, weeks, cache, patent_counts: dict[str, int], named: 
 
 def row(f: dict, profile: dict | None, followed: dict | None) -> dict:
     """The short form for the search page. Empty fields are left out, because there are thousands of rows."""
-    out = {"id": f["id"], "name": f["name"], "does": (profile or {}).get("does") or f["does"], "place": ", ".join(x for x in (f["city"], f["state"]) if x), "founded": f["founded"] or None, "raised": f["raised"], "last": f["last"],
+    out = {"id": f["id"], "name": f["name"], "does": (profile or {}).get("does") or f["does"], "place": ", ".join(x for x in (f["city"], area(f["state"])) if x), "founded": f["founded"] or None, "raised": f["raised"], "last": f["last"],
            "cik": f["cik"], "raises": [[r["date"], r["sold"], r["id"]] for r in f["raises"][:4]], "batch": (f["yc"] or {}).get("batch"), "yc": (f["yc"] or {}).get("url"),
            "site": (profile or {}).get("website") or f["website"], "grants": f["grants"] and {k: f["grants"][k] for k in ("count", "usd", "last", "agency")}, "patents": f["patents"], "topics": f["topics"][:3], "layers": f["layers"], "signs": f["signs"],
            "stage": ((profile or {}).get("stage") or {}).get("name"), "page": bool(profile), "followed": bool(followed)}
