@@ -1,18 +1,18 @@
 {
- "run_at": "2026-12-28T21:33:31+00:00",
+ "run_at": "2026-12-29T18:54:42+00:00",
  "sources": {
   "filings": {
    "status": "ok",
-   "checked_at": "2026-12-28T21:33:31+00:00"
+   "checked_at": "2026-12-29T18:54:42+00:00"
   }
  },
  "collected": {
-  "new": 0,
+  "new": 198,
   "unread": 0
  },
  "judged": {
-  "read": 0,
-  "shown": 0,
+  "read": 40,
+  "shown": 8,
   "failed": 0,
   "left": 0
  },
@@ -101,6 +101,13 @@
  ],
  "days": [
   {
+   "date": "2026-12-28",
+   "filings": 198,
+   "unread": 0,
+   "matched": 40,
+   "shown": 8
+  },
+  {
    "date": "2026-12-23",
    "filings": 237,
    "unread": 0,
@@ -144,6 +151,125 @@
   }
  ],
  "highlights": [
+  {
+   "id": "0001640334-26-001933",
+   "company": "SolarMax Technology, Inc.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "new-business",
+   "what": "SolarMax Technology expanded into domestic solar panel manufacturing by forming SolarMax Panel Manufacturing, LLC.",
+   "importance": "high",
+   "quote": "announced its expansion into domestic solar panel manufacturing through the formation of SolarMax Panel Manufacturing, LLC",
+   "second": "SolarMax announced it formed SolarMax Panel Manufacturing, LLC, a majority-owned venture, entering domestic solar panel manufacturing, expected to generate up to $120 million in revenue.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1519472/000164033426001933/solarmax_ex991.htm",
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001437749-26-040754",
+   "company": "Apyx Medical Corp",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "new-business",
+   "what": "Apyx Medical Corporation announced the commercial launch of the Apyx One Console in Europe.",
+   "importance": "medium",
+   "quote": "announcing the commercial launch of the Apyx One Console in Europe following receipt of certification",
+   "second": "Apyx Medical announced the commercial launch of the Apyx One Console in Europe after receiving EU MDR certification.",
+   "url": "https://www.sec.gov/Archives/edgar/data/719135/000143774926040754/apyx20261218_8k.htm",
+   "also": [],
+   "items": [
+    "Other Events"
+   ]
+  },
+  {
+   "id": "0001104659-26-140824",
+   "company": "Eagle Nuclear Energy Corp.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "acquisition",
+   "what": "Eagle Nuclear Energy Corp. entered into a definitive agreement to acquire 100% of Noble Plains Uranium Corp. in an all-stock transaction.",
+   "importance": "medium",
+   "quote": "entered into a definitive agreement to acquire 100% of Noble Plains Uranium Corp.",
+   "second": "Eagle Nuclear Energy signed a definitive agreement to acquire 100% of Noble Plains Uranium Corp. in an all-stock transaction.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2089283/000110465926140824/tm2632519d1_ex99-1.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001213900-26-132914",
+   "company": "Silver Pegasus Acquisition Corp.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "acquisition",
+   "what": "Silver Pegasus Acquisition Corp. entered into a business combination agreement with International Battery Company, Inc.",
+   "importance": "medium",
+   "quote": "on December 23, 2026, Silver Pegasus Acquisition Corp. (the “ Company ”) entered into a business combination agreement",
+   "second": "Silver Pegasus Acquisition Corp. entered into a business combination agreement with International Battery Company, Inc. and related parties.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2028735/000121390026132914/ea0316686-8k425_silver.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
+  },
+  {
+   "id": "0001213900-26-132814",
+   "company": "CorMedix Inc.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "acquisition",
+   "what": "The company entered into an Asset Purchase Agreement to acquire substantially all of the assets of Heron.",
+   "importance": "medium",
+   "quote": "entered into an Asset Purchase Agreement (as it may be amended from time to time, the “Purchase Agreement”), pursuant to which the Seller has agreed to sell substantially all of its assets to the Company",
+   "second": "CorMedix agreed to acquire substantially all assets of Heron under an Asset Purchase Agreement, assuming certain liabilities.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1410098/000121390026132814/ea0316639-8k_cormedix.htm",
+   "also": [],
+   "items": [
+    "Other Events"
+   ]
+  },
+  {
+   "id": "0001376339-26-000099",
+   "company": "MIMEDX GROUP, INC.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "acquisition",
+   "what": "The company completed its previously announced acquisition of Sanara MedTech.",
+   "importance": "medium",
+   "quote": "completed its previously announced acquisition of Sanara MedTech (“Sanara”) (Nasdaq: SMTI).",
+   "second": "MiMedx completed its previously announced acquisition of Sanara MedTech, merging Sanara into its merger subsidiary.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633926000099/ex991-closingpressreleas.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Termination of a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure",
+    "Other Events"
+   ]
+  },
+  {
+   "id": "0001493152-26-058335",
+   "company": "NOMAD POWER SOLUTIONS, INC.",
+   "form": "8-K",
+   "date": "2026-12-28",
+   "topic": "large-contract",
+   "what": "GEP placed an initial order for 20 NOMAD Units at a price of $20 million.",
+   "importance": "medium",
+   "quote": "GEP placed an initial order for 20 NOMAD Units at a price of $20 million",
+   "second": "GEP signed a Partnership Agreement and placed an initial order for 20 NOMAD Units at a price of $20 million.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1335105/000149315226058335/form8-k.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
+  },
   {
    "id": "0001829126-26-013760",
    "company": "INFINITE GROUP INC",

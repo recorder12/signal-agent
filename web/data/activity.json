@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-29T18:54:42+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "change",
+  "title": "SolarMax Technology, Inc.: SolarMax Technology expanded into domestic solar panel manufacturing by forming SolarMax Panel Manufacturing, LLC.",
+  "detail": "8-K filed 2026-12-28."
+ },
+ {
+  "at": "2026-12-29T18:54:42+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 198 new company filings",
+  "detail": "40 had a keyword and were judged. 7 new highlights."
+ },
+ {
   "at": "2026-12-29T18:19:04+00:00",
   "layer": 2,
   "agent": "Layer 2",
