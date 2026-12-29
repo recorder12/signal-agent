@@ -1,5 +1,29 @@
 [
  {
+  "at": "2026-12-29T19:13:19+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "change",
+  "title": "Rock Rail Boston AssetCo LLC raised $381.3 million",
+  "detail": "Other, filed 2026-12-28."
+ },
+ {
+  "at": "2026-12-29T19:13:19+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "change",
+  "title": "TPC Legacy LLC raised $25.0 million",
+  "detail": "Other, filed 2026-12-28."
+ },
+ {
+  "at": "2026-12-29T19:13:19+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "check",
+  "title": "Read 242 new private raises",
+  "detail": "2 are unusual for their industry."
+ },
+ {
   "at": "2026-12-29T19:09:31+00:00",
   "layer": 4,
   "agent": "Layer 4",
