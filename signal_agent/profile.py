@@ -199,7 +199,7 @@ def research(f: dict, model, second, today: date, get=fetch_start, sleep=time.sl
         people = officers(f, get)
     except SourceError:
         people = []
-    reply, found = searching(model, "startup", json.dumps(facts_of(f, people) | {"today": today.isoformat()}, ensure_ascii=False), 8, 9000, sleep)
+    reply, found = searching(model, "startup", json.dumps(facts_of(f, people) | {"today": today.isoformat()}, ensure_ascii=False), 8, 12_000, sleep)
     raw = _json(reply.text)
     if raw.get("found") is not True:
         return {"found": False, "at": today.isoformat(), "why": _text(raw.get("why"), 200)}
@@ -386,6 +386,11 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
         del followed[i]
         did["left"].append(f"{i}: the owner's choice")
 
+    def waits(i: str) -> bool:
+        """An honest "not found" is asked again after weeks, a technical error after three days."""
+        t = tried.get(i)
+        return bool(t) and (today - date.fromisoformat(t["at"])).days < (3 if t.get("error") else RETRY_DAYS * (4 if t["found"] else 1))
+
     def study(f: dict) -> dict | None:
         old = profiles[f["id"]] if f["id"] in profiles else None
         try:
@@ -394,7 +399,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
             raise
         except (ModelError, ValueError, TypeError, KeyError, AttributeError) as e:
             did["failed"].append(f"{f['name']}: {type(e).__name__} {str(e)[:100]}")
-            tried[f["id"]] = {"at": today.isoformat(), "found": False}
+            tried[f["id"]] = {"at": today.isoformat(), "found": False, "error": True}
             return None
         tried[f["id"]] = {"at": today.isoformat(), "found": p["found"]}
         if not p["found"]:
@@ -413,7 +418,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
     try:
         # 1. Companies that the owner asked for come first.
         for i, f in asked.items():
-            if i not in profiles and room() and (i not in tried or (today - date.fromisoformat(tried[i]["at"])).days >= RETRY_DAYS):
+            if i not in profiles and room() and not waits(i):
                 study(f)
         # 2. What is new about the followed ones, the longest wait first.
         due = sorted((i for i in followed if i in profiles), key=lambda i: profiles[i]["looked"])
@@ -441,7 +446,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
             if len(followed) >= SLOTS or n >= research_limit or not room():
                 break
             i = f["id"]
-            if i in followed or i in no or f["raised"] > EARLY_USD or i in tried and (today - date.fromisoformat(tried[i]["at"])).days < RETRY_DAYS * (4 if tried[i]["found"] else 1):
+            if i in followed or i in no or f["raised"] > EARLY_USD or waits(i):
                 continue
             n += 1
             p = study(f)

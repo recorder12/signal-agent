@@ -166,8 +166,8 @@ class Claude:
                 if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), list):
                     found.update({r["url"]: r.get("title") or r["url"] for r in b["content"] if r.get("url")})
             text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
-            if "{" in text and "}" in text:
+            if "{" in text and "}" in text and data.get("stop_reason") != "max_tokens":
                 return Reply(text, self.model, tokens_in, tokens_out, total), found
-            # It can use up its searches and stop without an answer. It is asked once more, with what it found.
+            # It can use up its searches and stop without an answer, or be cut off. It is asked once more, with what it found and twice the room.
             messages = messages + [{"role": "assistant", "content": blocks}, {"role": "user", "content": "Stop searching. Answer now with only the JSON."}]
         raise ModelError(f"Claude gave no answer after searching, stop reason {data.get('stop_reason')}")

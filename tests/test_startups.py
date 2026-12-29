@@ -235,6 +235,13 @@ class Following(unittest.TestCase):
         again = self.go(profiles=profiles, state=state, model=Model({"found": False}), limit=1)[3]
         self.assertNotIn("Acme", again.asked[0][1][:40])
 
+    def test_an_error_is_tried_again_soon(self):
+        did, profiles, state, _ = self.go(({"found": True, "rounds": 5, "news": [7]},), limit=1, model=type("Bad", (Model,), {"search": lambda *a: (Reply("{cut", "m"), {})})({}))
+        self.assertIn("Acme Robotics", did["failed"][0])
+        self.assertNotIn("acme-robotics", self.go(profiles=profiles, state=state, limit=1)[1])
+        state["tried"] = {k: v for k, v in state["tried"].items() if k == "acme-robotics"}
+        self.assertIn("acme-robotics", self.go(profiles=profiles, state=state, limit=1, today=date(2026, 12, 31))[1])
+
     def test_the_share_of_the_budget_is_a_wall(self):
         for case in ({"used": p.SHARE_USD}, {"budget": Budget(18.5)}):
             did, _, state, model = self.go(**case)

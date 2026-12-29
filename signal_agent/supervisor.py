@@ -880,7 +880,7 @@ def verdict(notes: Notes, claims: dict, claude) -> dict:
         names = {*AGENTS, "Cross-check", "Activity log", "Budget", "Database", "Memos"}
         findings = [{"agent": f["agent"], "problem": str(f["problem"])[:300], "serious": f.get("serious") is True}
                     for f in raw["findings"] if f.get("agent") in names and f.get("problem")]
-        orders = [{"agent": o["agent"], "why": str(o.get("why", ""))[:160]} for o in raw["orders"] if o.get("agent") in AGENTS]
+        orders = [{"agent": o["agent"], "why": str(o.get("why", ""))[:160]} for o in raw.get("orders") or [] if o.get("agent") in AGENTS]  # a smaller model leaves an empty list out
         out = {"by": reply.model, "verdict": raw["verdict"], "summary": str(raw["summary"])[:700], "findings": findings, "orders": orders}
         if out["verdict"] not in (TRUST, CAREFUL, DO_NOT):
             raise ValueError("unknown verdict")

@@ -57,6 +57,6 @@ export function Owner({ company, followed, names }: { company?: { id: string; na
           : <button type="button" className="more" disabled={busy || !name.trim()} onClick={() => go("/api/memos/follow", { action: "follow", company: name }, "The agent researches it now and follows it every week.")}>Follow every week</button>}
       </form>
       {note && <p role="status" className={note.good ? "note" : "down"}>{note.text}</p>}
-      <p className="note">A memo costs about $2 of the month’s budget.</p>
+      <p className="note">A memo costs less than $1 of the month’s budget.</p>
     </section>);
 }

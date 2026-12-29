@@ -540,7 +540,7 @@ def run_supervisor() -> int:
     supervisor.check_shortage(notes, short)
     supervisor.check_companies(notes, read("companies.json"), [filed, raised, patented, spreading, short])
     supervisor.check_startups(notes, read("startups.json"), {p.stem: json.loads(p.read_text()) for p in (DATA / "startup").glob("*.json")}, store.MongoDict(db.startups) if db is not None else None)
-    supervisor.check_memos(notes, list(db.memos.find({"status": "done"}, {"memo": 0})) if db is not None else None, calls_of(db, 62, now) if db is not None else None, {p.stem for p in (DATA / "memos").glob("*.json")})
+    supervisor.check_memos(notes, list(db.memos.find({"status": "done", "company": {"$exists": True}}, {"memo": 0})) if db is not None else None, calls_of(db, 62, now) if db is not None else None, {p.stem for p in (DATA / "memos").glob("*.json")})
     supervisor.check_reports_saved(notes, {p.stem for p in (DATA / "reports").glob("*.json")}, kept)
     space = supervisor.check_space(notes, db.command("dbStats"), {c: db.command("collStats", c) for c in db.list_collection_names()}) if db is not None else None
     facts = report.facts(first, third, filed, raised, hired, patented, spreading, short, read("companies.json")) if first and first.get("papers") else None
