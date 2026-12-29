@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T03:21:54+00:00",
+ "at": "2026-12-29T03:33:33+00:00",
  "pass": 71,
  "fail": 1,
  "unknown": 0,
@@ -8,25 +8,25 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost everything published checks out against the sources: counts, dates, and quotes all match, and the budget is under cap. Layer 4 cannot read the SEC companies source (HTTP 500), so its companies evidence is stale from 2026-12-27 and the weekly report's memory-chip company count depends on it. That is a gap to fix, not a wrong published number.",
+  "summary": "Almost every check passes, and the published counts, keyword figures and sources I could test all match their records. Layer 4 has failed to read its SEC companies source for repeated runs, so its company evidence is stale, and a few small inconsistencies need a look.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The SEC companies source has failed with HTTP 500 across the last several runs and was last read 2026-12-27, yet the published bottleneck company counts still draw on it.",
+    "problem": "The companies source has returned HTTP 500 across repeated runs since 2026-12-27, so its company evidence dates from before that and the layer says so only in its activity log.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "The headline memory-chip claim of 21 companies relies on Layer 4's stale companies source, and the report does not say so.",
+    "problem": "The report calls the direction for memory chips unclear, but Layer 4 rates that bottleneck 'worse' with 8 worsening items against 2 easing, and this report was written after the Dec 28 cutoff.",
+    "serious": false
+   },
+   {
+    "agent": "Startups",
+    "problem": "The log shows 12 startups researched, yet the current count is 9 followed, and TM Holding Companies was logged as researched at 03:12 but is listed as 'too little is known' at 03:18 without explanation.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 4",
-    "why": "Companies source returns HTTP 500; a fresh run may read it now."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -39,13 +39,13 @@
    "agent": "Startups",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T03:12 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-29T03:18 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Companies",
@@ -165,7 +165,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "122 entries compared with GitHub's record."
+   "detail": "123 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -183,13 +183,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-12-29, picked at random: 3,709 papers stored, 3,708 at arXiv."
+   "detail": "Week of 2026-03-09, picked at random: 6,861 papers stored, 6,859 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Dexterous hand 57 shown, 57 found; Video large language model (Video LLM) 43 shown, 43 found; Action model 404 shown, 404 found; Neon 52 shown, 52 found; Graviton 96 shown, 96 found."
+   "detail": "Counted again a second way: Graviton 96 shown, 96 found; MiniMax-H3 36 shown, 36 found; Gripper 137 shown, 137 found; Linear Gaussian 32 shown, 32 found; segmentation model 91 shown, 91 found."
   },
   {
    "agent": "Layer 1",
@@ -201,7 +201,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs, ACL2: 16 shown, 16 found; math.AP, manifold: 69 shown, 69 found; cs.IT, minimax: 12 shown, 12 found; cs.LG, Training trajectory: 15 shown, 15 found; quant-ph, magnet: 17 shown, 17 found; math, cokernel: 23 shown, 23 found."
+   "detail": "42 fields. cs, free adaptation: 17 shown, 17 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; cs.LG, co-design: 17 shown, 17 found; cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; eess, anatomical structure: 12 shown, 12 found; cs.IT, minimax: 12 shown, 12 found."
   },
   {
    "agent": "Cross-check",
@@ -243,7 +243,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -255,7 +255,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-17: 255 stored, 255 at SEC."
+   "detail": "2026-12-18: 193 stored, 193 at SEC."
   },
   {
    "agent": "Funding",
@@ -273,7 +273,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Human Resources, Industrial Engineering, Scientific Research & Development, Education & Instruction."
+   "detail": "Counted again from Indeed's file: Architecture, Software Development, Pharmacy, IT Systems & Solutions."
   },
   {
    "agent": "Hiring",
@@ -291,13 +291,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-02-12, picked at random: 6,481 stored, 6,479 in USPTO's search."
+   "detail": "2025-05-15, picked at random: 8,589 stored, 8,589 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Client device 217 shown, 217 found; Imaging system 132 shown, 132 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Center cooling system 34 shown, 34 found; Nanowire 35 shown, 35 found; Client device 217 shown, 217 found; Voltage regulator 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -309,7 +309,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: X25519 62 shown, 65 found; X25519MLKEM768 40 shown, 40 found; ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found."
+   "detail": "Different people in each of four weeks, counted a second way: CNSA 40 shown, 40 found; Skydive 226 shown, 229 found; ML-KEM 114 shown, 115 found."
   },
   {
    "agent": "Layer 2",
@@ -327,7 +327,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Scott Aaronson's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Derek Lowe, In the Pipeline's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -339,13 +339,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
+   "detail": "Deep sea water transportation of freight: 45.9% in a year shown, 45.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -375,7 +375,7 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Alibaba Group: BABA shown, BABA, BABAF, BBAAY in the SEC's record of Alibaba Group Holding Ltd."
+   "detail": "Beijing Xiaomi Mobile Software Co., Ltd.: XIACF shown, XIACF in the SEC's record of Xiaomi Corporation/ADR."
   },
   {
    "agent": "Companies",
@@ -387,19 +387,19 @@
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Alivo, picked at random: $1,110,000 shown for 2025-01-10, $1,110,000 in the SEC form of Alivo, Inc.."
+   "detail": "Frozen One, picked at random: $8,630,846 shown for 2026-07-15, $8,630,846 in the SEC form of Frozen One, Inc.."
   },
   {
    "agent": "Startups",
    "check": "The follow list is right",
    "status": "pass",
-   "detail": "7 followed, 0 chosen and 0 stopped by the owner."
+   "detail": "9 followed, 0 chosen and 0 stopped by the owner."
   },
   {
    "agent": "Startups",
    "check": "Every followed company was looked at",
    "status": "pass",
-   "detail": "0 of 7 wait for more than two weeks."
+   "detail": "0 of 9 wait for more than two weeks."
   },
   {
    "agent": "Startups",
@@ -453,16 +453,29 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$15.96 recorded, $15.76 shown at the last run, cap $20."
+   "detail": "$15.97 recorded, $15.96 shown at the last run, cap $20."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$1.57 recorded, $1.56 shown at the last run, cap $20."
+   "detail": "$1.57 recorded, $1.57 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T03:33:33+00:00",
+   "pass": 71,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T03:21:54+00:00",
    "pass": 71,
@@ -1517,20 +1530,6 @@
   },
   {
    "at": "2026-12-26T16:11:12+00:00",
-   "pass": 23,
-   "fail": 3,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T16:06:31+00:00",
    "pass": 23,
    "fail": 3,
    "unknown": 0,
