@@ -30,7 +30,7 @@ GONE = {"acquired", "closed", "listed"}
 KINDS = {"raise", "product", "customer", "people", "partner", "legal", "acquired", "closed", "listed", "other"}
 LOOK_DAYS, AGAIN_DAYS, RETRY_DAYS = 7, 90, 45
 RESEARCH_A_RUN, LOOKS_A_RUN = 8, 12
-SHARE_USD = 10.0                 # of the $20 a month. The rest is for the other agents and for memos.
+SHARE_USD = 13.0                 # of Claude's $25 a month. The rest is for the other agents and for memos.
 STOP_AT = 0.9                    # and nothing here runs in the last tenth of the month's budget
 TASKS = ("startup", "startup_news")
 PAGES, PAGE_BYTES = 16, 1_500_000
@@ -38,6 +38,7 @@ SEEN, CLOSED = "seen", "closed"  # the quote stands on the page, or the page cou
 
 
 NOTHING = re.compile(r"\bnot (?:stated|known|clear|found|disclosed|specified)\b|\bno page\b|\bunknown\b|\bunclear\b", re.I)
+ROUND = re.compile(r"\b(series [a-h]|pre-seed|seed)\b(?! (?:investor|extension|stage))", re.I)
 TOLD = re.compile(r"\bform d\b|\bsec\b", re.I)
 
 
@@ -267,9 +268,13 @@ def tidy(p: dict) -> dict:
     # Sites that copy SEC forms tell the same event once more.
     copy = lambda e: e not in forms and e["kind"] == "raise" and TOLD.search(e["title"]) and any(close(e["date"], f["date"]) for f in forms)
     rounds, events = [r for r in p["rounds"] if not hearsay(r)], [e for e in p["events"] if not hearsay(e) and not copy(e)]
-    if len(rounds) + len(events) == len(p["rounds"]) + len(p["events"]):
-        return p
     named = next((r for r in rounds if r["date"]), None)
+    # News can name a newer round than the list of rounds does. The badge must show the newest one that a page names.
+    for e in events:
+        said = ROUND.search(e["title"]) if e["kind"] == "raise" and e["state"] == SEEN else None
+        if said and (not named or e["date"][:7] > named["date"][:7]):
+            named = {"name": re.sub(r"series ([a-z])", lambda m: f"Series {m[1].upper()}", said[1].lower()).replace("seed", "Seed") if "pre" not in said[1].lower() else "Pre-seed", "date": e["date"], "url": e["url"], "state": e["state"]}
+            break
     return p | {"rounds": rounds, "events": events, "stage": {k: named[k] for k in ("name", "date", "url", "state")} if named else None}
 
 

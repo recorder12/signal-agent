@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-semi-condensed";
 import { Finder } from "@/components/Finder";
 import { Tabs } from "@/components/Tabs";

@@ -58,9 +58,11 @@ export function CompanySearch({ companies }: { companies: Company[] }) {
 function StartupRow({ s, open }: { s: Startup; open: boolean }) {
   return (
     <details className="line-item firm" open={open || undefined}>
-      <summary><b>{s.name}</b><span className="ticker">{s.stage ?? "Private"}</span><span className={s.does ? "does" : "does soft"}>{s.does ?? s.place}</span><span data-label="Raised">{s.raised ? dollars(s.raised) : "–"}</span><span data-label="Signs">{s.signs?.length ?? 0}</span><Cells on={s.layers ?? []} /></summary>
+      <summary><b>{s.name}</b><span className="ticker">{s.stage ? <span className="tag solid">{s.stage}</span> : "Private"}</span><span className={s.does ? "does" : "does soft"}>{s.does ?? s.place}</span><span data-label="Raised" className="money">{s.raised ? dollars(s.raised) : "–"}</span><span data-label="Signs">{s.signs?.length ?? 0}</span><Cells on={s.layers ?? []} /></summary>
       <div className="inside">
-        {s.page ? <p><Link href={`/memos/${s.id}`}><b>Open its page</b></Link> with rounds, people, vision, rivals and news.</p> : <p className="soft">Not researched yet. {s.does ? "" : "Public records do not say what it makes."}</p>}
+        {s.does && <p className="big-text">{s.does}</p>}
+        {s.signs && <p className="tags-row">{s.signs.map((k) => <span key={k} className="tag k-product">{SIGNS[k]}</span>)}</p>}
+        {s.page ? <p><Link className="more main open-page" href={`/memos/${s.id}`}>Open the page of {s.name}</Link></p> : <p className="soft">Not researched yet. {s.does ? "" : "Public records do not say what it makes."}</p>}
         <p>{[s.place, s.founded && `incorporated in ${s.founded}`].filter(Boolean).join(", ")}{s.site && <> <a href={s.site.startsWith("http") ? s.site : `https://${s.site}`}>{siteOf(s.site)}</a></>}</p>
         <table className="signals"><tbody>
           {s.raises?.map(([day, sold, id]) => <tr key={id}><td>{day}</td><td>Raise</td><td>Told the SEC it sold {dollars(sold)} of shares or debt. <a href={secForm(s.cik!, id)}>Form D</a></td></tr>)}
@@ -78,7 +80,7 @@ function CompanyRow({ c, open }: { c: Company; open: boolean }) {
     <details className="line-item firm" open={open || undefined}>
       <summary><b>{c.name}</b><span className="ticker">{c.ticker || "Private"}</span><span className={c.does ? "does" : "does soft"}>{about(c)}</span><span data-label="Raised">–</span><span data-label="Signs">{c.signals.length}</span><Cells on={c.layers} /></summary>
       <div className="inside">
-        {c.does && <p>{c.does}</p>}
+        {c.does && <p className="big-text">{c.does}</p>}
         {c.listing && <p>Listed on the {c.exchange} as {c.ticker.replace(/\.[A-Z]+$/, "")}. <a href={c.listing}>Source</a></p>}
         {!c.listed && <p className="soft">No listing found.</p>}
         <table className="signals"><tbody>{c.signals.map((s) => <tr key={s.kind + s.text}><td>{s.date}</td><td><Link href={s.page}>{s.layer} {s.kind}</Link></td><td>{s.text}{s.url && <> <a href={s.url}>Source</a></>}</td></tr>)}</tbody></table>

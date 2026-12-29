@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Protocol
 
-MONTHLY_CAP_USD = 20.0
+CAPS_USD = {"claude": 25.0, "gemini": 20.0}  # the owner raised Claude's from 20 on December 28, 2026
 
 
 class BudgetExceeded(Exception):
@@ -93,9 +93,9 @@ class MongoLedger:
 
 
 class Budget:
-    def __init__(self, ledger: Ledger, cap: float = MONTHLY_CAP_USD,
+    def __init__(self, ledger: Ledger, cap: float | None = None,
                  clock: Callable[[], str] = month_key, provider: str = "claude", purpose: str = ""):
-        self.ledger, self.cap, self.provider, self.purpose = ledger, cap, provider, purpose
+        self.ledger, self.cap, self.provider, self.purpose = ledger, CAPS_USD[provider] if cap is None else cap, provider, purpose
         # Each provider has its own line in the ledger, so the caps never mix.
         self.clock = lambda: f"{provider}:{clock()}"
 

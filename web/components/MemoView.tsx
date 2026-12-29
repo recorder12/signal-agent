@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Hot } from "@/components/Mark";
 import { shortDate, siteOf } from "@/lib/startup";
 import type { Memo, Partner, Point } from "@/lib/memo";
 
@@ -21,11 +22,11 @@ export function MemoView({ m, first = "en" }: { m: Memo; first?: "en" | "ko" }) 
   const [lang, setLang] = useState<"en" | "ko">(both ? first : "en");
   const w = W[lang], t = (x: string) => (lang === "ko" ? m.ko[x] ?? x : x), i = lang === "ko" ? 1 : 0;
   const Refs = ({ n }: { n: number[] }) => <span className="refs">{n.map((x) => <a key={x} href={`#fact-${x}`} title={t(m.facts[x - 1]?.text ?? "")}>{x}</a>)}</span>;
-  const points = (rows: Point[]) => <ul>{rows.map((r) => <li key={r.text}>{t(r.text)} <Refs n={r.facts} /></li>)}</ul>;
+  const points = (rows: Point[]) => <ul>{rows.map((r) => <li key={r.text}><Hot>{t(r.text)}</Hot> <Refs n={r.facts} /></li>)}</ul>;
   const lines = (rows: string[]) => <ul>{rows.map((r) => <li key={r}>{t(r)}</li>)}</ul>;
   const questions = [...new Set(m.partners.flatMap((p) => p.first.questions))];
   const Verdict = ({ p }: { p: Partner }) => (
-    <section className="partner"><h3>{p.who}</h3><p className="stance">{STANCE[lang][p.final.stance]}</p><p className="soft">{SURE[lang][p.final.confidence]}. {p.final.changed ? `${w.changed} ${STANCE[lang][p.first.stance]}` : w.kept}.</p>
+    <section className={`partner verdict s-${p.final.stance}`}><h3>{p.who}</h3><p className="stance">{STANCE[lang][p.final.stance]}</p><p className="soft">{SURE[lang][p.final.confidence]}. {p.final.changed ? `${w.changed} ${STANCE[lang][p.first.stance]}` : w.kept}.</p>
       <p className="line-of">{t(p.final.line)}</p><p>{t(p.final.why)}</p></section>);
   return (
     <article className="memo" lang={lang}>
@@ -39,10 +40,10 @@ export function MemoView({ m, first = "en" }: { m: Memo; first?: "en" | "ko" }) 
       </section>
       <section><div className="head"><h2>{w.two}</h2><p><b>{m.agree ? w.agree : w.differ}</b></p></div><p className="note">{w.twoNote}</p>
         <div className="partners">{m.partners.map((p) => <Verdict key={p.who} p={p} />)}</div></section>
-      <section className="report">{Object.entries(PARTS).filter(([k]) => m.parts[k]?.length).map(([k, names]) => <div key={k}><h3>{names[i]}</h3><p>{m.parts[k].map((r) => <span key={r.text}>{t(r.text)} <Refs n={r.facts} /> </span>)}</p></div>)}</section>
+      <section className="report">{Object.entries(PARTS).filter(([k]) => m.parts[k]?.length).map(([k, names]) => <div key={k} className={`memo-part ${k}`}><h3>{names[i]}</h3><p>{m.parts[k].map((r) => <span key={r.text}><Hot>{t(r.text)}</Hot> <Refs n={r.facts} /> </span>)}</p></div>)}</section>
       <section className="full"><h2>{w.full}</h2><div className="partners">{m.partners.map((p) => (
         <section className="partner" key={p.who}><h3>{p.who}</h3><p className="soft">{STANCE[lang][p.first.stance]}: {t(p.first.line)}</p>
-          <h4>{w.yes}</h4>{points(p.first.for)}<h4>{w.no}</h4>{points(p.first.against)}<h4>{w.must}</h4>{lines(p.first.must_be_true)}<h4>{w.change}</h4>{lines(p.first.change_my_mind)}
+          <div className="pros"><h4>{w.yes}</h4>{points(p.first.for)}</div><div className="cons"><h4>{w.no}</h4>{points(p.first.against)}</div><h4>{w.must}</h4>{lines(p.first.must_be_true)}<h4>{w.change}</h4>{lines(p.first.change_my_mind)}
           <h4>{w.talk}</h4>{p.final.accept.map((r) => <p key={r.point}><b>{w.accept}:</b> {t(r.point)} <Refs n={r.facts} /></p>)}{p.final.dispute.map((r) => <p key={r.point}><b>{w.dispute}:</b> {t(r.point)}<br />{t(r.answer)} <Refs n={r.facts} /></p>)}</section>))}</div></section>
       <section className="report"><h2>{w.ask}</h2>{lines(questions)}{m.missing.length > 0 && <><h3>{w.missing}</h3>{lines(m.missing)}</>}</section>
       <section><h2>{w.facts}</h2><ol className="facts">{m.facts.map((f) => <li key={f.n} id={`fact-${f.n}`}><b>{f.n}</b><div>{t(f.text)} <span className="soft">{f.date && `${shortDate(f.date)}. `}{f.kind === "record" ? `${w.record}. ` : f.kind === "signal" ? `${w.signal}. ` : ""}{f.url && <a href={f.url}>{siteOf(f.url)}</a>}{f.state === "closed" && ` ${w.closed}.`}</span></div></li>)}</ol></section>

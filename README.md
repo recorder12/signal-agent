@@ -18,7 +18,7 @@ Tracks four kinds of early signal and shows the evidence behind each one.
 ## Rules enforced by code
 
 - **Cross-check.** Gemini and Claude judge the same evidence separately. Code compares the answers and checks that each quote exists in the source.
-- **Budget.** The highest possible price of a call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged `Not cross-checked`.
+- **Budget.** The highest possible price of a call is reserved before the call. Claude stops at $25 a month and Gemini at $20. When one has stopped, results are tagged `Not cross-checked`.
 - **Saving.** At 60% of the budget, or when spending is on pace to pass it, third opinions from the larger Claude model stop. Evidence already judged with the same prompt and model is not sent again.
 - **No chosen topics.** Layer 1 counts every phrase in every new paper. The numbers decide what is rising, in all of arXiv and inside each larger field.
 - **Company filings.** Every new 8-K, 10-Q, 10-K and S-1 is searched for keyword groups. Gemini and Claude must both see a real event, and the quote must be in the filing. The owner changes the keywords with the "Filing keywords" workflow.

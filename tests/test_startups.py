@@ -200,6 +200,13 @@ class Research(unittest.TestCase):
         self.assertFalse(p.known_enough(out))
         self.assertTrue(p.known_enough(study()))
 
+    def test_a_newer_round_in_the_news_is_the_stage(self):
+        told = {"kind": "raise", "url": SITE, "state": "seen"}
+        news = lambda title, **k: p.tidy(study() | {"events": [told | {"date": "2026-11-17", "title": title} | k]})["stage"]["name"]
+        self.assertEqual("Series A", news("Acme raises $25M series a led by Foo"))
+        self.assertEqual("Seed", news("Acme raises $25M Series A", state="closed"))
+        self.assertEqual("Seed", news("Acme raises $25M"))
+
     def test_which_firm_is_proven(self):
         firm = pool()[0]
         self.assertIn("website", p.identity(firm, [], "https://www.acme.com/about", [], None))

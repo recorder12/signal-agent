@@ -7,6 +7,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@fontsource-variable/sofia-sans": "^6.0.0",
     "@fontsource-variable/sofia-sans-semi-condensed": "^6.0.0",
     "mongodb": "^8.0.0",
     "next": "^16.5.3",

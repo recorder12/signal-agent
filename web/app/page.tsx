@@ -5,7 +5,8 @@ import { Log } from "@/components/Log";
 import { Line } from "@/components/Trends";
 import { Score } from "@/components/TopicList";
 import usage from "@/data/usage.json";
-import { KINDS, shortDate } from "@/lib/startup";
+import { Hot, Kind } from "@/components/Mark";
+import { shortDate } from "@/lib/startup";
 import { newest, profiles } from "@/lib/startups";
 import { companies } from "@/lib/companies";
 import { about } from "@/lib/find";
@@ -61,7 +62,7 @@ export default function Home() {
         </Pane>
       </div>
       {news.length > 0 && <section className="met young"><div className="head"><h2>New on the startups we follow</h2><Link href="/memos">All {profiles.filter((p) => p.followed).length} followed startups</Link></div>
-        <ul className="timeline">{news.map((e) => <li key={e.id + e.title}><time dateTime={e.date}>{shortDate(e.date)}</time><span className="soft">{KINDS[e.kind]}</span><div><Link href={`/memos/${e.id}`}><b>{e.name}</b></Link> {e.title}.</div></li>)}</ul></section>}
+        <ul className="timeline">{news.map((e) => <li key={e.id + e.title}><time dateTime={e.date}>{shortDate(e.date)}</time><Kind k={e.kind} /><div><Link href={`/memos/${e.id}`}><b>{e.name}</b></Link> <Hot>{e.title}</Hot>.</div></li>)}</ul></section>}
       <section className="met">
         <div className="head"><h2>Companies named by more than one layer</h2><Link href="/search">All {companies?.companies.length ?? 0} companies</Link></div>
         <ul>{met.map((c) => <li key={c.id}><Link href={`/search?q=${encodeURIComponent(c.name)}`}><b>{c.name}</b><span className="ticker">{c.ticker}</span><span className={c.does ? "does" : "does soft"}>{about(c)}</span><Cells on={c.layers} /></Link></li>)}</ul>

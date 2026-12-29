@@ -27,7 +27,7 @@ export default function Trust() {
           <li><b>Confirmation.</b> A signal is Confirmed only when both models agree and at least three different kinds of source show it.</li>
           <li><b>Reports.</b> Every number in a weekly report must be in the data. A sentence with any other number is removed. Gemini then checks what Claude wrote, sentence by sentence.</li>
           <li><b>Failures.</b> A source that cannot be reached is reported as an error. It is never read as a rise or a fall.</li>
-          <li><b>Spending.</b> The highest possible price of each call is reserved before the call. Claude and Gemini each stop at $20 a month. When one has stopped, results are tagged Not cross-checked.</li>
+          <li><b>Spending.</b> The highest possible price of each call is reserved before the call. Claude stops at $25 a month and Gemini at $20. When one has stopped, results are tagged Not cross-checked.</li>
         </ul>
       </section>
       <section><h2>What this cannot do</h2>
