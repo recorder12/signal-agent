@@ -104,7 +104,7 @@ def propose(model, who: dict, facts: list[dict], nameless: list[dict], before: l
         if len(rows) < FINAL:
             raise ModelError(f"At least {FINAL} sectors with a name, an idea and words are needed")
         return {"sectors": rows[:SECTORS], "names": [nameless[n] for n in dict.fromkeys(x for x in raw.get("names") or [] if isinstance(x, int)) if 0 <= n < len(nameless)][:NAMES]}
-    return memo.ask(model, "picks_sectors", source, read, 10_000)[0]
+    return memo.ask(model, "picks_sectors", source, read, 16_000)[0]
 
 
 # ---- 2. proof and companies ---------------------------------------------------------------
@@ -223,7 +223,7 @@ def choose(model, who: dict, facts: list[dict], sectors: list[dict], pool: list[
         if not head or _numbers(head):
             raise ModelError("A headline without a number is needed")
         return {"headline": head, "sectors": out, "picks": picks[:PICKS + SPARE]}
-    return memo.ask(model, "picks_choose", source, read, 14_000)[0]
+    return memo.ask(model, "picks_choose", source, read, 24_000)[0]
 
 
 def prove(chosen: dict, facts: list[dict], check: Check) -> None:
@@ -296,8 +296,14 @@ def bring(order: list[tuple[str, dict]], study, write, room, count: int = PICKS)
 
 # ---- the report -----------------------------------------------------------------------------------
 
-def research(models_: dict, data: dict, firms: list[dict], profiles, before: list[dict], today: date, get=fetch_start, sleep=None, remember=None) -> dict:
-    """Everything before the memos. `models_` holds monet, seurat, search and check. `before` are the earlier reports."""
+def research(models_: dict, data: dict, firms: list[dict], profiles, before: list[dict], today: date, get=fetch_start, sleep=None, remember=None, work=None) -> dict:
+    """Everything before the memos. `work` keeps each finished step, so a run that breaks does not pay twice. `models_` holds monet, seurat, search and check. `before` are the earlier reports."""
+    work = {} if work is None else work
+
+    def step(name: str, job):
+        if name not in work:
+            work[name] = job()
+        return json.loads(json.dumps(work[name]))  # a copy, because what is kept must not change later
     base = [{"n": i + 1, **f} for i, f in enumerate(signals(data))]
     if len(base) < 10:
         raise ModelError("The layers gave too few facts")
@@ -305,26 +311,30 @@ def research(models_: dict, data: dict, firms: list[dict], profiles, before: lis
     nameless, plans = unknown(firms, today), {}
     for w in TEAM:
         old = [s["name"] for r in before[:4] for a in r["analysts"] if a["id"] == w["id"] for s in a["sectors"]]
-        plans[w["id"]] = propose(models_[w["id"]], w, base, nameless, old, today)
+        plans[w["id"]] = step(f"plan-{w['id']}", lambda: propose(models_[w["id"]], w, base, nameless, old, today))
     ask = list({f["id"]: f for p in plans.values() for f in p["names"]}.values())
     try:
-        told = describe(models_["search"], models_["check"], ask, today, get, sleep)
+        told = step("names", lambda: describe(models_["search"], models_["check"], ask, today, get, sleep))
     except (ModelError, KeyError, TypeError) as e:
         print(f"Names were not looked up: {type(e).__name__} {str(e)[:120]}", flush=True)
         told = {}
-    for f in ask:
-        f["does"] = told.get(f["id"], "")
+    for f in firms:
+        f["does"] = f["does"] or told.get(f["id"], "")
     if remember and told:
         remember(told)
     check, analysts = Check(models_["check"]), []
     for w in TEAM:
         plan = plans[w["id"]]
-        web, found, count = scout(models_["search"], models_["check"], plan["sectors"], today, get, sleep)
+        web, found, count = step(f"web-{w['id']}", lambda: scout(models_["search"], models_["check"], plan["sectors"], today, get, sleep))
         facts = base + [{"n": len(base) + i + 1, **f} for i, f in enumerate(web)]
-        pool = candidates(firms, plan["sectors"], found, profiles, barred)
-        if len(pool) < PICKS:
-            raise ModelError(f"{w['name']} found too few companies")
-        chosen = choose(models_[w["id"]], w, facts, plan["sectors"], pool, today)
+
+        def decide() -> dict:
+            pool = candidates(firms, plan["sectors"], found, profiles, barred)
+            if len(pool) < PICKS:
+                raise ModelError(f"{w['name']} found too few companies")
+            return {"pool": pool, "facts": facts, "chosen": choose(models_[w["id"]], w, facts, plan["sectors"], pool, today)}
+        made = step(f"choice-{w['id']}", decide)
+        pool, facts, chosen = made["pool"], made["facts"], made["chosen"]
         prove(chosen, facts, check)
         by = {r["c"]: r for r in pool}
         used = sorted({n for s in chosen["sectors"] for r in s["why"] + s["against"] for n in r["facts"]})

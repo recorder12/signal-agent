@@ -2,7 +2,7 @@ name: Picks
 on:
   schedule:
     - cron: "41 13 * * 4" # Thursdays 13:41 UTC, the day after the weekly report
-  # Only a change of this file starts it, because a report costs about $4 for both models.
+  # Only a change of this file starts it, because a report costs about $4 for both models. A run that broke goes on where it stopped.
   push:
     branches: [main]
     paths: [".github/workflows/picks.yml"]

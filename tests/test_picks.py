@@ -114,6 +114,14 @@ class Whole(unittest.TestCase):
         self.assertEqual("2026-12-31-r2", done["id"])
         self.assertNotIn("order", done["analysts"][0])
 
+    def test_a_broken_run_does_not_pay_twice(self):
+        work, models = {}, {"monet": Model(PLAN, choice("c1", "c2"), model=OPUS), "seurat": Model(PLAN, {"nothing": 1}, model=NEON), "search": Model({"companies": []}, FOUND, FOUND), "check": Model({"unsupported": []})}
+        with self.assertRaises(ModelError):
+            picks.research(models, DATA, pool(), {}, [], TODAY, web, lambda n: None, work=work)
+        quiet = {"monet": Model({}), "seurat": Model(choice("c2", "c1"), model=NEON), "search": Model({}), "check": Model({"unsupported": []})}
+        r = picks.research(quiet, DATA, pool(), {}, [], TODAY, web, lambda n: None, work=work)
+        self.assertEqual((0, 1, 0, 2), (len(quiet["monet"].asked), len(quiet["seurat"].asked), len(quiet["search"].asked), len(r["analysts"])))
+
     def test_a_public_memo_leaves_accusations_out_and_says_so(self):
         dug = {"facts": [{"topic": "risk", "text": "The founder was accused of theft.", "url": SITE, "quote": "robot arms for small bakeries in California and sells them"}], "not_found": ["Price"]}
         make = lambda **k: memo.write(study() | {"looked": "x"}, pool()[0], Model(dug), Model(view("invest"), reply("watch"), BODY, model=OPUS), Model(view("pass"), reply("pass"), model=NEON), Model({}), None, NOW, web, lambda n: None, team=picks.TEAM, **k)

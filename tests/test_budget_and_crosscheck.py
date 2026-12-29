@@ -102,6 +102,16 @@ class BudgetTests(unittest.TestCase):
 
 
 class GeminiBudgetTests(unittest.TestCase):
+    def test_an_answer_that_was_cut_off_is_asked_again_with_more_room(self):
+        rooms = []
+
+        def post(url, headers, body, timeout=0):
+            rooms.append(body["generationConfig"]["maxOutputTokens"])
+            return {"usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 5}, "candidates": [{"finishReason": "MAX_TOKENS"} if len(rooms) == 1 else {"finishReason": "STOP", "content": {"parts": [{"text": "done"}]}}]}
+        b = self.make()
+        self.assertEqual("done", Gemini("k", b, post=post).ask("", "hi", 1000).text)
+        self.assertEqual([1000, 2000], rooms)
+
     def setUp(self):
         self.ledger = FileLedger(Path(tempfile.mkdtemp()) / "b.json")
 

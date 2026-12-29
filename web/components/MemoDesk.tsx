@@ -83,7 +83,7 @@ export function Following({ followed, slots, names }: { followed: Followed[]; sl
         <button className="more main" disabled={busy || !name.trim()}>Follow every week</button></form>
       <Told note={note} />
       {followed.length > 0 && <div className="scroll"><table className="desk-list"><thead><tr><th>Company</th><th className="wide-only">Followed since</th><th>Chosen by</th><th></th></tr></thead><tbody>
-        {followed.map((f) => <tr key={f.id}><td>{f.page ? <Link href={`/memos/${f.id}`}><b>{f.name}</b></Link> : <b>{f.name}</b>}</td><td className="wide-only">{shortDate(f.since)}</td><td>{f.by === "owner" ? "You" : "The agent"}</td>
+        {followed.map((f) => <tr key={f.id}><td>{f.page ? <Link href={`/memos/${f.id}`}><b>{f.name}</b></Link> : <b>{f.name}</b>}</td><td className="wide-only">{shortDate(f.since)}</td><td>{f.by === "owner" ? "You" : f.by === "analyst" ? "AI’s Picks" : "The agent"}</td>
           <td><button type="button" className="more" disabled={busy || changed.includes(f.id)} onClick={() => { setChanged((c) => [...c, f.id]); go("/api/memos/follow", { action: "stop", company: f.id }, `Saved. ${f.name} leaves the list with the run that has just started.`).then((good) => { if (!good) setChanged((c) => c.filter((x) => x !== f.id)); }); }}>{changed.includes(f.id) ? "Stopping" : "Stop"}</button></td></tr>)}</tbody></table></div>}
     </section>);
 }

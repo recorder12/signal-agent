@@ -55,6 +55,13 @@ class Gemini:
         self.api_key, self.budget, self.model, self.post = api_key, budget, model, post
 
     def ask(self, instructions: str, content: str, max_output_tokens: int = 4096) -> Reply:
+        """Thinking counts toward the limit here too, so an answer that was cut off is asked for once more with twice the room."""
+        try:
+            return self._ask(instructions, content, max_output_tokens)
+        except CutOff:
+            return self._ask(instructions, content, max_output_tokens * 2)
+
+    def _ask(self, instructions: str, content: str, max_output_tokens: int) -> Reply:
         reservation = self.budget.reserve(worst_case_usd(self.model, instructions + content, max_output_tokens))
         try:
             data = self.post(
@@ -76,6 +83,8 @@ class Gemini:
         cost = cost_usd(self.model, tokens_in, tokens_out)
         self.budget.settle(reservation, cost)
         self.budget.receipt(self.model, str(data.get("responseId") or ""), instructions, cost, (tokens_in, tokens_out))
+        if (data.get("candidates") or [{}])[0].get("finishReason") == "MAX_TOKENS":
+            raise CutOff(f"Gemini's answer was cut off at {max_output_tokens} tokens")
         try:
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))

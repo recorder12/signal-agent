@@ -15,6 +15,8 @@ import { num, pct, tone } from "@/lib/format";
 import { layer1 } from "@/lib/layer1";
 import { day, layer3, sectors } from "@/lib/layer3";
 import { LAYERS } from "@/lib/layers";
+import { NAME } from "@/lib/pick";
+import { pickReports } from "@/lib/picks";
 import { reports } from "@/lib/reports";
 import { shortage, WAY, WAY_TONE } from "@/lib/shortage";
 import { spread } from "@/lib/spread";
@@ -33,7 +35,7 @@ function Pane({ n, what, at, head, children }: { n: number; what: string; at?: s
 }
 
 export default function Home() {
-  const news = newest(6);
+  const news = newest(6), brought = pickReports[0];
   const r = reports[0], s = supervisor;
   // Product names and rises that both models called not real do not belong on the first page.
   const rejected = new Set(Object.values(layer1?.checked ?? {}).filter((c) => c.final && !c.final.is_signal).map((c) => c.name));
@@ -63,6 +65,8 @@ export default function Home() {
           {short.map((b) => <tr key={b.name}><td title={b.plain}><Link className="row-link" href={`/layer-4#${anchor("short", b.name)}`}>{b.name}</Link></td><td>{b.said_by}</td><td>{b.news.length}</td><td className={WAY_TONE[b.way]}>{WAY[b.way]}</td></tr>)}
         </Pane>
       </div>
+      {brought && brought.picks.length > 0 && <section className="met"><div className="head"><h2>AI’s Picks this week</h2><Link href="/picks">Read why</Link></div>
+        <ul>{brought.picks.map((p) => <li key={p.company}><Link href="/picks"><b>{p.name}</b><span className={`name-tag who-${p.by}`}>{NAME[p.by]}</span><span className="does">{p.does}</span></Link></li>)}</ul></section>}
       {news.length > 0 && <section className="met young"><div className="head"><h2>New on the startups we follow</h2><Link href="/memos">All {profiles.filter((p) => p.followed).length} followed startups</Link></div>
         <ul className="timeline">{news.map((e) => <li key={e.id + e.title}><time dateTime={e.date}>{shortDate(e.date)}</time><Kind k={e.kind} /><div><Link href={`/memos/${e.id}`}><b>{e.name}</b></Link> <Hot>{e.title}</Hot>.</div></li>)}</ul></section>}
       <section className="met">

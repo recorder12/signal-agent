@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LAYERS } from "@/lib/layers";
 
-const REST = [["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
+const REST = [["/picks", "AI’s Picks"], ["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
 
 export function Tabs() {
   const path = usePathname();

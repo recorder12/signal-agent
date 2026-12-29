@@ -26,12 +26,12 @@ export function MemoView({ m, first = "en" }: { m: Memo; first?: "en" | "ko" }) 
   const lines = (rows: string[]) => <ul>{rows.map((r) => <li key={r}>{t(r)}</li>)}</ul>;
   const questions = [...new Set(m.partners.flatMap((p) => p.first.questions))];
   const Verdict = ({ p }: { p: Partner }) => (
-    <section className={`partner verdict s-${p.final.stance}`}><h3>{p.who}</h3><p className="stance">{STANCE[lang][p.final.stance]}</p><p className="soft">{SURE[lang][p.final.confidence]}. {p.final.changed ? `${w.changed} ${STANCE[lang][p.first.stance]}` : w.kept}.</p>
+    <section className={`partner verdict s-${p.final.stance}`}><h3>{p.analyst ? <>{p.analyst} <small>{p.who}</small></> : p.who}</h3><p className="stance">{STANCE[lang][p.final.stance]}</p><p className="soft">{SURE[lang][p.final.confidence]}. {p.final.changed ? `${w.changed} ${STANCE[lang][p.first.stance]}` : w.kept}.</p>
       <p className="line-of">{t(p.final.line)}</p><p>{t(p.final.why)}</p></section>);
   return (
     <article className="memo" lang={lang}>
       <section className="lead">
-        <p className="soft">{w.head}. {w.at} {shortDate(m.written_at.slice(0, 10))}</p>
+        <p className="soft">{w.head}. {w.at} {shortDate(m.written_at.slice(0, 10))}{m.pick && <>. <a href="/picks">AI’s Picks</a>, {m.pick.by}</>}</p>
         <h1>{m.name}</h1>
         <p>{t(m.does)}</p>
         <p className="note">{m.website && <a href={m.website}>{siteOf(m.website)}</a>}{m.stage && <> {w.last}: {m.stage.name}, {shortDate(m.stage.date)}</>}</p>
@@ -42,7 +42,7 @@ export function MemoView({ m, first = "en" }: { m: Memo; first?: "en" | "ko" }) 
         <div className="partners">{m.partners.map((p) => <Verdict key={p.who} p={p} />)}</div></section>
       <section className="report">{Object.entries(PARTS).filter(([k]) => m.parts[k]?.length).map(([k, names]) => <div key={k} className={`memo-part ${k}`}><h3>{names[i]}</h3><p>{m.parts[k].map((r) => <span key={r.text}><Hot>{t(r.text)}</Hot> <Refs n={r.facts} /> </span>)}</p></div>)}</section>
       <section className="full"><h2>{w.full}</h2><div className="partners">{m.partners.map((p) => (
-        <section className="partner" key={p.who}><h3>{p.who}</h3><p className="soft">{STANCE[lang][p.first.stance]}: {t(p.first.line)}</p>
+        <section className="partner" key={p.who}><h3>{p.analyst ? <>{p.analyst} <small>{p.who}</small></> : p.who}</h3><p className="soft">{STANCE[lang][p.first.stance]}: {t(p.first.line)}</p>
           <div className="pros"><h4>{w.yes}</h4>{points(p.first.for)}</div><div className="cons"><h4>{w.no}</h4>{points(p.first.against)}</div><h4>{w.must}</h4>{lines(p.first.must_be_true)}<h4>{w.change}</h4>{lines(p.first.change_my_mind)}
           <h4>{w.talk}</h4>{p.final.accept.map((r) => <p key={r.point}><b>{w.accept}:</b> {t(r.point)} <Refs n={r.facts} /></p>)}{p.final.dispute.map((r) => <p key={r.point}><b>{w.dispute}:</b> {t(r.point)}<br />{t(r.answer)} <Refs n={r.facts} /></p>)}</section>))}</div></section>
       <section className="report"><h2>{w.ask}</h2>{lines(questions)}{m.missing.length > 0 && <><h3>{w.missing}</h3>{lines(m.missing)}</>}</section>

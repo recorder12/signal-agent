@@ -11,7 +11,7 @@ export type Profile = {
   problem: (Proof & { text: string }) | null; customers: (Proof & { text: string }) | null; stage: (Proof & { name: string; date: string }) | null; after_stage: { date: string; sold: number } | null;
   rounds: Round[]; people: (Proof & { name: string; role: string; before: string; on_form: boolean })[]; officers: { name: string; roles: string[] }[]; vision: (Proof & { who: string; says: string; date: string })[];
   rivals: (Proof & { name: string; why: string; inferred: boolean })[]; related: (Proof & { name: string; how: string })[]; events: Event[]; not_found: string[];
-  check: { rows: number; kept: number; closed: number; lost: number; second_model: boolean }; followed: { since: string; by: "agent" | "owner" } | null;
+  check: { rows: number; kept: number; closed: number; lost: number; second_model: boolean }; followed: { since: string; by: "agent" | "owner" | "analyst" } | null;
   record?: { legal: string; city: string; state: string; founded: number; industry: string; patents: number; topics: { layer: number; name: string; page: string }[]; signs: string[]; layers: number[]; cik: string; yc: { batch: string; url: string; team: number | null } | null;
     grants: { count: number; usd: number; last: string; agency: string; title: string } | null; raises: { date: string; sold: number; url: string }[] };
 };

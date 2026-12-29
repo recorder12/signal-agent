@@ -422,6 +422,17 @@ def run_picks() -> int:
     firms, _, box = startup_pool(db, today)
     profiles, before = store.MongoDict(db.startups), all_picks()
 
+    kept = store.MongoDict(db.picks_work)
+    for d in [d["_id"] for d in db.picks_work.find({"_id": {"$not": {"$regex": f"^{today}"}}}, {"_id": 1})]:
+        db.picks_work.delete_one({"_id": d})
+
+    class Work:
+        """Steps that are paid for, kept for one day."""
+        def __contains__(self, k): return f"{today}:{k}" in kept
+        def __getitem__(self, k): return kept[f"{today}:{k}"]
+        def __setitem__(self, k, v): kept[f"{today}:{k}"] = v
+    work = Work()
+
     def remember(told: dict[str, str]) -> None:
         box["described"] = (box["described"] if "described" in box else {}) | told
 
@@ -445,7 +456,7 @@ def run_picks() -> int:
         write(f"startup/{f['id']}.json", profile.public(page, f if f["raises"] or f["yc"] else None, {"since": today.isoformat(), "by": "analyst"}), None)
         return picks.brief(made)
     try:
-        found = picks.research({"monet": models.opus, "seurat": models.neon, "search": models.haiku, "check": models.lite}, data, firms, profiles, before, today, remember=remember)
+        found = picks.research({"monet": models.opus, "seurat": models.neon, "search": models.haiku, "check": models.lite}, data, firms, profiles, before, today, remember=remember, work=work)
         done, dropped, stopped = picks.bring([(a["id"], o) for a in found["analysts"] for o in a["order"]], study, write_memo, room)
         result = picks.finish(found, done, dropped, stopped, data["week_through"], models.haiku, now, {r["id"] for r in before})
     except (ModelError, BudgetExceeded, ValueError, KeyError, TypeError) as e:
@@ -457,6 +468,7 @@ def run_picks() -> int:
     write(f"picks/{result['id']}.json", result, None)
     # A second copy outside the repository, so a report cannot be lost.
     db.picks.replace_one({"_id": result["id"]}, {"_id": result["id"], "at": result["written_at"], "cost": cost, "report": json.dumps(result, ensure_ascii=False)}, upsert=True)
+    db.picks_work.delete_many({})  # a second report on the same day starts anew
     activity.append(DATA / "activity.json", activity.pick_events(result))
     print(f"::notice title=AI's Picks::{result['id']} cost {cost}. " + " ".join(f"{a['name']}: {a['headline']} {[(s['name'], len(s['why']), len(s['companies'])) for s in a['sectors']]} looked at {a['looked_at']}." for a in result["analysts"]))
     print(f"::notice title=Memos::{[(p['by'], p['also'], p['name'], [v['final'] for v in p['views']]) for p in done]}. Not brought: {[(d['by'], d['name'], d['why']) for d in dropped]}. {stopped} Described: {result['described']}. Removed: {result['check']}. Korean: {len(result['ko'])} of {len(picks.words(result))}")
