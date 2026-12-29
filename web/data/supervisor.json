@@ -1,34 +1,39 @@
 {
- "at": "2026-12-29T04:53:38+00:00",
- "pass": 71,
- "fail": 1,
+ "at": "2026-12-29T17:21:40+00:00",
+ "pass": 72,
+ "fail": 0,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
-  "verdict": "careful",
-  "summary": "Almost everything published checks out: counts, quotes, filings, budget and the weekly report's numbers all match their sources. Layer 4 has not been able to read its companies source for about a day, so its company evidence is older than its other figures. The rest of the published output can be used.",
+  "verdict": "trust",
+  "summary": "Every automated check passes, and the figures I could trace to the published data agree with their sources. The problems I found are small: one source note does not match its company, one news input is two days old, and one weekly-report sentence cannot be traced to the published hiring data.",
   "findings": [
    {
+    "agent": "Funding",
+    "problem": "The Brown Advisory Group Holdings note cites a JPMorgan ADV document for Brown Advisory Inc., which does not support the holding company's note.",
+    "serious": false
+   },
+   {
     "agent": "Layer 4",
-    "problem": "The companies source has returned HTTP 500 since 2026-12-28 21:33, and its data is from 2026-12-27. Its company counts, such as the 21 memory-chip companies cited in the weekly report, come from that older run and are not labelled as such.",
+    "problem": "The news source was last read on 2026-12-27 and was not re-read in the 2026-12-29 run, yet the 'every source was read' check passes, so the news rows may be two days old.",
+    "serious": false
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The claim that hiring signals for software firms fall cannot be traced to the published Hiring data, which shows only all postings and Production & Manufacturing.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 4",
-    "why": "Companies source failing with HTTP 500; rerun to retry it."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 12 hours ago."
   },
   {
    "agent": "Startups",
@@ -40,7 +45,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 17 hours ago."
   },
   {
    "agent": "Companies",
@@ -52,19 +57,19 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-28T21:33 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-29T17:18 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 8 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -76,7 +81,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 6 hours ago."
+   "detail": "Last successful run ended 18 hours ago."
   },
   {
    "agent": "Patents",
@@ -88,7 +93,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 19 hours ago."
   },
   {
    "agent": "Hiring",
@@ -100,7 +105,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Funding",
@@ -112,7 +117,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Filings",
@@ -124,7 +129,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 7 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -136,7 +141,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 5 hours ago."
+   "detail": "Last successful run ended 18 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -148,7 +153,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 15 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -160,13 +165,13 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "124 entries compared with GitHub's record."
+   "detail": "125 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
    "check": "The paper count matches arXiv",
    "status": "pass",
-   "detail": "It counted 11,955 papers for the last week. arXiv's search counts 11,957."
+   "detail": "It counted 11,955 papers for the last week. arXiv's search counts 11,974."
   },
   {
    "agent": "Layer 1",
@@ -178,13 +183,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-02-02, picked at random: 6,746 papers stored, 6,745 at arXiv."
+   "detail": "Week of 2025-07-14, picked at random: 5,318 papers stored, 5,318 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Hand object interaction 45 shown, 45 found; Graviton 96 shown, 96 found; Gaia 342 shown, 344 found; Astrometry 135 shown, 135 found; Dexterous hand 57 shown, 57 found."
+   "detail": "Counted again a second way: Gaia 342 shown, 344 found; postprocessing 31 shown, 31 found; Video large language model (Video LLM) 43 shown, 43 found; Astrometry 135 shown, 135 found; Camera trajectory 62 shown, 62 found."
   },
   {
    "agent": "Layer 1",
@@ -196,7 +201,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.AI, OCR: 17 shown, 17 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; cs, Neon: 36 shown, 36 found; quant-ph, zero field: 12 shown, 13 found; astro-ph, astrometric orbit: 23 shown, 23 found; gr-qc, De Sitter spacetime: 13 shown, 13 found."
+   "detail": "42 fields. gr-qc, waveform model: 26 shown, 26 found; astro-ph.GA, Absorption line: 15 shown, 15 found; gr-qc, Numerical relativity simulation: 15 shown, 15 found; cs, ACL2: 16 shown, 16 found; cs.IT, minimax: 12 shown, 12 found; math.NA, manufactured solution: 14 shown, 14 found."
   },
   {
    "agent": "Cross-check",
@@ -232,13 +237,13 @@
    "agent": "Layer 3",
    "check": "The largest Connecticut rise is real companies",
    "status": "pass",
-   "detail": "Software Publishers: 51 to 304 when listed one by one, 51 to 304 shown. Most at one street address: 49. Most on one day: 10."
+   "detail": "Software Publishers: 51 to 305 when listed one by one, 51 to 304 shown. Most at one street address: 49. Most on one day: 10."
   },
   {
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -250,7 +255,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-03: 175 stored, 175 at SEC."
+   "detail": "2026-12-17: 255 stored, 255 at SEC."
   },
   {
    "agent": "Funding",
@@ -268,7 +273,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Installation & Maintenance, IT Infrastructure, Operations & Support, Medical Technician, Media & Communications."
+   "detail": "Counted again from Indeed's file: Legal, Customer Service, Administrative Assistance, Loading & Stocking."
   },
   {
    "agent": "Hiring",
@@ -286,13 +291,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-09-17, picked at random: 11,124 stored, 11,124 in USPTO's search."
+   "detail": "2025-12-04, picked at random: 8,452 stored, 8,452 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Client device 217 shown, 217 found; Voltage regulator 34 shown, 34 found; Nanowire 35 shown, 35 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -304,7 +309,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Allstate 51 shown, 51 found; Qwen4-35B-A3B 122 shown, 125 found; P-521 60 shown, 60 found."
+   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 52 shown, 52 found; P-521 60 shown, 60 found; CNSA 40 shown, 40 found."
   },
   {
    "agent": "Layer 2",
@@ -322,25 +327,25 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Latent Space's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
    "check": "Every source was read",
-   "status": "fail",
-   "detail": "4 of 5 sources were read. companies: efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
+   "status": "pass",
+   "detail": "5 of 5 sources were read."
   },
   {
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
+   "detail": "Swine feed, supplements, concentrates, and premixes: 36.9% in a year shown, 36.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -358,7 +363,7 @@
    "agent": "Companies",
    "check": "Every signal has its source",
    "status": "pass",
-   "detail": "203 signals compared with the data of the layers."
+   "detail": "203 signals compared with the data of the layers. Not there now: Antofagasta, BHP, Clearfield, Inc., Freeport-McMoRan, Glencore."
   },
   {
    "agent": "Companies",
@@ -370,19 +375,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Southern Copper: SCCO shown, SCCO in the SEC's record of SOUTHERN COPPER CORP/."
+   "detail": "Key Tronic Corp: KTCC shown, KTCC in the SEC's record of KEY TRONIC CORP."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
+   "detail": "Samsung SDI Co., Ltd.: 006400.KR shown, 006400 in the record of Samsung SDI."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Tamber, picked at random: $2,394,992 shown for 2025-01-13, $2,394,992 in the SEC form of Tamber, Inc.."
+   "detail": "Domos Technology, picked at random: $3,250,000 shown for 2025-04-28, $3,250,000 in the SEC form of Domos Technology Inc."
   },
   {
    "agent": "Startups",
@@ -412,7 +417,7 @@
    "agent": "Memos",
    "check": "Private memos stay private",
    "status": "pass",
-   "detail": "2 memos, 0 made public by the owner, 0 on the open site."
+   "detail": "2 memos, 2 made public by the owner, 2 on the open site."
   },
   {
    "agent": "Weekly report",
@@ -448,7 +453,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$16.52 recorded, $16.52 shown at the last run, cap $25."
+   "detail": "$16.67 recorded, $16.67 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -458,6 +463,17 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T17:21:40+00:00",
+   "pass": 72,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T04:53:38+00:00",
    "pass": 71,
@@ -1512,19 +1528,6 @@
   },
   {
    "at": "2026-12-26T16:44:12+00:00",
-   "pass": 23,
-   "fail": 2,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T16:17:22+00:00",
    "pass": 23,
    "fail": 2,
    "unknown": 0,
