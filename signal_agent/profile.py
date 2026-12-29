@@ -37,6 +37,10 @@ PAGES, PAGE_BYTES = 16, 1_500_000
 SEEN, CLOSED = "seen", "closed"  # the quote stands on the page, or the page could not be opened
 
 
+NOTHING = re.compile(r"\bnot (?:stated|known|clear|found|disclosed|specified)\b|\bno page\b|\bunknown\b|\bunclear\b", re.I)
+TOLD = re.compile(r"\bform d\b|\bsec\b", re.I)
+
+
 # ---- pages ------------------------------------------------------------------
 
 def words(text: str) -> list[str]:
@@ -240,7 +244,7 @@ def research(f: dict, model, second, today: date, get=fetch_start, sleep=time.sl
     how = identity(f, people, site, [(r["url"], pages.text(r["url"])) for r in good if r["state"] == SEEN], site and pages.text(site))
     rounds = sorted(part("rounds"), key=lambda r: r["date"], reverse=True)
     named = next((r for r in rounds if r["date"]), None)
-    return {"found": True, "at": today.isoformat(), "id": f["id"], "name": f["name"], "does": _text(raw.get("does"), 180), "website": site, "same": how, "problem": next(iter(part("problem")), None), "customers": next(iter(part("customers")), None),
+    return {"found": True, "at": today.isoformat(), "id": f["id"], "name": f["name"], "does": "" if NOTHING.search(_text(raw.get("does"), 180)) else _text(raw.get("does"), 180), "website": site, "same": how, "problem": next(iter(part("problem")), None), "customers": next(iter(part("customers")), None),
             "stage": {"name": named["name"], "date": named["date"], "url": named["url"], "state": named["state"]} if named else None, "rounds": rounds, "people": part("people"), "officers": people, "vision": part("vision"),
             "rivals": part("rivals"), "related": part("related"), "events": sorted(part("news"), key=lambda e: e["date"], reverse=True), "not_found": [_text(x, 160) for x in raw.get("not_found") or []][:8] if isinstance(raw.get("not_found"), list) else [],
             "check": {"rows": len(p.rows) + sum("results" in x for x in p.lost), "kept": len(good), "closed": sum(r["state"] == CLOSED for r in good), "second_model": p.second, "lost": p.lost[:20]},
@@ -251,9 +255,18 @@ def hearsay(r: dict) -> bool:
     return r["state"] == CLOSED and ".".join(host(r["url"]).split(".")[-2:]) in DIRECTORIES
 
 
+def known_enough(p: dict) -> bool:
+    """A page about a firm of which nobody can say what it does helps no investor."""
+    return bool(p["does"]) and bool(p["website"] or p["problem"] or p["customers"] or p["vision"])
+
+
 def tidy(p: dict) -> dict:
     """A profile that was written under older rules loses what today's rules refuse."""
-    rounds, events = [r for r in p["rounds"] if not hearsay(r)], [e for e in p["events"] if not hearsay(e)]
+    p = p | {"does": "" if NOTHING.search(p["does"]) else p["does"]}
+    forms = [e for e in p["events"] if e["title"].startswith("Told the SEC")]
+    # Sites that copy SEC forms tell the same event once more.
+    copy = lambda e: e not in forms and e["kind"] == "raise" and TOLD.search(e["title"]) and any(close(e["date"], f["date"]) for f in forms)
+    rounds, events = [r for r in p["rounds"] if not hearsay(r)], [e for e in p["events"] if not hearsay(e) and not copy(e)]
     if len(rounds) + len(events) == len(p["rounds"]) + len(p["events"]):
         return p
     named = next((r for r in rounds if r["date"]), None)
@@ -346,7 +359,9 @@ def from_forms(p: dict, f: dict | None) -> list[dict]:
 def early(p: dict, f: dict | None = None) -> bool:
     """Seed to Series A. Without a named round the sum of its raises in two years decides."""
     if p.get("stage"):
-        return p["stage"]["name"].lower().strip() in EARLY
+        name = p["stage"]["name"].lower().strip()
+        if not re.search(r"convertible|\bsafe\b|\bnote|bridge|grant|unnamed|undisclosed", name):  # these say how money came, not how far a firm is
+            return name in EARLY
     return not f or f["raised"] <= EARLY_USD
 
 
@@ -412,6 +427,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
             merge(p, have, [], today)
         p["looked"] = today.isoformat()
         merge(p, from_forms(p | {"at": "2000-01-01"}, f), [], today)
+        p = tidy(p)
         profiles[f["id"]] = p
         did["researched"].append(f["name"])
         return p
@@ -437,9 +453,9 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
                     did["failed"].append(f"{p['name']}: {type(e).__name__} {str(e)[:100]}")
             did["news"] += [{"id": i, "name": p["name"]} | {k: e[k] for k in ("date", "kind", "title", "url")} for e in fresh]
             profiles[i] = p
-            if followed[i]["by"] == "agent" and (gone(p) or not early(p, known.get(i))):
+            if followed[i]["by"] == "agent" and (gone(p) or not early(p, known.get(i)) or not known_enough(p)):
                 del followed[i]
-                did["left"].append(f"{p['name']}: {gone(p) or (p['stage'] or {}).get('name') or 'raised too much for an early round'}")
+                did["left"].append(f"{p['name']}: {gone(p) or (p['stage'] or {}).get('name') or ('raised too much for an early round' if known_enough(p) else 'too little is known')}")
         # 3. Free places go to the best companies that nobody has looked at yet.
         n = 0
         for f in firms:
@@ -450,7 +466,7 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
                 continue
             n += 1
             p = study(f)
-            if p and p["same"] and early(p, f) and not gone(p):
+            if p and p["same"] and known_enough(p) and early(p, f) and not gone(p):
                 followed[i] = {"since": today.isoformat(), "by": "agent"}
         # 4. With all places taken, the oldest profile is written again.
         old = [i for i in due if i in followed and (today - date.fromisoformat(profiles[i]["at"])).days >= AGAIN_DAYS]

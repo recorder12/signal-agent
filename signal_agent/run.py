@@ -309,7 +309,7 @@ def run_startups() -> int:
     for i in sorted(kept):
         p, mine = profile.tidy(profiles[i]), state["followed"].get(i)
         # A page needs proof that it speaks about the right firm. The owner's own choice is shown with a warning.
-        if (p["same"] or mine and mine["by"] == "owner") and companies.plain(p["name"]) not in hidden:
+        if (p["same"] and profile.known_enough(p) or mine and mine["by"] == "owner") and companies.plain(p["name"]) not in hidden:
             pages[i] = profile.public(p, by_id.get(i), mine)
     folder = DATA / "startup"
     folder.mkdir(exist_ok=True)

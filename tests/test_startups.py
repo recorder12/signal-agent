@@ -189,6 +189,16 @@ class Research(unittest.TestCase):
         self.assertIsNone(p.since_then(out | {"stage": out["stage"] | {"date": "2026-11"}}, firm))
         self.assertFalse(p.early(out | {"stage": None}, firm | {"raised": 34_000_000}))
         self.assertTrue(p.early(out, firm | {"raised": 34_000_000}))
+        self.assertTrue(p.early({"stage": {"name": "Convertible Note-II"}}, firm))
+        self.assertFalse(p.early({"stage": {"name": "Series B"}}, firm))
+
+    def test_a_copied_form_and_an_unknown_firm(self):
+        told = {"kind": "raise", "url": SITE, "state": "seen"}
+        out = study() | {"does": "Not stated on any page I read", "events": [told | {"date": "2026-11-20", "title": "Told the SEC it sold $5.0 million of shares or debt"}, told | {"date": "2026-11-21", "title": "Form D reports $5 million sold"}, told | {"date": "2026-05-14", "title": "Raises seed round"}]}
+        out = p.tidy(out)
+        self.assertEqual(("", ["2026-11-20", "2026-05-14"]), (out["does"], [e["date"] for e in out["events"]]))
+        self.assertFalse(p.known_enough(out))
+        self.assertTrue(p.known_enough(study()))
 
     def test_which_firm_is_proven(self):
         firm = pool()[0]
