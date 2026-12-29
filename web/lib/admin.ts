@@ -9,10 +9,18 @@ export const COOKIE = "signal-admin";
 const HOURS = 12;
 const TRIES = 8, WAIT = 15 * 60_000;
 
-const password = () => process.env.ADMIN_PASSWORD ?? "";
-const token = () => process.env.GITHUB_ADMIN_TOKEN ?? "";
+// A space or a line break at the end is easily copied along.
+const password = () => (process.env.ADMIN_PASSWORD ?? "").trim();
+const token = () => (process.env.GITHUB_ADMIN_TOKEN ?? "").trim();
 /** What is still missing in the settings of Vercel. */
 export const missing = () => [password().length >= 12 ? "" : "ADMIN_PASSWORD", token() ? "" : "GITHUB_ADMIN_TOKEN"].filter(Boolean);
+
+/** The same for people, with the reason. Without a full setup nobody can sign in, so this tells a stranger nothing useful. */
+export const setup = () => [
+  password() ? (password().length < 12 ? "ADMIN_PASSWORD is saved, but it is shorter than 12 characters." : "") : "ADMIN_PASSWORD is not saved for Production.",
+  token() ? "" : "GITHUB_ADMIN_TOKEN is not saved for Production.",
+  !process.env.MONGODB_URI?.trim() ? "MONGODB_URI is not saved for Production." : /^mongodb(\+srv)?:\/\/[^:@/]+:[^@/]+@[^@/]+/.test(process.env.MONGODB_URI.trim()) && !/[<>]/.test(process.env.MONGODB_URI) ? "" : "MONGODB_URI is saved, but it does not have the form mongodb+srv://name:password@address.",
+].filter(Boolean);
 
 // A new password makes every old sign-in worthless, because it is part of the key.
 let made: { of: string; key: Buffer } | null = null;
@@ -32,7 +40,7 @@ const wrong = new Map<string, { n: number; from: number }>();
 export function enter(given: string, address: string): "yes" | "no" | "wait" {
   const now = Date.now(), seen = wrong.get(address);
   if (seen && now - seen.from < WAIT && seen.n >= TRIES) return "wait";
-  if (same(given, password())) { wrong.delete(address); return "yes"; }
+  if (same(given.trim(), password())) { wrong.delete(address); return "yes"; }
   wrong.set(address, seen && now - seen.from < WAIT ? { n: seen.n + 1, from: seen.from } : { n: 1, from: now });
   if (wrong.size > 5000) wrong.clear();
   return "no";

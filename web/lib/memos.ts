@@ -7,12 +7,12 @@ import type { Asked, Listed, Memo } from "./memo";
 // Memos that the owner made public are files. All others stay in the database, which only the signed-in owner can read.
 const folder = join(process.cwd(), "data", "memos");
 export const open: Memo[] = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(folder, f), "utf8"))).sort((a: Memo, b: Memo) => b.written_at.localeCompare(a.written_at)) : [];
-export const canRead = () => Boolean(process.env.MONGODB_URI);
+export const canRead = () => Boolean(process.env.MONGODB_URI?.trim());
 
 type Doc = { _id: string; company?: string; name?: string; at: string; public?: boolean; stances?: string[]; status: string; memo?: string; request?: string; asked?: string; message?: string };
 let client: Promise<MongoClient> | null = null;
 async function box() {
-  client ??= new MongoClient(process.env.MONGODB_URI!, { serverSelectionTimeoutMS: 8000, maxPoolSize: 3 }).connect().catch((e) => { client = null; throw e; });
+  client ??= new MongoClient(process.env.MONGODB_URI!.trim(), { serverSelectionTimeoutMS: 8000, maxPoolSize: 3 }).connect().catch((e) => { client = null; throw e; });
   return (await client).db("signal_agent").collection<Doc>("memos");
 }
 export async function list(): Promise<{ memos: Listed[]; asked: Asked[] }> {
