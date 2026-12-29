@@ -1,42 +1,43 @@
 {
- "at": "2026-12-29T22:02:41+00:00",
+ "at": "2026-12-29T22:22:59+00:00",
  "pass": 78,
- "fail": 1,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Startups"
+ ],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost every check passes and the numbers I re-counted hold up. The weekly report is the exception: an earlier review flagged a Claude problem with it, and the current run shows no second-model review and no record that the problem was fixed.",
+  "summary": "Almost every check passes, and the numbers I could recount match their sources. Two items need attention before the published results can be fully relied on: one Startups claim about Tensormesh does not re-verify on its page, and the weekly report has no second-model review in its latest run, after a repeated earlier flag.",
   "findings": [
    {
+    "agent": "Startups",
+    "problem": "The proof check passed, but its detail says the words for the Tensormesh claim are no longer on its page, and AI's Picks has a Tensormesh memo.",
+    "serious": true
+   },
+   {
     "agent": "Weekly report",
-    "problem": "Earlier supervisor checks at 20:43 and 21:31 flagged 'Claude found a problem' with this report, but the current report shows second_model false and no resolution, so the report stands unreviewed.",
+    "problem": "The latest report shows second_model false, and supervisor records flagged a Claude problem in this report three times with no recorded fix.",
     "serious": true
    },
    {
     "agent": "Funding",
-    "problem": "Rock Rail Boston AssetCo LLC is published as a $381.3M raise in the activity log, yet its research note says found: false, so the company is unidentified.",
-    "serious": false
-   },
-   {
-    "agent": "Funding",
-    "problem": "Brown Advisory Group Holdings' cited sources are a JPMorgan Customer Relationship Summary and a BrokerCheck report for a different entity, so they do not support the holding-company note.",
-    "serious": false
-   },
-   {
-    "agent": "AI's Picks",
-    "problem": "The receipts for Gemini Neon read 1 and 2, so it shows more answers than views, which does not fit the matching pattern seen in the Memos receipts.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 4",
-    "problem": "The news source was last checked 2026-12-27, but the run is labelled 2026-12-29, so the news rows are two days old and the 'nothing important changed' log line does not cover them.",
+    "problem": "The highlights for Rock Rail Boston AssetCo LLC and PKMN Inc. were not identified (found: false), yet both are published as raises.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Startups",
+    "why": "Re-verify the Tensormesh claim against its page, or remove it."
+   },
+   {
+    "agent": "Weekly report",
+    "why": "Rerun to obtain the second-model review and resolve the flagged problem."
+   }
+  ]
  },
  "checks": [
   {
@@ -103,7 +104,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Hiring",
@@ -151,7 +152,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -163,7 +164,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 19 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -175,7 +176,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -205,13 +206,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-05-18, picked at random: 7,571 papers stored, 7,571 at arXiv."
+   "detail": "Week of 2026-06-15, picked at random: 6,715 papers stored, 6,715 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: postprocessing 31 shown, 31 found; Graviton 96 shown, 96 found; Action model 404 shown, 404 found; GPT-6.2 54 shown, 54 found; Visual token 210 shown, 210 found."
+   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; token compression 37 shown, 37 found; Action model 404 shown, 404 found; GPT-6.2 54 shown, 54 found; Dexterous hand 57 shown, 57 found."
   },
   {
    "agent": "Layer 1",
@@ -223,7 +224,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.AI, OCR: 17 shown, 17 found; math, reduction modulo: 17 shown, 17 found; cs, GPT-6.2: 47 shown, 47 found; hep-th, massless scalar: 19 shown, 19 found; astro-ph, dormant black hole: 16 shown, 16 found; physics, quantum dot: 16 shown, 16 found."
+   "detail": "42 fields. cs, target frame: 20 shown, 20 found; cs, ACL2: 16 shown, 16 found; astro-ph, dormant black hole: 16 shown, 16 found; cs.AI, OCR: 17 shown, 17 found; cs.AI, GPT-6.2: 19 shown, 19 found; cond-mat.str-el, Hubbard: 70 shown, 71 found."
   },
   {
    "agent": "Cross-check",
@@ -265,7 +266,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-18: 251 in our list, 251 at SEC, 0 could not be read."
+   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -277,7 +278,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-16: 194 stored, 194 at SEC."
+   "detail": "2026-12-09: 182 stored, 182 at SEC."
   },
   {
    "agent": "Funding",
@@ -295,7 +296,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Hospitality & Tourism, Physicians & Surgeons, Media & Communications, IT Infrastructure, Operations & Support."
+   "detail": "Counted again from Indeed's file: Childcare, IT Systems & Solutions, Software Development, Nursing."
   },
   {
    "agent": "Hiring",
@@ -313,13 +314,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-11-13, picked at random: 7,128 stored, 7,128 in USPTO's search."
+   "detail": "2025-04-03, picked at random: 6,271 stored, 6,271 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Nanowire 35 shown, 35 found; potassium 63 shown, 63 found; Client device 217 shown, 217 found; Voltage regulator 34 shown, 34 found."
+   "detail": "Counted again a second way: potassium 63 shown, 63 found; Alkali metal salt 35 shown, 35 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Client device 217 shown, 217 found."
   },
   {
    "agent": "Layer 2",
@@ -331,7 +332,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 52 shown, 52 found; Allstate 51 shown, 51 found; P-256 211 shown, 212 found."
+   "detail": "Different people in each of four weeks, counted a second way: Post-quantum cryptography (PQC) 354 shown, 354 found; NemoChonk 49 shown, 49 found; X25519MLKEM768 40 shown, 40 found."
   },
   {
    "agent": "Layer 2",
@@ -349,7 +350,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Ethan Mollick, One Useful Thing's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -361,7 +362,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Specific-purpose industrial controls: 21.2% in a year shown, 21.2% at the government's other service."
+   "detail": "Beef cattle feed, supplements, concentrates, and premixes: 27.5% in a year shown, 27.5% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -397,7 +398,7 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "MP Materials: MP shown, MP in the SEC's record of MP Materials Corp. / DE."
+   "detail": "Twelve Seas Investment Co III/Cayman: TWLV shown, TWLV, TWLVR, TWLVU in the SEC's record of Twelve Seas Investment Co III/Cayman."
   },
   {
    "agent": "Companies",
@@ -409,7 +410,7 @@
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "StoryFlight Labs, picked at random: $755,000 shown for 2026-10-21, $755,000 in the SEC form of StoryFlight Labs, PBC."
+   "detail": "Caliber Labs, picked at random: $14,392,986 shown for 2025-07-01, $14,392,986 in the SEC form of Caliber Labs, PBC."
   },
   {
    "agent": "Startups",
@@ -427,7 +428,7 @@
    "agent": "Startups",
    "check": "The proof stands on the pages",
    "status": "pass",
-   "detail": "4 claims picked at random and their pages opened again. Words not there now: none."
+   "detail": "4 claims picked at random and their pages opened again. Words not there now: Tensormesh."
   },
   {
    "agent": "Memos",
@@ -499,7 +500,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$20.98 recorded, $20.98 shown at the last run, cap $25."
+   "detail": "$20.99 recorded, $20.98 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -508,13 +509,35 @@
    "detail": "$4.68 recorded, $4.68 shown at the last run, cap $20."
   },
   {
+   "agent": "Startups",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The proof check passed, but its detail says the words for the Tensormesh claim are no longer on its page, and AI's Picks has a Tensormesh memo."
+  },
+  {
    "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Earlier supervisor checks at 20:43 and 21:31 flagged 'Claude found a problem' with this report, but the current report shows second_model false and no resolution, so the report stands unreviewed."
+   "detail": "The latest report shows second_model false, and supervisor records flagged a Claude problem in this report three times with no recorded fix."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T22:22:59+00:00",
+   "pass": 78,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Startups: Claude found a problem",
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [
+    "Startups"
+   ],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T22:02:41+00:00",
    "pass": 78,
@@ -1561,19 +1584,6 @@
    "unknown": 0,
    "waiting": 2,
    "problems": [
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T18:44:34+00:00",
-   "pass": 27,
-   "fail": 2,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
     "Cross-check: Claude found a problem"
    ],
    "restarted": [],
