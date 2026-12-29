@@ -30,7 +30,7 @@ GONE = {"acquired", "closed", "listed"}
 KINDS = {"raise", "product", "customer", "people", "partner", "legal", "acquired", "closed", "listed", "other"}
 LOOK_DAYS, AGAIN_DAYS, RETRY_DAYS = 7, 90, 45
 RESEARCH_A_RUN, LOOKS_A_RUN = 8, 12
-SHARE_USD = 13.0                 # of Claude's $25 a month. The rest is for the other agents and for memos.
+SHARE_USD = 5.0                  # of Claude's $25 a month. AI's Picks may use up to $11 (picks.py). The rest is for the other agents and for memos.
 STOP_AT = 0.9                    # and nothing here runs in the last tenth of the month's budget
 TASKS = ("startup", "startup_news")
 PAGES, PAGE_BYTES = 16, 1_500_000
@@ -285,7 +285,7 @@ def host(url: str) -> str:
 def identity(f: dict, people: list[dict], site: str, read: list[tuple[str, str]], home: str | None) -> str:
     """What proves that the pages speak about the same firm as the public record. Empty if nothing does."""
     if f["website"] and site and host(f["website"]) == host(site):
-        return "Its website is the one in the public record."
+        return "Its website is the one in the public record." if f["raises"] or f["yc"] or f["grants"] else "Its website is the one that was given with its name."
     texts = [t for _, t in read] + ([home] if home else [])
     for o in people:
         if len(words(o["name"])) >= 2 and any(" ".join(words(o["name"])) in " ".join(words(t)) for t in texts):
@@ -387,7 +387,7 @@ def spent(calls: list[dict], names: dict[str, str]) -> float:
     return sum(c["cost_usd"] for c in calls if names.get(c.get("task")) in TASKS and not c.get("purpose"))
 
 
-def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, model, second, used: float, budget, today: date, get=fetch_start, sleep=time.sleep, research_limit: int = RESEARCH_A_RUN) -> dict:
+def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, model, second, used: float, budget, today: date, get=fetch_start, sleep=time.sleep, research_limit: int = RESEARCH_A_RUN, picked: dict[str, str] | None = None) -> dict:
     """`profiles` keeps every profile in the database. `state` holds who is followed since when. Returns what happened."""
     did = {"researched": [], "not_found": [], "looked": 0, "news": [], "left": [], "failed": [], "stopped": ""}
     known = {f["id"]: f for f in firms}
@@ -402,6 +402,9 @@ def run(firms: list[dict], profiles, state: dict, chosen: dict, find, by_hand, m
         f = firm(n)
         asked[f["id"]] = f
         followed.setdefault(f["id"], {"since": today.isoformat(), "by": "owner"})["by"] = "owner"
+    for i, since in (picked or {}).items():  # What the analysts brought is followed for good, so that one can see later if they were right.
+        if i not in no and i in profiles:
+            followed.setdefault(i, {"since": since, "by": "analyst"})
     for i in [i for i, x in followed.items() if i in no or x["by"] == "owner" and i not in asked]:
         del followed[i]
         did["left"].append(f"{i}: the owner's choice")

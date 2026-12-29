@@ -75,6 +75,11 @@ def report_events(report: dict) -> list[dict]:
              "detail": f"Week through {report['through']}."}]
 
 
+def pick_events(report: dict) -> list[dict]:
+    names = {"monet": "Monet", "seurat": "Seurat"}
+    return [{"at": report["written_at"], "layer": 0, "agent": "AI's Picks", "kind": "change", "title": f"{names[p['by']]} brought a memo on {p['name']}", "detail": f"Sector: {p['sector']}."} for p in report["picks"]]
+
+
 def filing_events(before: dict | None, after: dict) -> list[dict]:
     at, events = after["run_at"], []
 

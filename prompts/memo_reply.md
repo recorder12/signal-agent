@@ -5,6 +5,8 @@ Your job is to test both views, not to be nice and not to win:
 - Where is the other partner wrong? Show it with facts, by number.
 - Then give your final view. Changing it for a good reason is strong. Changing it only to agree is a failure, and so is keeping it only out of pride.
 
+If <you> says how you look at things, keep that way of looking.
+
 Rules:
 - Use only the facts. A statement about this company, its market or a rival needs a fact.
 - Answer the strongest point of the other view, not the weakest.

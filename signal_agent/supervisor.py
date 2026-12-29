@@ -36,7 +36,7 @@ from .web import SourceError, fetch, fetch_start
 PASS, FAIL, UNKNOWN, WAITING = "pass", "fail", "unknown", "waiting"
 # How long an agent may be silent before it counts as missed. GitHub can start a run hours late.
 AGENTS = {"Startups": ("startups.yml", timedelta(hours=26)), "Companies": ("companies.yml", timedelta(hours=26)), "Layer 4": ("shortage.yml", timedelta(hours=26)), "Layer 2": ("spread.yml", timedelta(hours=26)), "Patents": ("patents.yml", timedelta(hours=26)), "Hiring": ("hiring.yml", timedelta(hours=26)), "Funding": ("funding.yml", timedelta(hours=26)), "Filings": ("filings.yml", timedelta(hours=26)), "Layer 1": ("layer-1.yml", timedelta(hours=26)), "Layer 3": ("layer-3.yml", timedelta(days=8)),
-          "Weekly report": ("report.yml", timedelta(days=8))}
+          "Weekly report": ("report.yml", timedelta(days=8)), "AI's Picks": ("picks.yml", timedelta(days=8))}
 BY_LAYER = {0: "Weekly report", 1: "Layer 1", 2: "Layer 2", 3: "Layer 3", 4: "Layer 4"}
 SLACK = timedelta(minutes=2)
 
@@ -500,7 +500,38 @@ def check_memos(notes: Notes, memos: list[dict] | None, calls: list[dict] | None
     asked = {(t, p): sum(c.get("task") == task_name(load_prompt(t)) and c["model"] == p and not c.get("purpose") for c in calls) for t in ("memo_view", "memo_reply") for p in (OPUS, NEON)}
     notes.test("Memos", "Both partners were really asked", min(asked.values()) >= len(recent), f"{len(recent)} memos in 60 days. Receipts of views and answers: Claude Opus {asked['memo_view', OPUS]} and {asked['memo_reply', OPUS]}, Gemini Neon {asked['memo_view', NEON]} and {asked['memo_reply', NEON]}.")
     shown, open_ = {m["_id"] for m in memos if m.get("public")}, public
-    notes.test("Memos", "Private memos stay private", open_ <= shown, f"{len(memos)} memos, {len(shown)} made public by the owner, {len(open_)} on the open site.")
+    notes.test("Memos", "Private memos stay private", open_ <= shown, f"{len(memos)} memos, {len(shown)} made public by the owner or brought by the analysts, {len(open_)} on the open site.")
+
+
+def check_picks(notes: Notes, reports: list[dict], kept: set[str] | None, calls: list[dict] | None, young: dict | None) -> None:
+    """The two analysts judge for themselves. What can be checked is that both were asked, that numbers stand in the facts, and that a judgment says it is one."""
+    name = "AI's Picks"
+    if not reports:
+        notes.add(name, "Both analysts were really asked", WAITING, "No report has been written yet.")
+        return
+    last = reports[0]
+    if calls is None or kept is None:
+        notes.add(name, "Both analysts were really asked", UNKNOWN, "The database is not connected.")
+    else:
+        since = (when(last["written_at"]) - timedelta(minutes=5)).isoformat(timespec="seconds")
+        until = (when(last["written_at"]) + timedelta(hours=2)).isoformat(timespec="seconds")
+        asked = {(t, m): sum(c.get("task") == task_name(load_prompt(t)) and c["model"] == m and since <= c["at"] <= until for c in calls) for t in ("picks_sectors", "picks_choose") for m in (OPUS, NEON)}
+        notes.test(name, "Both analysts were really asked", min(asked.values()) >= 1, f"Receipts for {last['id']}: Claude Opus {asked['picks_sectors', OPUS]} and {asked['picks_choose', OPUS]}, Gemini Neon {asked['picks_sectors', NEON]} and {asked['picks_choose', NEON]}.")
+        lost = kept - {r["id"] for r in reports}
+        notes.test(name, "Every report is kept", not lost, f"{len(reports)} on the site, {len(kept)} in the database.")
+    bad = []
+    for a in last["analysts"]:
+        text = {f["n"]: f["text"] for f in a["facts"]}
+        for s in a["sectors"]:
+            for r in s["why"] + s["against"]:
+                if not report._numbers(r["text"]) <= report._numbers(" ".join(text.get(n, "") for n in r["facts"])) or (r["kind"] == "judgment") != (not r["facts"]):
+                    bad.append(r["text"][:80])
+    notes.test(name, "Numbers stand in the facts", not bad, "Every number of a reason stands in the facts that it names, and a judgment holds none." if not bad else f"{len(bad)} reasons do not fit, first: {bad[0]}")
+    if young and young["run_at"] > last["written_at"]:
+        stop = {companies.plain(n.split("|")[0].replace("-", " ")) for n in startups.choices()["stop"]}
+        on = {x["id"] for x in young["followed"]}
+        left = [p["name"] for r in reports for p in r["picks"] if p["company"] not in on and companies.plain(p["name"]) not in stop and companies.plain(p["company"].replace("-", " ")) not in stop]
+        notes.test(name, "Every pick is followed", not left, "All picks are followed, so one can see later who was right." if not left else f"Not followed: {', '.join(left[:5])}.")
 
 
 def check_reports_saved(notes: Notes, site: set[str], database: set[str] | None) -> None:

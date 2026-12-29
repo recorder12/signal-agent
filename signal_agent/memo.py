@@ -88,6 +88,17 @@ def dig(p: dict, facts: list[dict], model, second, today: date, get=fetch_start,
             {"found": len(proof.rows) + len(proof.lost), "kept": len(good), "second_model": proof.second})
 
 
+# Words of a dispute. In a memo that everybody can read at once, such a line could harm a person who cannot answer.
+DISPUTE = re.compile(r"\b(?:accus\w*|alleg\w*|fraud\w*|arrest\w*|convict\w*|indict\w*|lawsuits?|sued|suing|misconduct|harass\w*|embezzl\w*|bankrupt\w*)\b", re.I)
+
+
+def public_facts(facts: list[dict], gaps: list[str]) -> tuple[list[dict], list[str]]:
+    """For a memo that is public at once. Nothing is hidden silently: the reader learns that something was left out."""
+    good = [f for f in facts if not DISPUTE.search(f["text"])]
+    note = ["A legal dispute or an accusation was found. It is left out here because this memo is public. Look into court records."] if len(good) < len(facts) else []
+    return good, note + [g for g in gaps if not DISPUTE.search(g)]
+
+
 # ---- the two partners ------------------------------------------------------------
 
 def _facts(v, most: int) -> list[int]:
@@ -171,23 +182,28 @@ def body(model, checker, facts: list[dict], source: str) -> tuple[dict, dict]:
     return {k: [{"text": r["text"], "facts": r["facts"]} for r in v] for k, v in out.items() if v}, {"sentences": len(rows) + removed, "removed": removed + check.removed, "second_model": check.second}
 
 
-def write(p: dict, f: dict | None, searcher, opus, neon, checker, translator, now: datetime | None = None, get=fetch_start, sleep=None) -> dict:
+def write(p: dict, f: dict | None, searcher, opus, neon, checker, translator, now: datetime | None = None, get=fetch_start, sleep=None, team: list[dict] | None = None, public: bool = False) -> dict:
     """The whole memo. `opus` and `neon` are the two partners. If one of them cannot answer there is no memo, because the talk is the point."""
     now, today = now or datetime.now(timezone.utc), (now or datetime.now(timezone.utc)).date()
     first = known(p, f)
     more, gaps, dug = dig(p, first, searcher, checker, today, get, sleep)
-    facts = [{"n": i + 1, **x} for i, x in enumerate(first + more)]
-    missing = list(dict.fromkeys(gaps + p["not_found"]))[:14]
+    told, missing = first + more, list(dict.fromkeys(gaps + p["not_found"]))
+    if public:
+        told, missing = public_facts(told, missing)
+    facts, missing = [{"n": i + 1, **x} for i, x in enumerate(told)], missing[:14]
     shown = [{"n": x["n"], "topic": x["topic"], "text": x["text"]} | ({"date": x["date"]} if x["date"] else {}) | ({"source": "public record"} if x["kind"] == "record" else {"source": "signal"} if x["kind"] == "signal" else {}) | ({"check": "not opened"} if x["state"] == CLOSED else {}) for x in facts]
     source = f"<company>{p['name']}</company>\n<today>{today}</today>\n<facts>\n{json.dumps(shown, ensure_ascii=False)}\n</facts>\n<not_found>\n{json.dumps(missing, ensure_ascii=False)}\n</not_found>"
-    a, a_name, _ = view(opus, source, len(facts))
-    b, b_name, _ = view(neon, source, len(facts))
-    a2, _ = answer(opus, source, a, b, len(facts))
-    b2, _ = answer(neon, source, b, a, len(facts))
+    mine = [f"<you>{w['lens']}</you>\n{source}" for w in team] if team else [source, source]
+    a, a_name, _ = view(opus, mine[0], len(facts))
+    b, b_name, _ = view(neon, mine[1], len(facts))
+    a2, _ = answer(opus, mine[0], a, b, len(facts))
+    b2, _ = answer(neon, mine[1], b, a, len(facts))
     parts, check = body(opus, checker, facts, source)
     out = {"company": p["id"], "name": p["name"], "does": p["does"], "website": p["website"], "stage": p.get("stage"), "written_at": now.isoformat(timespec="seconds"), "facts": facts, "missing": missing, "parts": parts,
            "partners": [{"who": "Claude Opus 5.6", "model": a_name, "first": a, "final": a2}, {"who": "Gemini 4 Neon", "model": b_name, "first": b, "final": b2}],
            "agree": a2["stance"] == b2["stance"], "check": check | {"facts_found": dug["found"], "facts_kept": dug["kept"]}, "same": p.get("same", "")}
+    for x, w in zip(out["partners"], team or []):
+        x["analyst"] = w["name"]
     out["ko"] = translate(words(out), translator) if translator else {}
     return out
 

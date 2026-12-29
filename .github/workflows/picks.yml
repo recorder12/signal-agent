@@ -1,0 +1,29 @@
+name: Picks
+on:
+  schedule:
+    - cron: "41 13 * * 4" # Thursdays 13:41 UTC, the day after the weekly report
+  # Only a change of this file starts it, because a report costs about $4 for both models.
+  push:
+    branches: [main]
+    paths: [".github/workflows/picks.yml"]
+  workflow_dispatch:
+# GitHub keeps only one waiting run per group, so agents must not share one.
+concurrency: { group: picks }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q -r requirements.txt
+      - run: python -m signal_agent.run picks
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: scripts/publish.sh "AI's Picks $(date -u +%F)" web/data
