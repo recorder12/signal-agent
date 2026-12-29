@@ -2,7 +2,8 @@ import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { Risers } from "@/components/Risers";
-import { TopicList } from "@/components/TopicList";
+import { Tiles } from "@/components/Tiles";
+import { STAGE, TopicList } from "@/components/TopicList";
 import { Line } from "@/components/Trends";
 import { Warning } from "@/components/Warning";
 import { day } from "@/lib/layer3";
@@ -14,6 +15,7 @@ export default function Page() {
   const s = spread, topics = s?.topics ?? [], b = s?.backtest;
   const jackpots = topics.filter((t) => t.jackpot), early = topics.filter((t) => t.stage === "early" && !t.jackpot);
   const rest = topics.filter((t) => t.stage !== "early");
+  const best = [...topics].sort((a, c) => c.score - a.score)[0];
   const bad = s?.communities.filter((c) => s.sources[c.id].status !== "ok") ?? [];
   const compared = s?.communities.filter((c) => s.rising?.[c.id]) ?? [];
   return (
@@ -22,6 +24,7 @@ export default function Page() {
       <section className="lead">
         <h1>Spread</h1>
         <Meaning id="spread" />
+        {s && topics.length > 0 && <Tiles rows={[{ label: "Highest score now", value: best.name, small: <><b>{best.score}</b> of 100, {STAGE[best.stage].toLowerCase()}</> }, { label: "Early rises", value: topics.filter((t) => t.stage === "early").length, small: `of ${topics.length} topics followed` }, { label: "Several signs at once", value: jackpots.length || "None" }, { label: "Followed", value: s.communities.length, small: `communities and ${s.experts.length} experts` }]} />}
         {!s ? <p><b>Not running yet.</b> The first numbers appear after the first run.</p>
           : <p className="note">{s.loading ? "The past year of each community is still being read." : `Weeks through ${s.through}.`} Checked {day(s.run_at)}.{bad.length > 0 && ` Could not be read: ${bad.map((c) => c.name).join(", ")}. Last good data is shown.`} {s.note}</p>}
         {b?.ages && !b.passed && <p className="note"><b>Nothing here is called a signal yet.</b> Our test of old topics could not tell what lasts.</p>}

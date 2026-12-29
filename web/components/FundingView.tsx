@@ -32,6 +32,7 @@ export function Raises({ rows }: { rows: Raise[] }) {
       {shown.map((r) => (
         <article key={r.id} className="filing">
           <h3>{r.name} <span className="sum-raised">{usd(r.sold)}</span></h3>
+          <p className="tags-row">{r.why.map((k) => <span key={k} className="tag k-raise">{WHY[k as keyof typeof WHY]}</span>)}</p>
           {r.note?.found && <p>{r.note.does}</p>}
           {!r.note && <p className="soft">Not looked up yet.</p>}
           {r.note && !r.note.found && <p className="soft">No page could be matched to this company for certain.</p>}

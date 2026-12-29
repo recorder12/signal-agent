@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-semi-condensed";
+import { Arrive } from "@/components/Arrive";
 import { Finder } from "@/components/Finder";
 import { Tabs } from "@/components/Tabs";
 import { companies } from "@/lib/companies";
@@ -25,6 +26,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Tabs />
         </header>
         <main>{children}</main>
+        <Arrive />
         <footer><span>Built by Byeonggeon Kim. Research tool, not investment advice.</span><Link href="/activity">All activity</Link><Link href="/trust">How it checks itself</Link><Link href="/guide">How to read the sources</Link></footer>
       </body>
     </html>

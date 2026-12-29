@@ -1,5 +1,6 @@
 import { Fold } from "@/components/Fold";
 import { tone } from "@/lib/format";
+import { Hot } from "@/components/Mark";
 import { Figure } from "@/components/Figure";
 import { GuideTable } from "@/components/Guide";
 import Link from "next/link";
@@ -31,7 +32,7 @@ function Lead({ r, lang }: { r: Report; lang: Lang }) {
     <section className="lead">
       <p><Link href="/reports">All reports</Link> <span className="soft">{r.id}, data through {r.through}</span></p>
       <h1>{t(r.headline)}</h1>
-      <p className="summary">{r.summary.map(t).join(" ")}</p>
+      <ul className="points">{r.summary.map((x) => <li key={x}><Hot>{t(x)}</Hot></li>)}</ul>
       <a className="download" href={`/reports/signal-agent-${r.id}${lang === "ko" ? "-ko" : ""}.pdf`} download>{lang === "ko" ? "PDF 내려받기" : "Download PDF"}</a>
     </section>
   );

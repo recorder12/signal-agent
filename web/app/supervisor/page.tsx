@@ -1,4 +1,5 @@
 import { Fold } from "@/components/Fold";
+import { Tiles } from "@/components/Tiles";
 import { supervisor, VERDICT, type Status } from "@/lib/supervisor";
 
 export const metadata = { title: "Supervisor" };
@@ -14,7 +15,7 @@ export default function Page() {
       <section className="lead">
         <h1>Supervisor</h1>
         <p>Claude checks the other agents against records they cannot edit.</p>
-        {s ? <p className="summary"><b>{s.fail ? `${s.fail} of ${s.pass + s.fail} checks failed.` : `All ${s.pass} checks passed.`}</b> {s.unknown > 0 && `${s.unknown} could not be checked. `}Last look: {time(s.at)}.</p>
+        {s ? <Tiles rows={[{ label: "Checks passed", value: `${s.pass} of ${s.pass + s.fail}` }, { label: "Failed", value: s.fail, tone: s.fail ? "down" : "" }, { label: "Could not check", value: s.unknown }, { label: "Last look", value: time(s.at) }]} />
           : <p><b>Not running yet.</b> Its first check will appear here.</p>}
         {s?.decision && <div className="decision"><h2>{VERDICT[s.decision.verdict]}</h2><p>{s.decision.summary}</p>
           {s.decision.findings.length > 0 && <ul>{s.decision.findings.map((f) => <li key={f.problem}><b>{f.agent}:</b> {f.problem}</li>)}</ul>}
@@ -25,7 +26,7 @@ export default function Page() {
       {agents.map((a) => { const rows = s!.checks.filter((c) => c.agent === a), bad = rows.filter((c) => c.status !== "pass"); return (
         <Fold key={a} title={a} open={bad.length > 0} side={bad.length ? <span className="down">{bad.length} of {rows.length} did not pass</span> : <span className="up">{rows.length} passed</span>}>
           <ul className="checks">{rows.map((c) => (
-            <li key={c.check} className={c.status}><span>{WORD[c.status]}</span><div><b>{c.check}</b><p>{c.detail}</p></div></li>
+            <li key={c.check} className={c.status}><span><span className={`tag ${c.status === "pass" ? "k-raise" : c.status === "fail" ? "k-closed" : ""}`}>{WORD[c.status]}</span></span><div><b>{c.check}</b><p>{c.detail}</p></div></li>
           ))}</ul>
         </Fold>
       ); })}

@@ -2,11 +2,14 @@ import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import Link from "next/link";
 import { When } from "@/components/Guide";
+import { Hot } from "@/components/Mark";
+import { Tiles } from "@/components/Tiles";
+import { anchor } from "@/lib/anchor";
 import { Line } from "@/components/Trends";
 import { Warning } from "@/components/Warning";
 import { pct, tone } from "@/lib/format";
 import { day } from "@/lib/layer3";
-import { shortage, WAY, WAY_TONE, type Bottleneck, type Numbers } from "@/lib/shortage";
+import { shortage, WAY, type Bottleneck, type Numbers } from "@/lib/shortage";
 
 export const metadata = { title: "Bottlenecks" };
 
@@ -21,13 +24,13 @@ const Cols = () => <p className="cols short" aria-hidden="true"><span>Product</s
 
 function Row({ b }: { b: Bottleneck }) {
   return (
-    <details className="line-item short"><summary>
-      <b>{b.name}</b><span className={WAY_TONE[b.way]}>{WAY[b.way]}</span>
+    <details id={anchor("short", b.name)} className="line-item short"><summary>
+      <b>{b.name}</b><span><span className={`tag ${b.way === "worse" ? "k-closed" : b.way === "easing" ? "k-raise" : ""}`}>{WAY[b.way]}</span></span>
       <span className={b.said_by ? "" : "none"} data-label="Companies">{b.said_by || "–"}</span><span className={b.news.length ? "" : "none"} data-label="Reports">{b.news.length || "–"}</span>
       <span className={b.numbers.length ? "" : "none"} data-label="Official number">{b.numbers[0] ? short(b.numbers[0]) : "–"}</span>{b.numbers[0] ? <Line values={b.numbers[0].line} /> : <span />}
     </summary><div className="inside">
       <p>{b.plain && `${b.plain.replace(/\.$/, "")}. `}{b.voices && b.voices.worse + b.voices.easing > 0 && `Of ${b.voices.worse + b.voices.steady + b.voices.easing} pieces of evidence, ${b.voices.worse} say worse and ${b.voices.easing} say easing. The others do not say.`}</p>
-      {b.note?.why && <p>{b.note.why} {b.note.source && <a href={b.note.source.url}>{plain(b.note.source.title)}</a>}</p>}
+      {b.note?.why && <p className="big-text"><Hot>{b.note.why}</Hot> {b.note.source && <a href={b.note.source.url}>{plain(b.note.source.title)}</a>}</p>}
       {b.numbers.length > 0 && <ul className="plainlist">{b.numbers.slice(0, 3).map((n) => <li key={n.series}><Line values={n.line} /> {n.name}: {said(n)}</li>)}</ul>}
       {b.said_by + b.news.length > 0 && <details><summary>Evidence: {b.said_by} {b.said_by === 1 ? "company" : "companies"}, {b.news.length} {b.news.length === 1 ? "report" : "reports"}</summary>
         {b.companies.length > 0 && <ul>{b.companies.slice(0, 8).map((c) => <li key={c.url}><a href={c.url}>{c.company}{c.ticker && ` (${c.ticker})`}</a>, {c.form}, {c.date}, {c.side === "seller" ? "cannot make enough" : "cannot get enough"}: “{c.quote}”</li>)}</ul>}
@@ -43,6 +46,7 @@ function Row({ b }: { b: Bottleneck }) {
 export default function Page() {
   const s = shortage, rows = s?.bottlenecks ?? [];
   const many = rows.filter((b) => b.places.length > 1), one = rows.filter((b) => b.places.length === 1);
+  const worst = [...rows].sort((a, b) => b.said_by - a.said_by || b.news.length - a.news.length)[0];
   const bad = s ? Object.entries(s.sources).filter(([, x]) => x.status !== "ok").map(([k]) => SOURCE[k] ?? k) : [];
   const n = s?.numbers;
   return (
@@ -51,6 +55,7 @@ export default function Page() {
       <section className="lead">
         <h1>Bottlenecks</h1>
         <Meaning id="bottlenecks" />
+        {s && rows.length > 0 && <Tiles rows={[{ label: "Named by most companies", value: worst.name, small: `${worst.said_by} companies, ${worst.news.length} reports` }, { label: "Products running short", value: rows.length }, { label: "Getting worse", value: rows.filter((b) => b.way === "worse").length, tone: "down" }, { label: "Seen in more than one place", value: many.length }, { label: "Prices just beginning to rise", value: s.starting.length }]} />}
         {!s ? <p><b>Not running yet.</b> The first list appears after the first run.</p>
           : <p className="note">Checked {day(s.run_at)}.{bad.length > 0 && ` Could not be read: ${bad.join(", ")}. The last good data is shown.`} {s.note}</p>}
         {s && <When id="shortages"><p>Official numbers, company filings, and news are read apart from each other, and each counts the same.{n?.prices && ` Prices of ${n.prices.followed} products through ${month(n.prices.month)}.`}{n?.orders && ` Orders and factories of ${n.orders.followed + (n.factories?.followed ?? 0)} industries.`} {s.filings.found} filings of the last {s.filings.days} days with words such as “supply constraints”.{s.filings.left > 0 && ` ${s.filings.left} are still to be read.`}</p></When>}

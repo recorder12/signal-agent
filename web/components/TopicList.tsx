@@ -1,3 +1,4 @@
+import { anchor } from "@/lib/anchor";
 import { num } from "@/lib/format";
 import type { Community, Stage, Topic } from "@/lib/spread";
 
@@ -21,14 +22,14 @@ export function TopicList({ topics, communities }: { topics: Topic[]; communitie
     <div className="items">
       <p className="cols topic" aria-hidden="true"><span>Topic</span><span>Stage</span><span>Weeks up</span><span>People</span><span>Experts</span><span>Half a year</span><span>Score</span></p>
       {topics.map((t) => (
-      <details key={t.phrase} className="line-item topic">
-        <summary><b>{t.name}</b><span className={t.stage === "early" || t.stage === "spreading" ? "up" : t.stage === "fading" ? "down" : "soft"}>{STAGE[t.stage]}</span><span data-label="Weeks up">{t.streak}</span><span data-label="People">{num(t.people)}</span><span data-label="Experts">{t.expert_count}</span><Score values={t.history} /><b className="big">{t.score}</b></summary>
+      <details key={t.phrase} id={anchor("topic", t.name)} className="line-item topic">
+        <summary><b>{t.name}</b><span><span className={`tag ${t.stage === "early" || t.stage === "spreading" ? "k-raise" : t.stage === "hot" ? "k-people" : t.stage === "fading" ? "k-closed" : ""}`}>{STAGE[t.stage]}</span></span><span data-label="Weeks up">{t.streak}</span><span data-label="People">{num(t.people)}</span><span data-label="Experts">{t.expert_count}</span><Score values={t.history} /><b className="big">{t.score}</b></summary>
         <div className="inside">
-          {t.plain && <p>{t.plain}</p>}
+          {t.plain && <p className="big-text">{t.plain}</p>}
           {(t.also?.length ?? 0) > 0 && <p>Same story: {t.also!.join(", ")}.</p>}
           <ol className="path">{t.path.map((p) => <li key={p.community}>{name(p.community)}, since {p.since}{p.now ? "" : " (no longer rising)"}</li>)}</ol>
           {t.experts.length > 0 && <p>Experts: {t.experts.map((m, i) => <span key={m.expert}>{i > 0 && ", "}<a href={m.url} title={m.title}>{m.expert}</a></span>)}</p>}
-          <p className="gates">{(Object.keys(GATES) as (keyof typeof GATES)[]).map((g) => <span key={g} className={t.gates[g] ? "up" : "soft"}>{GATES[g]}: {t.gates[g] == null ? "not checked" : t.gates[g] ? "yes" : "no"}</span>)}</p>
+          <p className="gates">{(Object.keys(GATES) as (keyof typeof GATES)[]).map((g) => <span key={g} className={`tag ${t.gates[g] ? "k-raise" : t.gates[g] === false ? "k-closed" : ""}`}>{GATES[g]}: {t.gates[g] == null ? "not checked" : t.gates[g] ? "yes" : "no"}</span>)}</p>
           <p className="note">
             {t.wikipedia && t.views ? <>Wikipedia page <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(t.wikipedia.replaceAll(" ", "_"))}`}>{t.wikipedia}</a>: {num(t.views.slice(-4).reduce((a, b) => a + b, 0))} readers in four weeks.</> : t.public_checked ? "No Wikipedia page yet." : "Wikipedia could not be read."}
             {" "}<a href={trend(t.name)}>Google Trends</a>

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Warning } from "@/components/Warning";
 import { Line } from "@/components/Trends";
 import { GapChart } from "@/components/GapChart";
+import { Tiles } from "@/components/Tiles";
+import { anchor } from "@/lib/anchor";
 import { tone } from "@/lib/format";
 import { day, layer3, num, pct, periodLabel, sectors, total, type CtRow } from "@/lib/layer3";
 
@@ -24,6 +26,7 @@ function CtTable({ title, rows }: { title: string; rows: CtRow[] }) {
 export default function Layer3Page() {
   const { census, connecticut, sources } = layer3;
   const rows = [...sectors].sort((a, b) => b.applications_3m - a.applications_3m);
+  const moved = rows.filter((r) => r.yoy_3m != null).sort((a, b) => b.yoy_3m! - a.yoy_3m!);
   const hasYear = rows.some((r) => r.yoy_12m != null);
   return (
     <>
@@ -31,6 +34,7 @@ export default function Layer3Page() {
       <section className="lead">
         <h1>Business formation</h1>
         <Meaning id="formation" />
+        <Tiles rows={[moved[0] && { label: "Fastest growing sector", value: moved[0].name, small: <><b className="up">{pct(moved[0].yoy_3m)}</b> on a year ago</> }, total && { label: "Applications, 3 months", value: num(total.applications_3m), small: <><span className={tone(total.yoy_3m)}>{pct(total.yoy_3m)}</span> on a year ago</> }, total && { label: "Likely employers", value: pct(total.employer_yoy_3m), tone: tone(total.employer_yoy_3m), small: "on a year ago" }, moved.length > 1 && { label: "Weakest sector", value: moved.at(-1)!.name, small: <span className={tone(moved.at(-1)!.yoy_3m)}>{pct(moved.at(-1)!.yoy_3m)}</span> }]} />
         <p className="note">Census {LABEL[sources.census.status].toLowerCase()}, data through {census?.latest_month ?? "–"}, checked {day(sources.census.checked_at)}. Connecticut {LABEL[sources.connecticut.status].toLowerCase()}{sources.connecticut.checked_at && `, checked ${day(sources.connecticut.checked_at)}`}.</p>
         <details className="when"><summary>An application is a plan, not an open business. <u>About this data</u></summary><p>These are applications for a US employer ID number. They are not seasonally adjusted, so every comparison uses the same months of the previous year. Census counts all food-service applications as likely employers.</p></details>
       </section>
@@ -48,7 +52,7 @@ export default function Layer3Page() {
                 <thead><tr><th>Sector</th><th>Applications, 3 mo.</th><th>Share</th><th>All, vs year ago</th><th>Likely employers</th><th>Latest month</th>{hasYear && <th>12 months</th>}<th>Three years</th></tr></thead>
                 <tbody>
                   {[...(total ? [total] : []), ...rows].map((s) => (
-                    <tr key={s.code} className={s.code === "TOTAL" ? "sum" : ""}>
+                    <tr key={s.code} id={anchor("sector", s.name)} className={s.code === "TOTAL" ? "sum" : ""}>
                       <td>{s.name}{s.direction_changed && <small>Direction changed</small>}</td>
                       <td>{num(s.applications_3m)}</td><td>{s.share_pct?.toFixed(1)}%</td>
                       <td className={tone(s.yoy_3m)}>{pct(s.yoy_3m)}</td><td className={tone(s.employer_yoy_3m)}>{pct(s.employer_yoy_3m)}</td><td className={tone(s.yoy_1m)}>{pct(s.yoy_1m)}</td>{hasYear && <td className={tone(s.yoy_12m)}>{pct(s.yoy_12m)}</td>}<td><Line values={s.monthly.map((m) => m.applications)} /></td>

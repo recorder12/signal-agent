@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Hot } from "@/components/Mark";
 import type { Highlight, Topic } from "@/lib/filings";
 
 const FORM: Record<string, string> = { "8-K": "current report", "10-Q": "quarterly report", "10-K": "yearly report", "S-1": "registration for a share sale" };
@@ -23,9 +24,9 @@ export function FilingList({ highlights, topics }: { highlights: Highlight[]; to
         <div key={d} className="day"><h2>{new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}</h2>
           {rows.filter((r) => r.date === d).map((r) => (
             <article key={r.id} className="filing">
-              <p className="meta">{r.company} {r.importance === "high" && <em>High importance</em>}</p>
-              <h3><a href={r.url}>{r.what}</a></h3>
-              <details><summary>{name[r.topic]}. Quote and details</summary>
+              <p className="tags-row"><b>{r.company}</b><span className="tag k-product">{name[r.topic]}</span>{r.importance === "high" && <span className="tag k-people">High importance</span>}</p>
+              <h3><a href={r.url}><Hot>{r.what}</Hot></a></h3>
+              <details><summary>Quote and details</summary>
               <p className="meta">{r.form}, {FORM[r.form] ?? "SEC filing"}{r.items?.length ? `: ${r.items.join("; ")}` : ""}</p>
               <blockquote>{r.quote}</blockquote>
               <p className="meta"><a href={r.url}>Open the filing</a>{r.also?.length ? `. Also filed by ${r.also.join(", ")}` : ""}</p></details>

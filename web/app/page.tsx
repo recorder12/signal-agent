@@ -5,6 +5,7 @@ import { Log } from "@/components/Log";
 import { Line } from "@/components/Trends";
 import { Score } from "@/components/TopicList";
 import usage from "@/data/usage.json";
+import { anchor } from "@/lib/anchor";
 import { Hot, Kind } from "@/components/Mark";
 import { shortDate } from "@/lib/startup";
 import { newest, profiles } from "@/lib/startups";
@@ -36,6 +37,7 @@ export default function Home() {
   const r = reports[0], s = supervisor;
   // Product names and rises that both models called not real do not belong on the first page.
   const rejected = new Set(Object.values(layer1?.checked ?? {}).filter((c) => c.final && !c.final.is_signal).map((c) => c.name));
+  const judged = new Set(Object.values(layer1?.checked ?? {}).map((c) => c.name));
   const words = (layer1?.papers?.keywords.month.rising ?? []).filter((k) => k.kind !== "product" && k.kind !== "dataset" && !rejected.has(k.name)).slice(0, ROWS);
   const topics = (spread?.topics ?? []).slice(0, ROWS);
   const moves = sectors.filter((x) => x.yoy_3m != null).sort((a, b) => b.yoy_3m! - a.yoy_3m!).slice(0, ROWS);
@@ -49,16 +51,16 @@ export default function Home() {
       </section>
       <div className="grid">
         <Pane n={1} what="Research keywords rising this month" at={layer1?.run_at} head={["Keyword", "Two years", "Papers", "Change"]}>
-          {words.map((k) => <tr key={k.phrase}><td title={k.plain}>{k.name}</td><td><Line values={k.weekly} /></td><td>{num(k.now)}</td><td className={tone(k.change)}>{pct(k.change)}</td></tr>)}
+          {words.map((k) => <tr key={k.phrase}><td title={k.plain}><Link className="row-link" href={`/layer-1#${anchor(judged.has(k.name) ? "judged" : "word", k.name)}`}>{k.name}</Link></td><td><Line values={k.weekly} /></td><td>{num(k.now)}</td><td className={tone(k.change)}>{pct(k.change)}</td></tr>)}
         </Pane>
         <Pane n={2} what="Topics rising among experts" at={spread?.run_at} head={["Topic", "Half a year", "People", "Score"]}>
-          {topics.map((t) => <tr key={t.phrase}><td title={t.plain}>{t.name}</td><td><Score values={t.history} /></td><td>{num(t.people)}</td><td><b>{t.score}</b></td></tr>)}
+          {topics.map((t) => <tr key={t.phrase}><td title={t.plain}><Link className="row-link" href={`/layer-2#${anchor("topic", t.name)}`}>{t.name}</Link></td><td><Score values={t.history} /></td><td>{num(t.people)}</td><td><b>{t.score}</b></td></tr>)}
         </Pane>
         <Pane n={3} what="New business applications, against a year ago" at={layer3.run_at} head={["Sector", "Three years", "3 months", "Change"]}>
-          {moves.map((x) => <tr key={x.code}><td>{x.name}</td><td><Line values={x.monthly.map((m) => m.applications)} /></td><td>{num(x.applications_3m)}</td><td className={tone(x.yoy_3m)}>{pct(x.yoy_3m)}</td></tr>)}
+          {moves.map((x) => <tr key={x.code}><td><Link className="row-link" href={`/layer-3#${anchor("sector", x.name)}`}>{x.name}</Link></td><td><Line values={x.monthly.map((m) => m.applications)} /></td><td>{num(x.applications_3m)}</td><td className={tone(x.yoy_3m)}>{pct(x.yoy_3m)}</td></tr>)}
         </Pane>
         <Pane n={4} what="What is hard to get now" at={shortage?.run_at} head={["Product", "Companies", "Reports", "Direction"]}>
-          {short.map((b) => <tr key={b.name}><td title={b.plain}>{b.name}</td><td>{b.said_by}</td><td>{b.news.length}</td><td className={WAY_TONE[b.way]}>{WAY[b.way]}</td></tr>)}
+          {short.map((b) => <tr key={b.name}><td title={b.plain}><Link className="row-link" href={`/layer-4#${anchor("short", b.name)}`}>{b.name}</Link></td><td>{b.said_by}</td><td>{b.news.length}</td><td className={WAY_TONE[b.way]}>{WAY[b.way]}</td></tr>)}
         </Pane>
       </div>
       {news.length > 0 && <section className="met young"><div className="head"><h2>New on the startups we follow</h2><Link href="/memos">All {profiles.filter((p) => p.followed).length} followed startups</Link></div>

@@ -5,6 +5,7 @@ import { FilingList } from "@/components/FilingList";
 import { Sub } from "@/components/Sub";
 import { Warning } from "@/components/Warning";
 import { filings } from "@/lib/filings";
+import { Tiles } from "@/components/Tiles";
 import { day, num } from "@/lib/layer3";
 
 export const metadata = { title: "Company filings" };
@@ -20,6 +21,7 @@ export default function Page() {
       <section className="lead">
         <h1>Company filings</h1>
         <Meaning id="filings" />
+        {f && <Tiles rows={[{ label: "High importance", value: f.highlights.filter((h) => h.importance === "high").length }, { label: "Listed", value: f.highlights.length }, { label: "Filings read", value: num(read), small: `on ${f.days.length} days` }]} />}
         {f ? <p className="note">{f.sources.filings.status === "ok" ? "Up to date" : "Source error, showing last good data"}, checked {day(f.sources.filings.checked_at)}. {num(read)} filings read on {f.days.length} days. {f.highlights.length} listed.{f.judged.failed > 0 && ` ${num(f.judged.failed)} could not be judged and will be tried again.`}{f.judged.left > 0 && ` ${num(f.judged.left)} are still waiting to be judged.`}</p>
           : <p><b>Not running yet.</b> The first list appears after the first run.</p>}
         <When id="filings"><p>Every new 8-K, 10-Q, 10-K and S-1 is searched for the keywords at the bottom of this page. Gemini and Claude are asked separately, and a filing is listed only if both see a real event.</p></When>

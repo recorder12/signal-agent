@@ -7,6 +7,10 @@ import { Sub } from "@/components/Sub";
 import { Planned } from "@/components/Planned";
 import { Trends } from "@/components/Trends";
 import { fields, layer1, type Checked } from "@/lib/layer1";
+import { anchor } from "@/lib/anchor";
+import { num, pct, tone } from "@/lib/format";
+import { Hot } from "@/components/Mark";
+import { Tiles } from "@/components/Tiles";
 import { day } from "@/lib/layer3";
 
 export const metadata = { title: "Technology" };
@@ -20,9 +24,9 @@ function Judged({ r }: { r: Checked }) {
     : r.tag === "Disputed" ? "The models disagree" : r.tag === "No verified quote" || r.tag === "No supported reason" ? "Not shown as a signal" : "Not judged";
   const source = v?.quote_verified ? r.evidence.find((e) => e.kind !== "count" && e.text.toLowerCase().includes(v.quote.toLowerCase())) : undefined;
   return (
-    <details className="line-item judged"><summary><b>{r.name}</b><span className={v?.is_signal ? "up" : "soft"}>{answer}</span><span className="soft">{r.tag}</span></summary>
+    <details id={anchor("judged", r.name)} className="line-item judged"><summary><b>{r.name}</b><span><span className={`tag ${v?.is_signal ? "k-raise" : r.tag === "Disputed" ? "k-people" : ""}`}>{answer}</span></span><span className="soft">{r.tag}</span></summary>
       <div className="inside">
-        {v?.reason && <p>{v.reason}</p>}
+        {v?.reason && <p className="big-text"><Hot>{v.reason}</Hot></p>}
         {v?.is_signal && source && <blockquote>{v.quote} <a href={source.url}>{source.title}</a></blockquote>}
         <ul className="plain">
           {(["primary", "second", "judge"] as const).map((k) => r.opinions[k] && (
@@ -41,6 +45,8 @@ export default function Page() {
   const { papers, checked, sources } = layer1;
   const rank = (r: Checked) => (r.final?.is_signal ? 0 : r.tag === "Disputed" ? 1 : 2);
   const judged = Object.values(checked).sort((a, b) => rank(a) - rank(b));
+  const all = papers.categories.find((c) => c.code === "ALL")?.periods.month, real = judged.filter((r) => r.final?.is_signal);
+  const top = papers.keywords.month.rising.filter((k) => real.some((r) => r.name === k.name)).sort((a, b) => (b.change ?? 0) - (a.change ?? 0))[0];
   return (
     <>
       <Sub here="papers" />
@@ -48,6 +54,7 @@ export default function Page() {
       <section className="lead">
         <h1>Technology</h1>
         <Meaning id="papers" />
+        <Tiles rows={[top ? { label: "Fastest rise that held up", value: top.name, small: <><b className="up">{pct(top.change)}</b> in four weeks</> } : { label: "Rises that held up", value: "None now" }, { label: "Rises that look real", value: `${real.length} of ${judged.length}`, small: "read by Gemini and Claude" }, all && { label: "New papers, 4 weeks", value: num(all.now), small: <span className={tone(all.change)}>{pct(all.change)}</span> }, { label: "Fields with their own page", value: fields.length }]} />
         <p className="note">{LABEL[sources.papers.status]}. Weeks through {papers.through}, checked {day(sources.papers.checked_at)}.</p>
         <When id="papers"><p>Every new paper is read, sorted by field and counted. No topic is chosen in advance. {papers.note}</p></When>
       </section>

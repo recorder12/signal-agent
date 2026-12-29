@@ -6,6 +6,7 @@ import { Line } from "@/components/Trends";
 import { num, pct, tone } from "@/lib/format";
 import { Warning } from "@/components/Warning";
 import { hiring } from "@/lib/hiring";
+import { Tiles } from "@/components/Tiles";
 import { day } from "@/lib/layer3";
 
 export const metadata = { title: "Hiring" };
@@ -13,6 +14,7 @@ export const metadata = { title: "Hiring" };
 export default function Page() {
   const h = hiring, p = h?.postings, o = h?.openings;
   const records = p?.rows.slice(1).filter((r) => r.record) ?? [];
+  const jobs = (p?.rows.slice(1) ?? []).filter((r) => r.periods.month.change != null).sort((a, b) => b.periods.month.change! - a.periods.month.change!);
   const bad = h && Object.values(h.sources).some((s) => s.status !== "ok");
   return (
     <>
@@ -21,6 +23,7 @@ export default function Page() {
       <section className="lead">
         <h1>Hiring</h1>
         <Meaning id="hiring" />
+        {p && <Tiles rows={[{ label: "All postings, four weeks", value: pct(p.rows[0].periods.month.change), tone: tone(p.rows[0].periods.month.change), small: <>{pct(p.rows[0].periods.month.yoy)} on a year ago</> }, jobs[0] && { label: "Fastest rise", value: jobs[0].name, small: <b className={tone(jobs[0].periods.month.change)}>{pct(jobs[0].periods.month.change)}</b> }, jobs.length > 1 && { label: "Largest fall", value: jobs.at(-1)!.name, small: <b className={tone(jobs.at(-1)!.periods.month.change)}>{pct(jobs.at(-1)!.periods.month.change)}</b> }, o && { label: `Open jobs, ${o.month}`, value: num(o.rows[0].openings) }]} />}
         {p && h ? <p className="note">{bad ? "Source error, showing last good data" : "Up to date"}, checked {day(h.sources.postings.checked_at)}. Indeed has published postings through {p.through}{o && `, the government openings through ${o.month}`}.</p>
           : <p><b>Not running yet.</b> The first numbers appear after the first run.</p>}
         <When id="hiring"><p>Job postings on Indeed can be compared by week. The government counts all job openings once a month.</p></When>

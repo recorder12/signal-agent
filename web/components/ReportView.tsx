@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Figure, type FigureData } from "@/components/Figure";
+import { Hot } from "@/components/Mark";
 import { Cells } from "@/components/Layers";
 import type { Report, View } from "@/lib/reports";
 
@@ -17,28 +18,28 @@ export function ReportView({ r, lang }: { r: Report; lang: Lang }) {
   const figure = (id: string) => { const f = r.figures?.find((x) => x.id === id); return f && <Figure key={f.id} f={{ ...f, title: t(f.title), note: t(f.note), ...("ref" in f && f.ref ? { ref: t(f.ref) } : {}) } as FigureData} />; };
   const views = (rows?: View[]) => rows && rows.length > 0 && (
     <div className="views"><h4>{w.view}</h4><p className="note">{w.viewNote}</p>
-      {rows.map((i) => <div key={i.view}><p>{t(i.view)}</p><p className="note">{w.because}: {t(i.because)}</p>{i.background && i.source && <p className="note">{w.background}: {t(i.background)} <a href={i.source.url}>{i.source.title}</a></p>}</div>)}
+      {rows.map((i) => <div key={i.view}><p><Hot>{t(i.view)}</Hot></p><p className="note">{w.because}: {t(i.because)}</p>{i.background && i.source && <p className="note">{w.background}: {t(i.background)} <a href={i.source.url}>{i.source.title}</a></p>}</div>)}
     </div>
   );
   return (
     <div lang={lang}>
       <section className="report"><h2>{w.all}</h2>
-        {r.trends!.length > 0 && <><h3>{w.trends}</h3>{r.trends!.map((x) => <div key={x.title}><h4>{t(x.title)}</h4><p>{t(x.text)} <Cells on={x.layers} /></p></div>)}</>}
+        {r.trends!.length > 0 && <><h3>{w.trends}</h3>{r.trends!.map((x) => <div key={x.title}><h4>{t(x.title)}</h4><p><Hot>{t(x.text)}</Hot> <Cells on={x.layers} /></p></div>)}</>}
         {views(r.insights)}
         {r.companies!.length > 0 && <><h3>{w.companies}</h3><p className="note">{w.firmNote} <Link href="/search">{w.search}</Link></p>
-          <ul className="firms">{r.companies!.map((c) => <li key={c.name}><div className="head"><h4>{c.name}{c.ticker && ` (${c.ticker})`}</h4><Cells on={c.layers} /></div><p>{t(c.why)}</p></li>)}</ul></>}
+          <ul className="firms">{r.companies!.map((c) => <li key={c.name}><div className="head"><h4>{c.name}{c.ticker && ` (${c.ticker})`}</h4><Cells on={c.layers} /></div><p><Hot>{t(c.why)}</Hot></p></li>)}</ul></>}
       </section>
       {r.chapters!.map((c) => (
         <details className="fold report chapter" key={c.layer}><summary><i>{c.layer}</i><h2>{t(c.title)}</h2><span className="side">{c.name}</span></summary><div className="inside">
           <p><Link href={`/layer-${c.layer}`}>{w.open} {c.name}</Link></p>
-          <h3>{w.updates}</h3>{c.updates.map((p) => <p key={p}>{t(p)}</p>)}
-          {c.changes.length > 0 && <><h3>{w.changes}</h3>{c.changes.map((p) => <p key={p}>{t(p)}</p>)}</>}
+          <h3>{w.updates}</h3>{c.updates.map((p) => <p key={p}><Hot>{t(p)}</Hot></p>)}
+          {c.changes.length > 0 && <><h3>{w.changes}</h3>{c.changes.map((p) => <p key={p}><Hot>{t(p)}</Hot></p>)}</>}
           {views(c.insights)}
           {c.figures?.map(figure)}
         </div></details>))}
       {r.missing!.length > 0 && <section className="report"><h2>{w.missing}</h2><ul>{r.missing!.map((m) => <li key={m.layer}>Layer {m.layer}, {m.name}: {t(m.why)}</li>)}</ul></section>}
-      {r.doubts.length > 0 && <section className="report"><h2>{w.doubts}</h2><ul>{r.doubts.map((d) => <li key={d}>{t(d)}</li>)}</ul></section>}
-      {r.watch.length > 0 && <section className="report"><h2>{w.watch}</h2><ul>{r.watch.map((d) => <li key={d}>{t(d)}</li>)}</ul></section>}
+      {r.doubts.length > 0 && <section className="report"><h2>{w.doubts}</h2><ul>{r.doubts.map((d) => <li key={d}><Hot>{t(d)}</Hot></li>)}</ul></section>}
+      {r.watch.length > 0 && <section className="report"><h2>{w.watch}</h2><ul>{r.watch.map((d) => <li key={d}><Hot>{t(d)}</Hot></li>)}</ul></section>}
     </div>
   );
 }
