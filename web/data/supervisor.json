@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T20:43:50+00:00",
+ "at": "2026-12-29T21:31:34+00:00",
  "pass": 77,
  "fail": 1,
  "unknown": 0,
@@ -8,31 +8,21 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "The machine checks all pass, and the numbers I could recount match their sources. The weekly report's headline about software firms rests on a Connecticut spike that the Layer 3 detail itself shows is concentrated at one address and one day, so that headline should not be relied on. A few smaller evidence and count mismatches are worth fixing.",
+  "summary": "Nearly every published number matches its source, and the agents' own records show each run happened on time. The one open problem is the weekly report, which was flagged earlier and has no second-model review on record. Two small count mismatches are worth a look but do not change any published figure.",
   "findings": [
    {
     "agent": "Weekly report",
-    "problem": "The headline 'Software firms are forming fast' relies on a Connecticut jump where 49 of 305 firms share one address and 10 were filed on one day, which the Layer 3 check reports, so it does not show a national trend.",
+    "problem": "A supervisor check at 20:43 flagged a Claude-found problem in this report, and nothing shows it was fixed. The report was not rewritten after 02:45, and its check record shows second_model: false.",
     "serious": true
    },
    {
-    "agent": "Layer 4",
-    "problem": "The GPUs shortage row counts Exascale Labs' quote that 'demand for cutting-edge GPUs remained robust', which states demand rather than a shortage.",
-    "serious": false
-   },
-   {
     "agent": "Filings",
-    "problem": "The activity log says 7 new highlights, but the 2026-12-28 day shows 8 shown, and only 7 highlights dated 2026-12-28 are published.",
+    "problem": "The log says 7 new highlights, and 12-28 shows 8 shown, yet only 7 highlights dated 12-28 are listed. For 12-23, 10 are shown but 8 are listed.",
     "serious": false
    },
    {
     "agent": "AI's Picks",
-    "problem": "Four memos were brought on 2026-12-29, but the receipts show only one Claude call and one Gemini view with two answers, and the pass does not explain the gap.",
-    "serious": false
-   },
-   {
-    "agent": "Funding",
-    "problem": "Rock Rail Boston AssetCo LLC's $381.3 million raise is published as an unusual change, yet its profile is marked not found with no sources.",
+    "problem": "The receipt for Gemini Neon reads 1 request and 2 answers, unlike every other pair in the record, which match, so one answer may be unaccounted for.",
     "serious": false
    }
   ],
@@ -43,7 +33,7 @@
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Startups",
@@ -55,13 +45,13 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Companies",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T20:11 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-29T21:31 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 4",
@@ -79,7 +69,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -91,7 +81,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Patents",
@@ -103,7 +93,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Hiring",
@@ -115,7 +105,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Funding",
@@ -127,7 +117,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Filings",
@@ -139,7 +129,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -151,7 +141,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -163,7 +153,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 18 hours ago."
+   "detail": "Last successful run ended 19 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -175,7 +165,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -187,7 +177,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "142 entries compared with GitHub's record."
+   "detail": "143 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -205,13 +195,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-09-21, picked at random: 9,520 papers stored, 9,519 at arXiv."
+   "detail": "Week of 2025-04-28, picked at random: 4,791 papers stored, 4,791 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Keyframe 107 shown, 107 found; Graviton 96 shown, 96 found; GPT-6.2 54 shown, 54 found; MiniMax-H3 36 shown, 36 found; postprocessing 31 shown, 31 found."
+   "detail": "Counted again a second way: Visual token 210 shown, 210 found; Gripper 137 shown, 137 found; Action model 404 shown, 404 found; Dexterous hand 57 shown, 57 found; Video large language model (Video LLM) 43 shown, 43 found."
   },
   {
    "agent": "Layer 1",
@@ -223,7 +213,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cond-mat.str-el, Hubbard: 70 shown, 71 found; cs.CV, spatial localization: 20 shown, 20 found; cs.IT, minimax: 12 shown, 12 found; astro-ph.GA, Gaia: 92 shown, 94 found; cs.CV, Action chunk: 15 shown, 15 found; quant-ph, tensor product: 27 shown, 27 found."
+   "detail": "42 fields. astro-ph.HE, Gaia: 13 shown, 13 found; quant-ph, quality factor: 14 shown, 14 found; math.NA, manufactured solution: 14 shown, 14 found; math.AP, homogeneous Neumann boundary: 13 shown, 13 found; cs.AI, visual question answering: 12 shown, 12 found; cs.LG, Training trajectory: 15 shown, 15 found."
   },
   {
    "agent": "Cross-check",
@@ -265,7 +255,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -277,7 +267,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-07: 126 stored, 126 at SEC."
+   "detail": "2026-12-16: 194 stored, 194 at SEC."
   },
   {
    "agent": "Funding",
@@ -295,7 +285,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Loading & Stocking, Marketing, Legal, Education & Instruction."
+   "detail": "Counted again from Indeed's file: Loading & Stocking, Security & Public Safety, Therapy, Sales."
   },
   {
    "agent": "Hiring",
@@ -313,13 +303,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-07-24, picked at random: 6,418 stored, 6,418 in USPTO's search."
+   "detail": "2025-08-14, picked at random: 6,357 stored, 6,358 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Voltage regulator 34 shown, 34 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -331,7 +321,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: secp256k1 57 shown, 57 found; ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found; GPT-6.3 Astra 98 shown, 98 found."
+   "detail": "Different people in each of four weeks, counted a second way: CNSA 40 shown, 40 found; ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found; Qwen4-35B-A3B 122 shown, 125 found."
   },
   {
    "agent": "Layer 2",
@@ -349,7 +339,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
+   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -361,7 +351,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
+   "detail": "Swine feed, supplements, concentrates, and premixes: 36.9% in a year shown, 36.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -397,7 +387,7 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "SoftBank Group Corp.: SFTBF shown, SFTBF, SFBQF in the SEC's record of SOFTBANK GROUP CORP.."
+   "detail": "Corning: GLW shown, GLW in the SEC's record of CORNING INC /NY."
   },
   {
    "agent": "Companies",
@@ -409,7 +399,7 @@
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "RE Equity Labs, picked at random: $1,900,000 shown for 2026-05-06, $1,900,000 in the SEC form of RE Equity Labs, Inc."
+   "detail": "Pathfinder Spirit, picked at random: $3,598,244 shown for 2025-07-15, $3,598,244 in the SEC form of Pathfinder Spirit Inc."
   },
   {
    "agent": "Startups",
@@ -493,7 +483,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$20.45 recorded, $20.44 shown at the last run, cap $25."
+   "detail": "$20.46 recorded, $20.46 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -505,10 +495,23 @@
    "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The headline 'Software firms are forming fast' relies on a Connecticut jump where 49 of 305 firms share one address and 10 were filed on one day, which the Layer 3 check reports, so it does not show a national trend."
+   "detail": "A supervisor check at 20:43 flagged a Claude-found problem in this report, and nothing shows it was fixed. The report was not rewritten after 02:45, and its check record shows second_model: false."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-29T21:31:34+00:00",
+   "pass": 77,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-29T20:43:50+00:00",
    "pass": 77,
@@ -1561,24 +1564,11 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T18:33:36+00:00",
-   "pass": 27,
-   "fail": 2,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Reasons fit the evidence",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 243.3,
+  "used_mb": 243.2,
   "limit_mb": 512,
   "share": 0.475,
   "parts_mb": {
