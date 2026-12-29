@@ -1,25 +1,25 @@
 {
  "month": "2026-12",
  "claude": {
-  "spent": 15.958,
-  "cap": 20.0,
+  "spent": 16.5233,
+  "cap": 25.0,
   "mode": "economy"
  },
  "gemini": {
-  "spent": 1.5668,
+  "spent": 2.0375,
   "cap": 20.0,
   "mode": "running"
  },
  "tasks": {
   "supervisor_verdict": {
    "claude": {
-    "calls": 104,
-    "usd": 8.7218,
-    "last": "2026-12-29T03:21:28+00:00",
+    "calls": 106,
+    "usd": 8.7346,
+    "last": "2026-12-29T03:44:37+00:00",
     "with": {
-     "claude-haiku-5-5": 0.4426,
-     "claude-sonnet-5-6": 8.8528,
-     "claude-opus-5-6": 17.7057
+     "claude-haiku-5-5": 0.4554,
+     "claude-sonnet-5-6": 9.1076,
+     "claude-opus-5-6": 18.2153
     },
     "model": "claude-haiku-5-5"
    }
@@ -110,12 +110,12 @@
   },
   "report_check": {
    "gemini": {
-    "calls": 54,
-    "usd": 0.1069,
-    "last": "2026-12-29T02:57:29+00:00",
+    "calls": 55,
+    "usd": 0.1082,
+    "last": "2026-12-29T04:47:27+00:00",
     "with": {
-     "gemini-3.5-flash-lite": 0.1069,
-     "gemini-3.8-flash": 0.3517
+     "gemini-3.5-flash-lite": 0.1082,
+     "gemini-3.8-flash": 0.3583
     },
     "model": "gemini-3.5-flash-lite"
    }
@@ -283,92 +283,92 @@
   },
   "report_korean": {
    "claude": {
-    "calls": 49,
-    "usd": 0.0906,
-    "last": "2026-12-29T02:59:11+00:00",
+    "calls": 59,
+    "usd": 0.1112,
+    "last": "2026-12-29T04:49:50+00:00",
     "with": {
-     "claude-haiku-5-5": 0.0906,
-     "claude-sonnet-5-6": 1.8118
+     "claude-haiku-5-5": 0.1112,
+     "claude-sonnet-5-6": 2.2231
     },
     "model": "claude-haiku-5-5"
    }
   },
   "startup": {
    "claude": {
-    "calls": 24,
-    "usd": 1.4829,
-    "last": "2026-12-29T03:22:53+00:00",
+    "calls": 29,
+    "usd": 1.6814,
+    "last": "2026-12-29T04:53:06+00:00",
     "with": {
-     "claude-haiku-5-5": 1.4829,
-     "claude-sonnet-5-6": 6.6296
+     "claude-haiku-5-5": 1.6814,
+     "claude-sonnet-5-6": 7.9388
     },
     "model": "claude-haiku-5-5"
    }
   },
   "startup_check": {
    "gemini": {
-    "calls": 13,
-    "usd": 0.0074,
-    "last": "2026-12-29T03:23:01+00:00",
+    "calls": 17,
+    "usd": 0.0098,
+    "last": "2026-12-29T04:53:15+00:00",
     "with": {
-     "gemini-3.5-flash-lite": 0.0074,
-     "gemini-3.8-flash": 0.034
+     "gemini-3.5-flash-lite": 0.0098,
+     "gemini-3.8-flash": 0.0449
     },
     "model": "gemini-3.5-flash-lite"
    }
   },
   "memo_research": {
    "claude": {
-    "calls": 2,
-    "usd": 0.1547,
-    "last": "2026-12-29T02:54:44+00:00",
+    "calls": 4,
+    "usd": 0.3129,
+    "last": "2026-12-29T04:43:11+00:00",
     "with": {
-     "claude-haiku-5-5": 0.1547,
-     "claude-sonnet-5-6": 0.5562
+     "claude-haiku-5-5": 0.3129,
+     "claude-sonnet-5-6": 1.1282
     },
     "model": "claude-haiku-5-5"
    }
   },
   "memo_view": {
    "claude": {
-    "calls": 1,
-    "usd": 0.0563,
-    "last": "2026-12-29T02:55:17+00:00",
+    "calls": 2,
+    "usd": 0.1109,
+    "last": "2026-12-29T04:43:35+00:00",
     "with": {},
     "model": "claude-opus-5-6"
    },
    "gemini": {
-    "calls": 1,
-    "usd": 0.1262,
-    "last": "2026-12-29T02:56:14+00:00",
+    "calls": 3,
+    "usd": 0.4487,
+    "last": "2026-12-29T04:45:56+00:00",
     "with": {},
     "model": "gemini-4-neon"
    }
   },
   "memo_reply": {
    "claude": {
-    "calls": 1,
-    "usd": 0.0544,
-    "last": "2026-12-29T02:56:26+00:00",
+    "calls": 2,
+    "usd": 0.1094,
+    "last": "2026-12-29T04:46:08+00:00",
     "with": {},
     "model": "claude-opus-5-6"
    },
    "gemini": {
-    "calls": 1,
-    "usd": 0.1083,
-    "last": "2026-12-29T02:57:10+00:00",
+    "calls": 2,
+    "usd": 0.2527,
+    "last": "2026-12-29T04:47:07+00:00",
     "with": {},
     "model": "gemini-4-neon"
    }
   },
   "memo": {
    "claude": {
-    "calls": 1,
-    "usd": 0.0622,
-    "last": "2026-12-29T02:57:28+00:00",
+    "calls": 2,
+    "usd": 0.1281,
+    "last": "2026-12-29T04:47:26+00:00",
     "with": {
-     "claude-sonnet-5-6": 0.0311,
-     "claude-opus-5-6": 0.0622
+     "claude-sonnet-5-6": 0.064,
+     "claude-opus-5-6": 0.1281
     },
     "model": "claude-opus-5-6"
    }
