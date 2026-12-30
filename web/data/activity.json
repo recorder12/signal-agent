@@ -8,6 +8,14 @@
   "detail": "0 had a keyword and were judged. 0 new highlights."
  },
  {
+  "at": "2026-12-30T18:29:52+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "check",
+  "title": "Shortages checked",
+  "detail": "30 are followed, and nothing important changed."
+ },
+ {
   "at": "2026-12-30T18:07:41+00:00",
   "layer": 2,
   "agent": "Layer 2",
