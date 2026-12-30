@@ -1,39 +1,65 @@
 {
- "at": "2026-12-30T17:05:32+00:00",
+ "at": "2026-12-30T18:17:37+00:00",
  "pass": 77,
  "fail": 2,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Layer 4"
+ ],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Most published numbers pass their recounts, and the Layer 1 arithmetic checks out. Layer 4 could not read its companies source this run, so its shortage rows rest on Dec 29 data, and the Weekly report has a reviewer problem that has been flagged repeatedly without being resolved.",
+  "summary": "Most published results match their sources, and the arithmetic in Layer 1 and Funding checks out. Layer 4 could not read the SEC companies source today, and the Weekly report still carries a problem that the second-model review flagged in earlier runs and that was never resolved. Several smaller figures need reconciling before the owner relies on them.",
   "findings": [
    {
     "agent": "Layer 4",
-    "problem": "The companies source returned HTTP 500 this run, so 0 of 640 new filings were read and the companies data is from Dec 29, though the run is recorded as successful.",
+    "problem": "The SEC companies source returned HTTP 500, so no companies filings were read this run; the shortage rows still rest on companies evidence from 29 December.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "Claude flagged a problem with this report four times on Dec 29, and the latest record shows no second-model check (second_model: false), so the report has not been reviewed since.",
+    "problem": "The second-model review flagged a problem in every supervisor check since 29 December 20:43, including the 30 December 17:05 check, and the report's record shows second_model false, so the published text has no current independent review.",
     "serious": true
    },
    {
+    "agent": "Funding",
+    "problem": "The X-Bow Launch highlight shows $190.6M sold, but its cited sources describe a $70M Series B, and the note does not reconcile the two.",
+    "serious": false
+   },
+   {
+    "agent": "Funding",
+    "problem": "Monarch Quantum is shown as raising $60M, but the sources say $40M is a convertible note and $20M is an unexercised option.",
+    "serious": false
+   },
+   {
     "agent": "AI's Picks",
-    "problem": "The Gemini Neon receipt for 2026-12-29 shows 1 request and 2 answers, which is odd, yet the check passed without comment.",
+    "problem": "The receipts show Gemini Neon with one view request but two answers, yet the check passed without explaining the extra answer.",
+    "serious": false
+   },
+   {
+    "agent": "Companies",
+    "problem": "The check reports AMD and Nvidia signals with no current layer data, yet marks the signal-source check as a pass.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 4",
+    "why": "SEC companies source gave HTTP 500; rerun once it recovers."
+   },
+   {
+    "agent": "Weekly report",
+    "why": "Flagged second-model problem never resolved; current text has no review."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 18 hours ago."
+   "detail": "Last successful run ended 20 hours ago."
   },
   {
    "agent": "Startups",
@@ -45,7 +71,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 21 hours ago."
   },
   {
    "agent": "Companies",
@@ -57,7 +83,7 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -69,19 +95,19 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 2",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T18:19 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-30T18:07 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Patents",
@@ -93,7 +119,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Hiring",
@@ -105,7 +131,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Funding",
@@ -117,7 +143,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Filings",
@@ -129,7 +155,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -141,7 +167,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 41 hours ago."
+   "detail": "Last successful run ended 42 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -153,7 +179,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 38 hours ago."
+   "detail": "Last successful run ended 39 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -165,7 +191,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -177,7 +203,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "146 entries compared with GitHub's record."
+   "detail": "147 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -195,13 +221,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-07-06, picked at random: 6,573 papers stored, 6,573 at arXiv."
+   "detail": "Week of 2026-05-18, picked at random: 7,571 papers stored, 7,571 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Neon 52 shown, 52 found; Gaia 342 shown, 344 found; segmentation model 91 shown, 91 found; reflection symmetry 37 shown, 37 found; token compression 37 shown, 37 found."
+   "detail": "Counted again a second way: Keyframe 107 shown, 107 found; MiniMax-H3 36 shown, 36 found; token compression 37 shown, 37 found; Dexterous hand 57 shown, 57 found; Visual token 210 shown, 210 found."
   },
   {
    "agent": "Layer 1",
@@ -213,7 +239,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. math, quadrature rule: 12 shown, 12 found; astro-ph.SR, Gaia: 146 shown, 146 found; cs.CR, forward pass: 12 shown, 12 found; eess, spacecraft: 13 shown, 13 found; cs.LG, multimodal model: 16 shown, 16 found; cs.CV, spatial localization: 20 shown, 20 found."
+   "detail": "42 fields. math, positive borel measure: 15 shown, 15 found; cs.CV, spatial localization: 20 shown, 20 found; quant-ph, quality factor: 14 shown, 14 found; cs.DC, High Bandwidth Memory (HBM): 20 shown, 20 found; cs.LG, co-design: 17 shown, 17 found; astro-ph, Gaia: 334 shown, 336 found."
   },
   {
    "agent": "Cross-check",
@@ -255,7 +281,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -267,7 +293,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-21: 197 stored, 197 at SEC."
+   "detail": "2026-12-15: 184 stored, 184 at SEC."
   },
   {
    "agent": "Funding",
@@ -285,7 +311,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Pharmacy, Software Development, Childcare, Management."
+   "detail": "Counted again from Indeed's file: Accounting, Community & Social Service, Therapy, Logistic Support."
   },
   {
    "agent": "Hiring",
@@ -303,13 +329,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-11-26, picked at random: 9,270 stored, 9,270 in USPTO's search."
+   "detail": "2026-08-06, picked at random: 8,020 stored, 8,020 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Integrated circuit structure 36 shown, 36 found; Imaging system 132 shown, 132 found; potassium 63 shown, 63 found; Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found."
+   "detail": "Counted again a second way: potassium 63 shown, 63 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; Nanowire 35 shown, 35 found."
   },
   {
    "agent": "Layer 2",
@@ -321,7 +347,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Ed448 40 shown, 40 found; NemoChonk 49 shown, 49 found; HashiCorp Cloud Platform (HCP) 52 shown, 52 found."
+   "detail": "Different people in each of four weeks, counted a second way: NemoChonk 49 shown, 49 found; X25519MLKEM768 40 shown, 40 found; P-256 211 shown, 212 found."
   },
   {
    "agent": "Layer 2",
@@ -339,7 +365,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
+   "detail": "Packy McCormick, Not Boring's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -351,7 +377,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Aluminum castings, excluding die-castings: 16.3% in a year shown, 16.3% at the government's other service."
+   "detail": "Electronic computers and computer equipment: 29.4% in a year shown, 29.4% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -387,19 +413,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Intel Corp: INTC shown, INTC in the SEC's record of INTEL CORP."
+   "detail": "Marathon Petroleum: MPC shown, MPC in the SEC's record of Marathon Petroleum Corp."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
+   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Flora Coatings, picked at random: $800,000 shown for 2026-08-07, $800,000 in the SEC form of Flora Coatings, Inc.."
+   "detail": "SovAI, picked at random: $1,500,000 shown for 2026-09-18, $1,500,000 in the SEC form of SovAI, Inc.."
   },
   {
    "agent": "Startups",
@@ -465,7 +491,7 @@
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "243 MB of 512 MB used (48%)."
+   "detail": "245 MB of 512 MB used (48%)."
   },
   {
    "agent": "Weekly report",
@@ -489,7 +515,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$21.86 recorded, $21.86 shown at the last run, cap $25."
+   "detail": "$21.87 recorded, $21.87 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -501,10 +527,26 @@
    "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "Claude flagged a problem with this report four times on Dec 29, and the latest record shows no second-model check (second_model: false), so the report has not been reviewed since."
+   "detail": "The second-model review flagged a problem in every supervisor check since 29 December 20:43, including the 30 December 17:05 check, and the report's record shows second_model false, so the published text has no current independent review."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-30T18:17:37+00:00",
+   "pass": 77,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 4: Every source was read",
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [
+    "Layer 4"
+   ],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-30T17:05:32+00:00",
    "pass": 77,
@@ -1561,35 +1603,23 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T18:54:53+00:00",
-   "pass": 28,
-   "fail": 1,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 243.3,
+  "used_mb": 244.6,
   "limit_mb": 512,
-  "share": 0.475,
+  "share": 0.478,
   "parts_mb": {
    "paper_field_weeks": 61.6,
-   "papers": 51.1,
+   "papers": 52.4,
    "community_weeks": 29.6,
    "paper_weeks": 27.3,
    "patents": 28.1,
    "patent_weeks": 18.9,
    "patent_field_weeks": 12.6,
    "raise_weeks": 3.9,
-   "community_meta": 2.4,
+   "community_meta": 2.5,
    "startup_lists": 0.9,
    "paper_meta": 0.9,
    "filings": 1.0,
