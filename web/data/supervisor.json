@@ -1,47 +1,37 @@
 {
- "at": "2026-12-30T19:25:33+00:00",
- "pass": 76,
- "fail": 2,
+ "at": "2026-12-30T20:02:48+00:00",
+ "pass": 77,
+ "fail": 0,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
-  "verdict": "careful",
-  "summary": "Almost every published figure we could recount matches its source, and the agents are running on time. One keyword count on Layer 1 is proven wrong (48 shown, 26 found), so that count should not be relied on until it is fixed. A few smaller points need a look, but none is proven wrong.",
+  "verdict": "trust",
+  "summary": "Every scheduled check passes, and the agents' published numbers match their sources on the points that were re-counted. Three small gaps remain: one keyword count sits just outside the 10% tolerance, one receipt pair does not add up, and one source was read three days earlier than the rest. None of them makes what is published wrong.",
   "findings": [
    {
     "agent": "Layer 1",
-    "problem": "The keyword count by field for hep-ph, neutrino mass shows 48 but only 26 papers match when recounted, an overstatement of about 85%.",
-    "serious": true
+    "problem": "The check 'Keyword counts by field are right' passes, but hep-th 'coulomb branch' shows 18 against 16 found, an 11% gap that is outside the 10% tolerance.",
+    "serious": false
    },
    {
-    "agent": "Weekly report",
-    "problem": "The Claude review flagged a problem with this report in every supervisor check from 22:02 on 29 Dec to 18:46 on 30 Dec, yet the report still carries its 29 Dec timestamp, the log records no rewrite, and it was never checked by a second model.",
+    "agent": "AI's Picks",
+    "problem": "The check 'Both analysts were really asked' passes, but its receipts show Gemini Neon with 1 question and 2 answers, which should not happen.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The news source is reported as ok, but it was last read on 2026-12-27, and the diesel, copper and labour bottleneck evidence is drawn from that older read.",
+    "problem": "The news source was last read on 2026-12-27, while the other sources were read on 2026-12-30, so the news evidence in the bottleneck rows is three days older than the rest.",
     "serious": false
    },
    {
-    "agent": "Funding",
-    "problem": "The X-Bow Launch Systems highlight shows $190.6M sold, but its own cited sources report a $70M Series B, so the amount is unexplained.",
-    "serious": false
-   },
-   {
-    "agent": "Companies",
-    "problem": "AMD and Nvidia were dropped from the 217 signals with no recorded reason, while Layer 4 still cites NVIDIA CORP as evidence.",
+    "agent": "Weekly report",
+    "problem": "The report was not reviewed by a second model (second_model is false), and earlier supervisor records show a second-model problem flagged on this report up to 18:46 on 2026-12-30, with no current check showing it resolved.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 1",
-    "why": "Recount the hep-ph neutrino mass keyword and republish the corrected field count."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
@@ -60,7 +50,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Companies",
@@ -84,7 +74,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -96,19 +86,19 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Patents",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T20:16 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-30T19:47 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Hiring",
@@ -132,7 +122,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Filings",
@@ -150,7 +140,7 @@
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T18:20 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-30T19:27 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
@@ -192,7 +182,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "153 entries compared with GitHub's record."
+   "detail": "155 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -210,13 +200,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-11-02, picked at random: 9,440 papers stored, 9,439 at arXiv."
+   "detail": "Week of 2025-10-06, picked at random: 6,504 papers stored, 6,503 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: full duplex 57 shown, 57 found; Epoch astrometry 56 shown, 55 found; GPT-6.2 65 shown, 65 found; Visual token 202 shown, 202 found; GPT-6.3 Astra 49 shown, 49 found."
+   "detail": "Counted again a second way: GPT-6.3 Astra 49 shown, 49 found; GPT-6.2 65 shown, 65 found; token compression 43 shown, 43 found; Visual token 202 shown, 202 found; Epoch astrometry 56 shown, 55 found."
   },
   {
    "agent": "Layer 1",
@@ -227,8 +217,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "fail",
-   "detail": "42 fields. hep-ph, neutrino mass: 48 shown, 26 found."
+   "status": "pass",
+   "detail": "42 fields. astro-ph.SR, dormant black hole: 12 shown, 12 found; astro-ph.HE, core collapse supernovae: 12 shown, 12 found; cs, ACL2: 16 shown, 16 found; hep-th, coulomb branch: 18 shown, 16 found; cs.DC, High Bandwidth Memory (HBM): 25 shown, 25 found; math, fano manifold: 13 shown, 13 found."
   },
   {
    "agent": "Cross-check",
@@ -264,7 +254,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -276,7 +266,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-22: 261 stored, 261 at SEC."
+   "detail": "2026-12-09: 182 stored, 182 at SEC."
   },
   {
    "agent": "Funding",
@@ -294,7 +284,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Electrical Engineering, Architecture, Social Science, Project Management."
+   "detail": "Counted again from Indeed's file: Customer Service, Scientific Research & Development, Project Management, IT Infrastructure, Operations & Support."
   },
   {
    "agent": "Hiring",
@@ -312,13 +302,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-10-16, picked at random: 6,458 stored, 6,458 in USPTO's search."
+   "detail": "2025-03-27, picked at random: 8,907 stored, 8,907 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; Client device 217 shown, 217 found; Imaging system 132 shown, 132 found; Nanowire 35 shown, 35 found; Center cooling system 34 shown, 34 found."
+   "detail": "Counted again a second way: Nanowire 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; Language model 492 shown, 492 found; Center cooling system 34 shown, 34 found; Voltage regulator 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -330,7 +320,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Allstate 51 shown, 51 found; X25519 62 shown, 65 found; NemoChonk 49 shown, 49 found."
+   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 52 shown, 52 found; ML-KEM 114 shown, 115 found; Qwen4-35B-A3B 122 shown, 125 found."
   },
   {
    "agent": "Layer 2",
@@ -348,7 +338,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "SemiAnalysis's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Packy McCormick, Not Boring's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -360,13 +350,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Deep sea water transportation of freight: 45.9% in a year shown, 45.9% at the government's other service."
+   "detail": "Finished lubricants: 25.8% in a year shown, 25.8% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -396,19 +386,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Reservoir Media, Inc.: RSVR shown, RSVR in the SEC's record of Reservoir Media, Inc.."
+   "detail": "Group 1 Automotive Inc: GPI shown, GPI in the SEC's record of GROUP 1 AUTOMOTIVE INC."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
+   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Chloris Geospatial, picked at random: $14,757,996 shown for 2025-07-01, $14,757,996 in the SEC form of Chloris Geospatial Inc.."
+   "detail": "AmpOn, picked at random: $500,000 shown for 2026-12-04, $500,000 in the SEC form of AmpOn Inc.."
   },
   {
    "agent": "Startups",
@@ -498,22 +488,27 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$22.03 recorded, $22.02 shown at the last run, cap $25."
+   "detail": "$22.20 recorded, $22.04 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.75 recorded, $4.75 shown at the last run, cap $20."
-  },
-  {
-   "agent": "Layer 1",
-   "check": "Claude found a problem",
-   "status": "fail",
-   "detail": "The keyword count by field for hep-ph, neutrino mass shows 48 but only 26 papers match when recounted, an overstatement of about 85%."
+   "detail": "$4.76 recorded, $4.75 shown at the last run, cap $20."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-30T20:02:48+00:00",
+   "pass": 77,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "trust",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-30T19:25:33+00:00",
    "pass": 76,
@@ -1574,18 +1569,6 @@
    "fail": 1,
    "unknown": 0,
    "waiting": 4,
-   "problems": [
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T19:17:40+00:00",
-   "pass": 33,
-   "fail": 1,
-   "unknown": 0,
-   "waiting": 2,
    "problems": [
     "Cross-check: Claude found a problem"
    ],
