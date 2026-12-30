@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-30T17:02:39+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "error",
+  "title": "The companies source could not be read",
+  "detail": "efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
+ },
+ {
   "at": "2026-12-29T22:34:22+00:00",
   "layer": 0,
   "agent": "Startups",
