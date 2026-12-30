@@ -1,40 +1,36 @@
 {
- "at": "2026-12-30T18:31:40+00:00",
- "pass": 76,
+ "at": "2026-12-30T18:46:10+00:00",
+ "pass": 77,
  "fail": 2,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Layer 1"
+ ],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost everything published passes the independent recounts, and the money, filing and patent numbers hold up. Two checks fail but neither makes a published number wrong. The Layer 4 companies source has returned errors since its last run, and the Layer 1 site lags its database by five papers.",
+  "summary": "Most published numbers re-count correctly and every agent ran on time, so most of the output can be relied on. Two things need attention: the Layer 1 site is a day behind its database, and the Weekly report has a repeatedly flagged problem that no later check shows as fixed.",
   "findings": [
    {
-    "agent": "Layer 4",
-    "problem": "The companies source returned HTTP 500 on the 17:02 run and has not been read since 19:09 on Dec 29, so the 'Every source was read' check fails and the companies evidence is a day old.",
-    "serious": false
-   },
-   {
     "agent": "Layer 1",
-    "problem": "The database holds 11,979 papers for the last week but the site shows 11,974, so the 'database agrees with site' check fails, though the gap is only 0.04%.",
+    "problem": "The check failed: the site shows 11,974 papers for the last week while the database holds 11,979, because the site is dated Dec 29 and the database Dec 30.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "The current report records second_model as false, yet Claude flagged this report repeatedly until 17:05 with no new run recorded to resolve those flags.",
-    "serious": false
-   },
-   {
-    "agent": "AI's Picks",
-    "problem": "The receipts show Gemini Neon with 1 view and 2 answers on 2026-12-29, which cannot both be right, and the check passed without explaining it.",
-    "serious": false
+    "problem": "A second-model review flagged the weekly report as having a problem in repeated supervisor checks up to Dec 30 17:05 and 18:17, but the report has not been rerun and its latest run had no second-model check (second_model: false), so the flagged problem is unresolved.",
+    "serious": true
    }
   ],
   "orders": [
    {
-    "agent": "Layer 4",
-    "why": "Companies source gave HTTP 500; a fresh run may clear the transient server error."
+    "agent": "Weekly report",
+    "why": "Rerun to resolve the flagged problem and get a second-model check."
+   },
+   {
+    "agent": "Layer 1",
+    "why": "Rerun to resync the site with the newer database."
    }
   ]
  },
@@ -67,13 +63,13 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 4",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T17:02 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-30T18:29 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 2",
@@ -115,13 +111,13 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Funding",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-29T19:13 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-30T18:44 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Filings",
@@ -187,7 +183,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "148 entries compared with GitHub's record."
+   "detail": "150 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -199,19 +195,19 @@
    "agent": "Layer 1",
    "check": "The database agrees with the site",
    "status": "fail",
-   "detail": "Database updated 2026-12-29, site 2026-12-29. Papers in the last week: 11,979 stored, 11,974 shown."
+   "detail": "Database updated 2026-12-30, site 2026-12-29. Papers in the last week: 11,979 stored, 11,974 shown."
   },
   {
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-09, picked at random: 5,608 papers stored, 5,608 at arXiv."
+   "detail": "Week of 2025-07-07, picked at random: 5,303 papers stored, 5,302 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Brown dwarf 54 shown, 54 found; Keyframe 107 shown, 107 found; Linear Gaussian 32 shown, 32 found; 3D geometry 83 shown, 83 found; Dexterous hand 57 shown, 57 found."
+   "detail": "Counted again a second way: 3D geometry 83 shown, 83 found; reflection symmetry 37 shown, 37 found; Action model 404 shown, 404 found; GPT-6.2 54 shown, 54 found; View consistency 44 shown, 44 found."
   },
   {
    "agent": "Layer 1",
@@ -223,7 +219,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. cs.LG, co-design: 17 shown, 17 found; astro-ph, rp spectra: 13 shown, 13 found; astro-ph.GA, Gaia: 92 shown, 94 found; math.AP, manifold: 69 shown, 69 found; math, Three-sphere: 20 shown, 20 found; cs, ACL2: 16 shown, 16 found."
+   "detail": "42 fields. cs.RO, verifier: 27 shown, 27 found; cs, spatial localization: 22 shown, 22 found; cond-mat.str-el, Hubbard: 70 shown, 71 found; quant-ph, tensor product: 27 shown, 27 found; astro-ph.CO, Intergalactic medium (IGM): 14 shown, 14 found; cs, GPT-6.2: 47 shown, 47 found."
   },
   {
    "agent": "Cross-check",
@@ -265,7 +261,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-17: 259 in our list, 259 at SEC, 0 could not be read."
+   "detail": "2026-12-16: 235 in our list, 235 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -277,7 +273,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-08: 183 stored, 183 at SEC."
   },
   {
    "agent": "Funding",
@@ -295,7 +291,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Sales, Retail, Cleaning & Sanitation, Pharmacy."
+   "detail": "Counted again from Indeed's file: Hospitality & Tourism, Pharmacy, Media & Communications, Community & Social Service."
   },
   {
    "agent": "Hiring",
@@ -313,13 +309,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-02-06, picked at random: 8,484 stored, 8,483 in USPTO's search."
+   "detail": "2025-01-30, picked at random: 8,862 stored, 8,862 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Voltage regulator 34 shown, 34 found; potassium 63 shown, 63 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Center cooling system 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; Imaging system 132 shown, 132 found; Client device 217 shown, 217 found; Language model 492 shown, 492 found."
   },
   {
    "agent": "Layer 2",
@@ -331,7 +327,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 52 shown, 52 found; Qwen4-35B-A3B 122 shown, 125 found; P-521 60 shown, 60 found."
+   "detail": "Different people in each of four weeks, counted a second way: Qwen4-35B-A3B 122 shown, 125 found; ML-KEM 114 shown, 115 found; endometriosis 39 shown, 39 found."
   },
   {
    "agent": "Layer 2",
@@ -349,13 +345,13 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
+   "detail": "Bruce Schneier's post was opened again and searched for “P-256”."
   },
   {
    "agent": "Layer 4",
    "check": "Every source was read",
-   "status": "fail",
-   "detail": "4 of 5 sources were read. companies: efts.sec.gov: HTTP 500 {\"message\": \"Internal server error\"}"
+   "status": "pass",
+   "detail": "5 of 5 sources were read."
   },
   {
    "agent": "Layer 4",
@@ -367,7 +363,7 @@
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -397,19 +393,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Minerva Gold Inc.: MINR shown, MINR in the SEC's record of Minerva Gold Inc.."
+   "detail": "KYOCERA Corporation: KYOCF shown, KYOCF, KYOAY in the SEC's record of KYOCERA CORP."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Antofagasta: ANTO.UK shown, ANTO in the record of Antofagasta plc."
+   "detail": "Samsung SDI Co., Ltd.: 006400.KR shown, 006400 in the record of Samsung SDI."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Pi Health, picked at random: $8,634,014 shown for 2026-04-07, $8,634,014 in the SEC form of Pi Health Inc.."
+   "detail": "Cerca Applications, picked at random: $1,653,483 shown for 2025-06-12, $1,653,483 in the SEC form of Cerca Applications, Inc.."
   },
   {
    "agent": "Startups",
@@ -499,16 +495,38 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$21.97 recorded, $21.88 shown at the last run, cap $25."
+   "detail": "$21.98 recorded, $21.98 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.69 recorded, $4.68 shown at the last run, cap $20."
+   "detail": "$4.69 recorded, $4.69 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Weekly report",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "A second-model review flagged the weekly report as having a problem in repeated supervisor checks up to Dec 30 17:05 and 18:17, but the report has not been rerun and its latest run had no second-model check (second_model: false), so the flagged problem is unresolved."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-30T18:46:10+00:00",
+   "pass": 77,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 1: The database agrees with the site",
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [
+    "Layer 1"
+   ],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-30T18:31:40+00:00",
    "pass": 76,
@@ -1571,23 +1589,11 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T19:09:35+00:00",
-   "pass": 28,
-   "fail": 1,
-   "unknown": 0,
-   "waiting": 4,
-   "problems": [
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "audited": "41f397d8eaf99337",
  "space": {
-  "used_mb": 244.7,
+  "used_mb": 244.8,
   "limit_mb": 512,
   "share": 0.478,
   "parts_mb": {
