@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T21:36:26+00:00",
+ "at": "2026-12-30T22:24:53+00:00",
  "pass": 77,
  "fail": 0,
  "unknown": 0,
@@ -8,41 +8,31 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Every automated check passes and no published number has been proven wrong. The weekly report's headline and summary, however, claim more than the layer data supports, and a few figures in Funding and Patents need a closer look before anyone relies on them.",
+  "summary": "Every check passed and no measured number was shown to be wrong, so the published counts can be relied on. The weekly headline states more confidence than its own evidence supports, and a few anomalies need a look before anyone acts on them.",
   "findings": [
    {
     "agent": "Weekly report",
-    "problem": "The headline calls memory chips the best-supported signal, but Layer 4 gives no direction for 18 of its 27 evidence items, and the report concedes no official numbers back it.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The summary says money is flowing to young AI and tech companies, yet Funding shows weekly dollars down 6.5%, quarterly dollars down 26.7%, and yearly-on-year dollars down 44.6% for the month.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The summary attributes job and new-business signals to Layers 3 and 4, but Layer 4 covers shortages and reports no job or new-business signal.",
-    "serious": false
-   },
-   {
-    "agent": "Funding",
-    "problem": "Linework USA is shown with a $1.25 billion raise against a usual size of about $1.2 million, with no named investors, for a 2023 app company; the figure is not shown to have been checked against its Form D.",
+    "problem": "The headline calls memory chips the 'best-supported' signal, yet the same report says no official numbers back it, and Layer 4 gives no direction for 18 of 27 memory-chip evidence items.",
     "serious": false
    },
    {
     "agent": "Patents",
-    "problem": "Mighty Fire Breaker LLC files 28 of the 35 'alkali metal salt' patents and 28 of the 63 'potassium' patents, so two rising signals may rest on one applicant, and the page does not say so.",
+    "problem": "Most rising patent items come from one applicant (Tyco 34 of 34, Mighty Fire Breaker 28 in two keywords), and the published list does not say so.",
+    "serious": false
+   },
+   {
+    "agent": "AI's Picks",
+    "problem": "The receipts for Gemini Neon show 1 request and 2 answers, which cannot both be right, though the check passed.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The news source is marked ok but was last read on 2026-12-27, so this run's news evidence is three days older than the rest.",
+    "problem": "The news source was last read 2026-12-27, yet the run reports all five sources read this run and says nothing important changed.",
     "serious": false
    },
    {
-    "agent": "Layer 1",
-    "problem": "Layer 1 failed the database-site and keyword-by-field checks twice earlier today and needed a restart; both now pass, so the problem is resolved but its cause is not explained.",
+    "agent": "Layer 3",
+    "problem": "The Connecticut rise passed as real companies, but 49 of its companies share one street address and 10 were registered on one day, which the pass does not address.",
     "serious": false
    }
   ],
@@ -53,7 +43,7 @@
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Startups",
@@ -65,7 +55,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Companies",
@@ -77,7 +67,7 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -89,7 +79,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -113,7 +103,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Hiring",
@@ -125,7 +115,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Funding",
@@ -137,7 +127,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Filings",
@@ -149,7 +139,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -161,7 +151,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 46 hours ago."
+   "detail": "Last successful run ended 47 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -173,7 +163,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -185,7 +175,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 25 hours ago."
+   "detail": "Last successful run ended 26 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -215,13 +205,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-08-10, picked at random: 6,985 papers stored, 6,985 at arXiv."
+   "detail": "Week of 2026-05-18, picked at random: 7,571 papers stored, 7,571 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Neon 56 shown, 56 found; full duplex 57 shown, 57 found; token compression 43 shown, 43 found; Deterministic polynomial time algorithm 32 shown, 32 found; Camera trajectory 63 shown, 63 found."
+   "detail": "Counted again a second way: Camera trajectory 63 shown, 63 found; token compression 43 shown, 43 found; Deterministic polynomial time algorithm 32 shown, 32 found; Gaia 362 shown, 364 found; GPT-6.3 Astra 49 shown, 49 found."
   },
   {
    "agent": "Layer 1",
@@ -233,7 +223,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. physics, root mean square error: 30 shown, 30 found; eess.SP, Cell-Free: 16 shown, 16 found; stat, optimality: 34 shown, 34 found; astro-ph.GA, galaxy candidate: 12 shown, 12 found; astro-ph.SR, neutron star: 26 shown, 26 found; cs.CV, 3D generative model: 19 shown, 19 found."
+   "detail": "42 fields. astro-ph, Roman Space Telescope: 39 shown, 40 found; cs.RO, Execution layer: 12 shown, 12 found; cs, GPT-6.2: 57 shown, 57 found; astro-ph.SR, Gaia DR4: 94 shown, 94 found; cs.IT, minimax: 12 shown, 12 found; cs.CV, 3D generative model: 19 shown, 19 found."
   },
   {
    "agent": "Cross-check",
@@ -269,7 +259,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -281,7 +271,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-16: 194 stored, 194 at SEC."
   },
   {
    "agent": "Funding",
@@ -299,7 +289,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Electrical Engineering, Loading & Stocking, Dental, Management."
+   "detail": "Counted again from Indeed's file: Social Science, Education & Instruction, Banking & Finance, Administrative Assistance."
   },
   {
    "agent": "Hiring",
@@ -317,13 +307,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-02-06, picked at random: 8,484 stored, 8,483 in USPTO's search."
+   "detail": "2026-09-17, picked at random: 11,124 stored, 11,124 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Alkali metal salt 35 shown, 35 found; potassium 63 shown, 63 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found."
+   "detail": "Counted again a second way: Client device 217 shown, 217 found; potassium 63 shown, 63 found; Voltage regulator 34 shown, 34 found; Language model 492 shown, 492 found; Integrated circuit structure 36 shown, 36 found."
   },
   {
    "agent": "Layer 2",
@@ -335,7 +325,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: HashiCorp Cloud Platform (HCP) 52 shown, 52 found; endometriosis 39 shown, 39 found; Ed448 40 shown, 40 found."
+   "detail": "Different people in each of four weeks, counted a second way: Curve25519 53 shown, 53 found; ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found; X25519MLKEM768 40 shown, 40 found."
   },
   {
    "agent": "Layer 2",
@@ -353,7 +343,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
+   "detail": "Simon Willison's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -365,13 +355,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Deep sea water transportation of freight: 45.9% in a year shown, 45.9% at the government's other service."
+   "detail": "Taps, carbide indexible, and throwaway inserts for machine tools: 19.3% in a year shown, 19.3% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -401,19 +391,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Insight Enterprises Inc: NSIT shown, NSIT in the SEC's record of INSIGHT ENTERPRISES INC."
+   "detail": "Calix, Inc: CALX shown, CALX in the SEC's record of CALIX, INC."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
+   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Slate Medicines, picked at random: $9,999,992 shown for 2026-03-11, $9,999,992 in the SEC form of Slate Medicines, Inc.."
+   "detail": "Flashlight Learning, picked at random: $2,250,000 shown for 2026-01-02, $2,250,000 in the SEC form of FLASHLIGHT LEARNING, INC.."
   },
   {
    "agent": "Startups",
@@ -503,7 +493,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$22.62 recorded, $22.62 shown at the last run, cap $25."
+   "detail": "$22.63 recorded, $22.62 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -513,6 +503,17 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-30T22:24:53+00:00",
+   "pass": 77,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-30T21:36:26+00:00",
    "pass": 77,
@@ -1572,18 +1573,6 @@
    "waiting": 2,
    "problems": [
     "Cross-check: Claude found a problem",
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T20:10:09+00:00",
-   "pass": 38,
-   "fail": 1,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
     "Cross-check: Claude found a problem"
    ],
    "restarted": [],
