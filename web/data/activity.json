@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-30T18:31:11+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 0 new company filings",
+  "detail": "0 had a keyword and were judged. 0 new highlights."
+ },
+ {
   "at": "2026-12-30T18:07:41+00:00",
   "layer": 2,
   "agent": "Layer 2",
