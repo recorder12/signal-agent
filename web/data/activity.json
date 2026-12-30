@@ -24,6 +24,20 @@
   "detail": "30 are followed, and nothing important changed."
  },
  {
+  "at": "2026-12-30T18:20:34+00:00",
+  "layer": 1,
+  "kind": "change",
+  "title": "New week of papers, through 2026-12-27",
+  "detail": "10,003 papers. Rising: Perfect matching, GPT-6.3 Astra."
+ },
+ {
+  "at": "2026-12-30T18:20:34+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Two models judged 8 rising keywords",
+  "detail": "6 judged a real change. Disputed: 1, Agreed after debate: 4, Agreed: 3."
+ },
+ {
   "at": "2026-12-30T18:07:41+00:00",
   "layer": 2,
   "agent": "Layer 2",
