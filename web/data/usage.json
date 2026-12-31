@@ -1,7 +1,7 @@
 {
  "month": "2026-12",
  "claude": {
-  "spent": 22.7517,
+  "spent": 22.8172,
   "cap": 25.0,
   "mode": "economy"
  },
@@ -13,13 +13,13 @@
  "tasks": {
   "supervisor_verdict": {
    "claude": {
-    "calls": 133,
-    "usd": 8.9711,
-    "last": "2026-12-31T18:39:33+00:00",
+    "calls": 135,
+    "usd": 8.9877,
+    "last": "2026-12-31T19:05:11+00:00",
     "with": {
-     "claude-haiku-5-5": 0.6915,
-     "claude-sonnet-5-6": 13.8296,
-     "claude-opus-5-6": 27.6591
+     "claude-haiku-5-5": 0.7081,
+     "claude-sonnet-5-6": 14.1614,
+     "claude-opus-5-6": 28.3227
     },
     "model": "claude-haiku-5-5"
    }
@@ -101,12 +101,12 @@
   },
   "company": {
    "claude": {
-    "calls": 50,
-    "usd": 1.1903,
-    "last": "2026-12-29T19:15:17+00:00",
+    "calls": 53,
+    "usd": 1.2392,
+    "last": "2026-12-31T19:07:22+00:00",
     "with": {
-     "claude-haiku-5-5": 1.759,
-     "claude-sonnet-5-6": 6.6794
+     "claude-haiku-5-5": 1.2642,
+     "claude-sonnet-5-6": 5.1443
     },
     "model": "claude-haiku-5-5"
    }
