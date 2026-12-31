@@ -1,65 +1,76 @@
 {
- "at": "2026-12-31T21:01:37+00:00",
- "pass": 77,
- "fail": 1,
+ "at": "2026-12-31T21:28:52+00:00",
+ "pass": 76,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
- "restarted": [],
+ "restarted": [
+  "Funding"
+ ],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "All automated checks pass, and the counts I could test agree with their sources. One published funding highlight is an insurance account, not a company raise, and its identity is unverified, so the Funding list cannot be relied on as it stands. Several trend signals also overstate what the evidence shows.",
+  "summary": "Most checks pass, and the run times and source records are real. One proven error stands: Layer 1 shows 48 hep-ph neutrino-mass papers where the recount finds 26. Funding's top highlights and the weekly headline need review, but neither is proven wrong.",
   "findings": [
    {
-    "agent": "Funding",
-    "problem": "The top highlight, a $4.39 billion raise by a Lincoln Life variable life insurance account, is an insurance product filing, not a startup raise, and its identity was not found; the checks confirmed the amount but not that it is a company raise.",
+    "agent": "Layer 1",
+    "problem": "The by-field keyword count for hep-ph, neutrino mass shows 48, but the recount finds 26, a gap far beyond the 10% tolerance.",
     "serious": true
    },
    {
     "agent": "Funding",
-    "problem": "Rock Rail Boston AssetCo is shown as a $381 million raise with no identity found, so it is an unverified highlight.",
-    "serious": false
-   },
-   {
-    "agent": "Activity log",
-    "problem": "Patent rises such as carbon chain, alkali metal salt and center cooling system are reported as trends, though one filer supplies 29 to 34 of their 30 to 35 applications.",
+    "problem": "Lincoln Life Flexible Premium Variable Life Account Z is listed as a $4.39B private raise and a top highlight, though it is an insurance separate account with no company found; the Ramp note also cites an unrelated 2015 crowdfunding article.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "The headline calls memory chips the best-supported signal, yet the summary says no official numbers back it, and 18 of its 28 evidence items give no direction.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "Claude flagged this report as having a problem in five supervisor checks since 18:27 today; it passes now, but the cause of the change is not recorded.",
+    "problem": "The headline calls memory chips the best-supported signal, yet Layer 4 has only 8 of 21 companies giving a direction, and the report admits no official numbers back it.",
     "serious": false
    },
    {
     "agent": "Layer 1",
-    "problem": "The Neon verdict is tagged 'Agreed' while its final judgment says it is not a signal, which is contradictory.",
+    "problem": "The Neon verdict is tagged 'Agreed' while its final judgment is is_signal false, which reads as a contradiction.",
     "serious": false
    },
    {
-    "agent": "AI's Picks",
-    "problem": "The Gemini Neon receipt shows 2 answers against 1 ask, which the pass did not explain.",
+    "agent": "Patents",
+    "problem": "Five of the nine rising terms are led by one filer, Mighty Fire Breaker LLC, which may be a single-applicant artifact that the list does not explain.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The news source was last checked 2026-12-27 while the other sources were refreshed on 12-31, so the news evidence behind the bottleneck ways may be stale.",
+    "serious": false
+   },
+   {
+    "agent": "Funding",
+    "problem": "The 21:01 supervisor review flagged Funding for a Claude-found problem, and no current record shows that problem was resolved.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 1",
+    "why": "Recount found 26 papers for hep-ph neutrino mass, not 48; rerun to correct the field counts."
+   },
+   {
+    "agent": "Funding",
+    "why": "Rerun to exclude non-company accounts like Lincoln Life and fix the mismatched Ramp source note."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Startups",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T21:28 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-31T21:27 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Companies",
@@ -113,7 +124,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Hiring",
@@ -137,7 +148,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Filings",
@@ -149,7 +160,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -161,7 +172,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 69 hours ago."
+   "detail": "Last successful run ended 70 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -185,7 +196,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -197,7 +208,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "174 entries compared with GitHub's record."
+   "detail": "175 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -215,13 +226,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-06-23, picked at random: 5,221 papers stored, 5,221 at arXiv."
+   "detail": "Week of 2025-09-15, picked at random: 5,918 papers stored, 5,918 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Astrometry 147 shown, 147 found; Gaia 362 shown, 364 found; singular integral 33 shown, 33 found; GPT-6.2 65 shown, 65 found; Graviton 106 shown, 106 found."
+   "detail": "Counted again a second way: Camera trajectory 63 shown, 63 found; Astrometry 147 shown, 147 found; GPT-6.2 65 shown, 65 found; Gaia 362 shown, 364 found; Neon 56 shown, 56 found."
   },
   {
    "agent": "Layer 1",
@@ -232,8 +243,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "pass",
-   "detail": "42 fields. quant-ph, Classical capacity: 17 shown, 17 found; stat, optimality: 34 shown, 34 found; math, Dirichlet integral: 15 shown, 15 found; math, subquotient: 12 shown, 12 found; astro-ph, reflectance: 12 shown, 12 found; astro-ph.SR, astrometric orbit: 16 shown, 16 found."
+   "status": "fail",
+   "detail": "42 fields. hep-ph, neutrino mass: 48 shown, 26 found."
   },
   {
    "agent": "Cross-check",
@@ -269,7 +280,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-29: 154 in our list, 154 at SEC, 0 could not be read."
+   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -281,7 +292,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-09: 182 stored, 182 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -299,7 +310,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Project Management, Cleaning & Sanitation, IT Systems & Solutions, Therapy."
+   "detail": "Counted again from Indeed's file: Hospitality & Tourism, IT Systems & Solutions, Logistic Support, Aviation."
   },
   {
    "agent": "Hiring",
@@ -317,13 +328,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-05-29, picked at random: 7,047 stored, 7,047 in USPTO's search."
+   "detail": "2025-05-22, picked at random: 9,152 stored, 9,152 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Center cooling system 35 shown, 35 found; antenna port 41 shown, 41 found; potassium 64 shown, 64 found; carbon chain 30 shown, 30 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Language model 485 shown, 485 found; antenna port 41 shown, 41 found; lignocellulosic 31 shown, 31 found; Client device 219 shown, 219 found; Nanowire 41 shown, 41 found."
   },
   {
    "agent": "Layer 2",
@@ -335,7 +346,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Qwen4 312 shown, 316 found; Curve25519 53 shown, 53 found; Skydive 226 shown, 229 found."
+   "detail": "Different people in each of four weeks, counted a second way: endometriosis 39 shown, 39 found; HashiCorp Cloud Platform (HCP) 52 shown, 52 found; X25519MLKEM768 40 shown, 40 found."
   },
   {
    "agent": "Layer 2",
@@ -353,7 +364,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Latent Space's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -365,13 +376,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Russet potatoes: 106.6% in a year shown, 106.6% at the government's other service."
+   "detail": "Prepared fresh and frozen seafood: 20.8% in a year shown, 20.8% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -401,7 +412,7 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "SRX Global Inc.: SRXH shown, SRXH in the SEC's record of SRX Global Inc.."
+   "detail": "Varex Imaging Corp: VREX shown, VREX in the SEC's record of Varex Imaging Corp."
   },
   {
    "agent": "Companies",
@@ -413,7 +424,7 @@
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Florey Biosciences, picked at random: $1,400,000 shown for 2025-04-29, $1,400,000 in the SEC form of Florey Biosciences, Inc.."
+   "detail": "Aerofex, picked at random: $765,000 shown for 2026-01-15, $765,000 in the SEC form of Aerofex Corp."
   },
   {
    "agent": "Startups",
@@ -512,13 +523,29 @@
    "detail": "$4.82 recorded, $4.82 shown at the last run, cap $20."
   },
   {
-   "agent": "Funding",
+   "agent": "Layer 1",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The top highlight, a $4.39 billion raise by a Lincoln Life variable life insurance account, is an insurance product filing, not a startup raise, and its identity was not found; the checks confirmed the amount but not that it is a company raise."
+   "detail": "The by-field keyword count for hep-ph, neutrino mass shows 48, but the recount finds 26, a gap far beyond the 10% tolerance."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-31T21:28:52+00:00",
+   "pass": 76,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 1: Keyword counts by field are right",
+    "Layer 1: Claude found a problem"
+   ],
+   "restarted": [
+    "Funding"
+   ],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-31T21:01:37+00:00",
    "pass": 77,
@@ -1588,16 +1615,6 @@
   },
   {
    "at": "2026-12-26T21:13:30+00:00",
-   "pass": 42,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 0,
-   "problems": [],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T21:12:23+00:00",
    "pass": 42,
    "fail": 0,
    "unknown": 0,
