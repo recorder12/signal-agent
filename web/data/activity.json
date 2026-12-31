@@ -1,5 +1,12 @@
 [
  {
+  "at": "2026-12-31T18:29:14+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked arXiv",
+  "detail": "4,360 papers read. The open week is counted when it ends."
+ },
+ {
   "at": "2026-12-31T18:15:40+00:00",
   "layer": 2,
   "agent": "Layer 2",
