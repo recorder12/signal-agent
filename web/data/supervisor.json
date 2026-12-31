@@ -1,37 +1,46 @@
 {
- "at": "2026-12-31T18:52:00+00:00",
+ "at": "2026-12-31T19:05:43+00:00",
  "pass": 77,
- "fail": 1,
+ "fail": 2,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "The data behind the published numbers checks out: every run is on time, and recounts against arXiv, SEC, USPTO, the Census and the Fed all pass. The weekly report's wording goes further than the data, though, and its second-model objection has recurred without being resolved.",
+  "summary": "Almost every check passes: counts, sources, receipts and budgets all reconcile with the records. Two published items still need attention: a rising keyword that the models judged to be noise, and a weekly report that the second model flagged repeatedly without a recorded fix.",
   "findings": [
    {
-    "agent": "Weekly report",
-    "problem": "The summary says Layer 1's research and patent activity is \"mostly small counts or older filings\", but Layer 1 lists large counts such as Action model at 1,893 and Agent harness at 680, and the patent signals are current, not older.",
+    "agent": "Layer 1",
+    "problem": "Neon is tagged \"Agreed\" yet its final verdict is is_signal false, judged noise, but it still appears on the site as a rising material.",
     "serious": true
    },
    {
     "agent": "Weekly report",
-    "problem": "The headline calls memory chips the \"best-supported signal\", but Layer 4 shows 18 of 28 memory-chip evidence items give no direction and the 'worse' label comes from only 8, with no official numbers.",
+    "problem": "The second model flagged a problem in the weekly report in four consecutive supervisor checks (20:17, 18:27 and 18:52 on Dec 31), and no fix or rerun is recorded.",
+    "serious": true
+   },
+   {
+    "agent": "Weekly report",
+    "problem": "The headline calls memory chips the best-supported signal, but Layer 4 shows only 8 of 28 evidence items giving a worsening direction, and the summary admits no official numbers back it.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "The second model flagged a problem with this report in supervisor checks at 20:17 and 18:27 on 31 December, and nothing shows it was addressed.",
-    "serious": false
-   },
-   {
-    "agent": "Layer 1",
-    "problem": "The Neon verdict is tagged \"Agreed\" yet the final judgment is not a signal, which is hard to read without a note explaining it.",
+    "problem": "The summary says Layer 1 shows mostly small counts, but its rising list includes many keywords in the hundreds and thousands.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Weekly report",
+    "why": "Second model flagged it repeatedly; regenerate and clear the flagged text."
+   },
+   {
+    "agent": "Layer 1",
+    "why": "Neon tagged Agreed but judged noise; rerun to reconcile the verdict."
+   }
+  ]
  },
  "checks": [
   {
@@ -74,7 +83,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -98,7 +107,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Hiring",
@@ -122,13 +131,13 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 24 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Filings",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T18:31 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-31T18:52 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 1",
@@ -182,7 +191,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "162 entries compared with GitHub's record."
+   "detail": "163 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -200,13 +209,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-01-27, picked at random: 4,643 papers stored, 4,643 at arXiv."
+   "detail": "Week of 2026-03-30, picked at random: 6,532 papers stored, 6,531 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Visual token 202 shown, 202 found; Roman Space Telescope 39 shown, 40 found; token compression 43 shown, 43 found; Graviton 106 shown, 106 found; full duplex 57 shown, 57 found."
+   "detail": "Counted again a second way: singular integral 33 shown, 33 found; token compression 43 shown, 43 found; full duplex 57 shown, 57 found; Camera trajectory 63 shown, 63 found; Visual token 202 shown, 202 found."
   },
   {
    "agent": "Layer 1",
@@ -218,7 +227,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. math.CO, spanning tree: 40 shown, 40 found; astro-ph, Astrometry: 146 shown, 146 found; math.PR, convex hull: 13 shown, 13 found; math, fano manifold: 13 shown, 13 found; astro-ph.GA, Gaia DR4: 58 shown, 58 found; math.DG, isometry group: 14 shown, 14 found."
+   "detail": "42 fields. cs.DC, High Bandwidth Memory (HBM): 25 shown, 25 found; astro-ph.SR, astrometric orbit: 16 shown, 16 found; cs, independent sampling: 18 shown, 18 found; math, geometric genus: 12 shown, 12 found; eess, Cell-Free: 16 shown, 16 found; cs.IT, memoryless channel: 14 shown, 14 found."
   },
   {
    "agent": "Cross-check",
@@ -254,7 +263,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-28: 198 in our list, 198 at SEC, 0 could not be read."
+   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -266,7 +275,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-18: 193 stored, 193 at SEC."
+   "detail": "2026-12-10: 169 stored, 172 at SEC."
   },
   {
    "agent": "Funding",
@@ -284,7 +293,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Mechanical Engineering, Construction, Food Preparation & Service, Customer Service."
+   "detail": "Counted again from Indeed's file: Cleaning & Sanitation, Production & Manufacturing, Mechanical Engineering, Medical Technician."
   },
   {
    "agent": "Hiring",
@@ -302,13 +311,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-04-02, picked at random: 5,994 stored, 5,994 in USPTO's search."
+   "detail": "2025-05-08, picked at random: 8,437 stored, 8,437 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: potassium 63 shown, 63 found; Voltage regulator 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; Center cooling system 34 shown, 34 found; Alkali metal salt 35 shown, 35 found."
+   "detail": "Counted again a second way: Client device 217 shown, 217 found; Alkali metal salt 35 shown, 35 found; Voltage regulator 34 shown, 34 found; Integrated circuit structure 36 shown, 36 found; potassium 63 shown, 63 found."
   },
   {
    "agent": "Layer 2",
@@ -320,7 +329,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Ed448 40 shown, 40 found; P-521 60 shown, 60 found; 256-bit ECC 28 shown, 28 found."
+   "detail": "Different people in each of four weeks, counted a second way: ML-KEM 114 shown, 115 found; Qwen4-35B-A3B 122 shown, 125 found; X25519 62 shown, 65 found."
   },
   {
    "agent": "Layer 2",
@@ -338,7 +347,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Simon Willison's post was opened again and searched for “GPT-6.3 Astra”."
+   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -350,13 +359,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Finished lubricants: 25.8% in a year shown, 25.8% at the government's other service."
+   "detail": "End mills and milling cutters: 29.9% in a year shown, 29.9% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
+   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -386,19 +395,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Carvana: CVNA shown, CVNA in the SEC's record of CARVANA CO.."
+   "detail": "Infleqtion, Inc.: INFQ shown, INFQ, INFQ-WT in the SEC's record of Infleqtion, Inc.."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
+   "detail": "Antofagasta: ANTO.UK shown, ANTO in the record of Antofagasta plc."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Permit Beacon, picked at random: $200,000 shown for 2026-12-16, $200,000 in the SEC form of Permit Beacon Inc.."
+   "detail": "Sampark, picked at random: $24,277,078 shown for 2025-04-09, $24,277,078 in the SEC form of Sampark Inc.."
   },
   {
    "agent": "Startups",
@@ -416,7 +425,7 @@
    "agent": "Startups",
    "check": "The proof stands on the pages",
    "status": "pass",
-   "detail": "4 claims picked at random and their pages opened again. Words not there now: none."
+   "detail": "3 claims picked at random and their pages opened again. Words not there now: none."
   },
   {
    "agent": "Memos",
@@ -488,22 +497,42 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$22.75 recorded, $22.75 shown at the last run, cap $25."
+   "detail": "$22.82 recorded, $22.75 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$4.80 recorded, $4.78 shown at the last run, cap $20."
+   "detail": "$4.80 recorded, $4.80 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "Neon is tagged \"Agreed\" yet its final verdict is is_signal false, judged noise, but it still appears on the site as a rising material."
   },
   {
    "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The summary says Layer 1's research and patent activity is \"mostly small counts or older filings\", but Layer 1 lists large counts such as Action model at 1,893 and Agent harness at 680, and the patent signals are current, not older."
+   "detail": "The second model flagged a problem in the weekly report in four consecutive supervisor checks (20:17, 18:27 and 18:52 on Dec 31), and no fix or rerun is recorded."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-31T19:05:43+00:00",
+   "pass": 77,
+   "fail": 2,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 1: Claude found a problem",
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-31T18:52:00+00:00",
    "pass": 77,
@@ -1573,22 +1602,12 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T20:19:56+00:00",
-   "pass": 38,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "space": {
   "used_mb": 247.0,
   "limit_mb": 512,
-  "share": 0.482,
+  "share": 0.483,
   "parts_mb": {
    "paper_field_weeks": 61.7,
    "papers": 54.0,
