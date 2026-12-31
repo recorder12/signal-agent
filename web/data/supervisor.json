@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T20:29:47+00:00",
+ "at": "2026-12-31T20:41:55+00:00",
  "pass": 77,
  "fail": 0,
  "unknown": 0,
@@ -8,43 +8,43 @@
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Every mechanical check passes: run times, counts against the sources, and receipts for the model calls. The published numbers I could recompute are consistent. Several published texts still overstate or misframe what the data shows, and the weekly report has a second-model problem that recurred in earlier checks without a documented fix.",
+  "summary": "Every automatic check passed, and the counts, sources and budgets I could compare all matched. The problems are in judgment and labeling: a likely non-startup filing is shown as a top funding highlight, one analyst got more answers than it was asked, and the weekly report's repeated second-model failures were never cleared in the version still published.",
   "findings": [
    {
     "agent": "Funding",
-    "problem": "The top highlight is LINCOLN LIFE's separate account, shown as a $4.39B private raise, though its own note has found: false and it is an insurance product account, not a company round.",
+    "problem": "The top funding highlight, Lincoln Life Flexible Premium Variable Life Account Z ($4.39B), looks like an insurance separate account rather than a company raise, and its own lookup found nothing about it.",
     "serious": false
    },
    {
     "agent": "Funding",
-    "problem": "The activity log says 2 raises are unusual for their industry, yet the highlights list shows 15 entries with large or young flags and no explanation of the difference.",
+    "problem": "Ramp's highlight cites an unrelated 2015 crowdfunding article as a source, and its $2.18B amount differs from the $3B round in its cited coverage without explanation.",
     "serious": false
    },
    {
-    "agent": "Funding",
-    "problem": "Ramp's note cites a 2015 crowdfunding article as a source, which does not support the raise.",
-    "serious": false
-   },
-   {
-    "agent": "Weekly report",
-    "problem": "The second-model check flagged the weekly report in five consecutive supervisor checks from 18:27 to 19:46 on 12-31, with no restart and no recorded fix, and the cause is never named.",
+    "agent": "AI's Picks",
+    "problem": "The Gemini Neon receipt shows 1 view but 2 answers, which is an unexplained extra answer that the 'both analysts were asked' check passed over.",
     "serious": false
    },
    {
     "agent": "Weekly report",
-    "problem": "The headline calls memory chips the best-supported signal, while the same report's summary says no official numbers back it up, and it describes patent activity as mostly small counts although the rising patent list shows 485 and 219.",
+    "problem": "Second-model checks failed five times on 2026-12-31, yet the published report is still the 2026-12-30 version, so the flagged problems were never rewritten, and the headline 'best-supported signal' rests on 21 company mentions with no official numbers.",
     "serious": false
    },
    {
     "agent": "Patents",
-    "problem": "Five of the rising keywords are driven by one applicant (Mighty Fire Breaker LLC) and Center cooling system by one other, yet the list presents them as broad rises without a caveat.",
+    "problem": "Five rising keywords (carbon chain, lignocellulosic, alkali metal salt, carboxylic acid, potassium) are each driven by a single filer, Mighty Fire Breaker LLC, and are flagged as single-company, but they still appear as rising trends.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The news source was last checked 2026-12-27, yet the 2026-12-31 log says 'nothing important changed' across all sources.",
     "serious": false
    }
   ],
   "orders": [
    {
     "agent": "Weekly report",
-    "why": "Repeated second-model flags were never cleared; rerun so the report is checked again."
+    "why": "Published report predates repeated second-model failures; rewrite from current data."
    }
   ]
  },
@@ -125,7 +125,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Funding",
@@ -185,7 +185,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 48 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -215,13 +215,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-04-21, picked at random: 4,671 papers stored, 4,670 at arXiv."
+   "detail": "Week of 2026-08-17, picked at random: 6,795 papers stored, 6,798 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Graviton 106 shown, 106 found; GPT-6.2 65 shown, 65 found; GPT-6.3 Astra 49 shown, 49 found; Visual token 202 shown, 202 found; Gaia 362 shown, 364 found."
+   "detail": "Counted again a second way: GPT-6.3 Astra 49 shown, 49 found; Epoch astrometry 56 shown, 55 found; Roman Space Telescope 39 shown, 40 found; Astrometry 147 shown, 147 found; Gaia 362 shown, 364 found."
   },
   {
    "agent": "Layer 1",
@@ -233,7 +233,7 @@
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
    "status": "pass",
-   "detail": "42 fields. astro-ph.SR, astrometric orbit: 16 shown, 16 found; astro-ph.HE, radio pulsar: 12 shown, 12 found; cond-mat, post processing: 12 shown, 12 found; physics, hydrogen bond: 13 shown, 13 found; hep-ph, minimal model: 12 shown, 12 found; cond-mat.str-el, Heisenberg model: 14 shown, 14 found."
+   "detail": "42 fields. cs.RO, differentiable world model: 24 shown, 24 found; cs, Neon: 40 shown, 40 found; astro-ph.SR, dark companion: 15 shown, 15 found; math.PR, convex hull: 13 shown, 13 found; hep-ph, Master integral: 17 shown, 17 found; astro-ph, astrometric orbit: 27 shown, 27 found."
   },
   {
    "agent": "Cross-check",
@@ -269,7 +269,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -281,7 +281,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-21: 197 stored, 197 at SEC."
   },
   {
    "agent": "Funding",
@@ -299,7 +299,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Administrative Assistance, Hospitality & Tourism, Production & Manufacturing, Personal Care & Home Health."
+   "detail": "Counted again from Indeed's file: Architecture, Industrial Engineering, Medical Information, Food Preparation & Service."
   },
   {
    "agent": "Hiring",
@@ -317,13 +317,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-11-12, picked at random: 8,773 stored, 8,773 in USPTO's search."
+   "detail": "2025-04-10, picked at random: 6,576 stored, 6,575 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: carboxylic acid 58 shown, 58 found; potassium 64 shown, 64 found; Center cooling system 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; lignocellulosic 31 shown, 31 found."
+   "detail": "Counted again a second way: antenna port 41 shown, 41 found; Nanowire 41 shown, 41 found; lignocellulosic 31 shown, 31 found; Language model 485 shown, 485 found; potassium 64 shown, 64 found."
   },
   {
    "agent": "Layer 2",
@@ -335,7 +335,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Skydive 226 shown, 229 found; Ed448 40 shown, 40 found; CNSA 40 shown, 40 found."
+   "detail": "Different people in each of four weeks, counted a second way: Curve25519 53 shown, 53 found; endometriosis 39 shown, 39 found; GPT-6.3 Astra 98 shown, 98 found."
   },
   {
    "agent": "Layer 2",
@@ -353,7 +353,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Latent Space's post was opened again and searched for “GPT-6.3 Astra”."
+   "detail": "Scott Aaronson's post was opened again and searched for “Post-quantum cryptography”."
   },
   {
    "agent": "Layer 4",
@@ -365,13 +365,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Aluminum die-castings: 18.5% in a year shown, 18.5% at the government's other service."
+   "detail": "Aeronautical, nautical, and navigational instruments: 29.4% in a year shown, 29.4% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -401,19 +401,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Winnebago Industries Inc: WGO shown, WGO in the SEC's record of WINNEBAGO INDUSTRIES INC."
+   "detail": "Freeport-McMoRan: FCX shown, FCX in the SEC's record of FREEPORT-MCMORAN INC."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
+   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "SWAAP Group, picked at random: $2,999,965 shown for 2026-01-29, $2,999,965 in the SEC form of SWAAP Group, Inc.."
+   "detail": "Precision Fermentation, picked at random: $10,000,000 shown for 2026-04-15, $10,000,000 in the SEC form of Precision Fermentation, Inc.."
   },
   {
    "agent": "Startups",
@@ -503,7 +503,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$22.93 recorded, $22.93 shown at the last run, cap $25."
+   "detail": "$22.94 recorded, $22.93 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -513,6 +513,17 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-31T20:41:55+00:00",
+   "pass": 77,
+   "fail": 0,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-31T20:29:47+00:00",
    "pass": 77,
@@ -1585,16 +1596,6 @@
    "problems": [
     "Cross-check: Claude found a problem"
    ],
-   "restarted": [],
-   "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T20:36:10+00:00",
-   "pass": 42,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 0,
-   "problems": [],
    "restarted": [],
    "verdict": "careful"
   }
