@@ -1,5 +1,37 @@
 [
  {
+  "at": "2026-12-31T20:03:22+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "antenna port rises in patent applications",
+  "detail": "41 in four weeks, 17 expected."
+ },
+ {
+  "at": "2026-12-31T20:03:22+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "Client device rises in patent applications",
+  "detail": "219 in four weeks, 139 expected."
+ },
+ {
+  "at": "2026-12-31T20:03:22+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "change",
+  "title": "Language model rises in patent applications",
+  "detail": "485 in four weeks, 353 expected."
+ },
+ {
+  "at": "2026-12-31T20:03:22+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "check",
+  "title": "Counted 9,027 new patent applications",
+  "detail": "Published 2026-12-31."
+ },
+ {
   "at": "2026-12-31T19:45:49+00:00",
   "layer": 1,
   "agent": "Hiring",
