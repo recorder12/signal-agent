@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-31T19:29:26+00:00",
+  "layer": 4,
+  "agent": "Layer 4",
+  "kind": "check",
+  "title": "Shortages checked",
+  "detail": "30 are followed, and nothing important changed."
+ },
+ {
   "at": "2026-12-31T19:04:05+00:00",
   "layer": 1,
   "agent": "Funding",
