@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-31T21:27:12+00:00",
+  "layer": 0,
+  "agent": "Startups",
+  "kind": "check",
+  "title": "6,481 startups in the search",
+  "detail": "37 are followed."
+ },
+ {
   "at": "2026-12-31T21:01:09+00:00",
   "layer": 0,
   "agent": "Companies",
