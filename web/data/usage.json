@@ -6,7 +6,7 @@
   "mode": "economy"
  },
  "gemini": {
-  "spent": 4.7759,
+  "spent": 4.7764,
   "cap": 20.0,
   "mode": "running"
  },
@@ -137,12 +137,12 @@
   },
   "community_words": {
    "gemini": {
-    "calls": 29,
-    "usd": 0.0842,
-    "last": "2026-12-30T18:16:43+00:00",
+    "calls": 30,
+    "usd": 0.0847,
+    "last": "2026-12-31T18:25:57+00:00",
     "with": {
-     "gemini-3.5-flash-lite": 0.0842,
-     "gemini-3.8-flash": 0.2595
+     "gemini-3.5-flash-lite": 0.0847,
+     "gemini-3.8-flash": 0.2613
     },
     "model": "gemini-3.5-flash-lite"
    }
