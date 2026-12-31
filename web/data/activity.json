@@ -1,5 +1,21 @@
 [
  {
+  "at": "2026-12-31T21:01:09+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "change",
+  "title": "2 companies are now named by more than one layer",
+  "detail": "Intel Corp, SharonAI Holdings Inc.."
+ },
+ {
+  "at": "2026-12-31T21:01:09+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "check",
+  "title": "209 companies in the search",
+  "detail": "13 are new."
+ },
+ {
   "at": "2026-12-31T20:03:22+00:00",
   "layer": 1,
   "agent": "Patents",
