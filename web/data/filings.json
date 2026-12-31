@@ -1,18 +1,18 @@
 {
- "run_at": "2026-12-30T18:31:11+00:00",
+ "run_at": "2026-12-31T18:52:18+00:00",
  "sources": {
   "filings": {
    "status": "ok",
-   "checked_at": "2026-12-30T18:31:11+00:00"
+   "checked_at": "2026-12-31T18:52:18+00:00"
   }
  },
  "collected": {
-  "new": 0,
+  "new": 303,
   "unread": 0
  },
  "judged": {
-  "read": 0,
-  "shown": 0,
+  "read": 61,
+  "shown": 6,
   "failed": 0,
   "left": 0
  },
@@ -101,6 +101,20 @@
  ],
  "days": [
   {
+   "date": "2026-12-30",
+   "filings": 149,
+   "unread": 0,
+   "matched": 32,
+   "shown": 3
+  },
+  {
+   "date": "2026-12-29",
+   "filings": 154,
+   "unread": 0,
+   "matched": 29,
+   "shown": 3
+  },
+  {
    "date": "2026-12-28",
    "filings": 198,
    "unread": 0,
@@ -151,6 +165,116 @@
   }
  ],
  "highlights": [
+  {
+   "id": "0001493152-26-058703",
+   "company": "SharonAI Holdings Inc.",
+   "form": "8-K",
+   "date": "2026-12-30",
+   "topic": "acquisition",
+   "what": "Barry AI agreed to acquire the Albury property from a Sharon AI subsidiary in exchange for a US$40 million senior secured convertible note.",
+   "importance": "medium",
+   "quote": "Barry AI has agreed to acquire the Albury property from a Sharon AI subsidiary in exchange for a US$40 million senior secured convertible note.",
+   "second": "Barry AI agreed to acquire the Albury property from a Sharon AI subsidiary for a US$40 million senior secured convertible note.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2068385/000149315226058703/ex99-1.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001193125-26-515459",
+   "company": "SURF AIR MOBILITY INC.",
+   "form": "8-K",
+   "date": "2026-12-30",
+   "topic": "acquisition",
+   "what": "Surf Air Mobility Inc. entered into an Agreement and Plan of Merger.",
+   "importance": "medium",
+   "quote": "On December 28, 2026, Surf Air Mobility Inc. (the “Company”) entered into an Agreement and Plan of Merger",
+   "second": "Surf Air Mobility entered into a merger agreement with Tuvoli Holdings, LLC, its sellers, and the Sellers' Representative; no price is stated.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1936224/000119312526515459/srfm-20261223.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Termination of a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Unregistered Sales of Equity Securities",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001493152-26-058708",
+   "company": "Stark Focus Group, Inc.",
+   "form": "8-K",
+   "date": "2026-12-30",
+   "topic": "acquisition",
+   "what": "The company agreed to acquire the 302-hectare former paper mill site near Albury from a subsidiary of Sharon AI Holdings Inc. for a US$40 million note.",
+   "importance": "medium",
+   "quote": "The Company has agreed to acquire the 302-hectare (746-acre) freehold former paper mill site near Albury from a subsidiary of Sharon AI Holdings Inc.",
+   "second": "Agreed to acquire a 302-hectare former paper mill site near Albury, Australia, paying a US$40 million senior secured convertible note.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1794942/000149315226058708/ex99-1.htm",
+   "also": [],
+   "items": [
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001213900-26-133582",
+   "company": "Solidion Technology Inc.",
+   "form": "8-K",
+   "date": "2026-12-29",
+   "topic": "acquisition",
+   "what": "The company's subsidiary completed the acquisition of substantially all of the assets of Expion Energy, Inc.'s lithium iron phosphate battery business.",
+   "importance": "medium",
+   "quote": "Buyer completed the acquisition of substantially all of the assets of Seller’s lithium iron phosphate (LiFePO4) battery business",
+   "second": "Subsidiary RangeVolt completed its acquisition of substantially all assets of Expion Energy's LiFePO4 battery business, including the Expion360 name.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1881551/000121390026133582/ea0316827-8k_solidion.htm",
+   "also": [],
+   "items": [
+    "Completion of Acquisition or Disposition of Assets",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001193125-26-513492",
+   "company": "Werewolf Therapeutics, Inc.",
+   "form": "8-K",
+   "date": "2026-12-29",
+   "topic": "acquisition",
+   "what": "Werewolf Therapeutics, Inc. completed its previously announced merger with Ambros Therapeutics, Inc.",
+   "importance": "medium",
+   "quote": "On December 28, 2026, Werewolf Therapeutics, Inc., a Delaware corporation (“ Werewolf ”), completed its previously announced merger with Ambros Therapeutics, Inc.",
+   "second": "Werewolf completed its merger with Ambros Therapeutics, which becomes a wholly owned subsidiary and keeps Abiogen's neridronate license and supply agreements.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1785530/000119312526513492/d215333d8k.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Results of Operations and Financial Condition",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Amendments to the Registrant's Code of Ethics, or Waiver of a Provision of the Code of Ethics",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001096906-26-002081",
+   "company": "Outdoor Specialty Products, Inc.",
+   "form": "10-K",
+   "date": "2026-12-29",
+   "topic": "acquisition",
+   "what": "The company issued 16,268,028 shares of common stock for $1,000,000 in cash, resulting in QQOF acquiring control of the company.",
+   "importance": "medium",
+   "quote": "On December 10, 2026 the Company issued 16,268,028 shares of common stock directly to QQOF for $1,000,000 in cash.",
+   "second": "Outdoor Specialty Products issued 16,268,028 common shares to QQOF for $1,000,000 cash, giving QQOF control of the company.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1610718/000109690626002081/odrs-20260930_10k.htm",
+   "also": [],
+   "items": []
+  },
   {
    "id": "0001640334-26-001933",
    "company": "SolarMax Technology, Inc.",

@@ -1,5 +1,13 @@
 [
  {
+  "at": "2026-12-31T18:52:18+00:00",
+  "layer": 1,
+  "agent": "Filings",
+  "kind": "check",
+  "title": "Read 303 new company filings",
+  "detail": "61 had a keyword and were judged. 6 new highlights."
+ },
+ {
   "at": "2026-12-31T18:29:14+00:00",
   "layer": 1,
   "kind": "check",
