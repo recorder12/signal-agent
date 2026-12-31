@@ -1,51 +1,59 @@
 {
- "at": "2026-12-31T17:18:08+00:00",
- "pass": 76,
- "fail": 2,
+ "at": "2026-12-31T18:27:06+00:00",
+ "pass": 77,
+ "fail": 1,
  "unknown": 0,
  "waiting": 0,
- "restarted": [
-  "Layer 1"
- ],
+ "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Almost every check passes, and the runs are on time. One published count is wrong: Layer 1's keyword count for math.CO 'formalized in lean' shows 20 papers where the recount finds none, and the same check failed earlier today and was cleared too soon. Several summary claims also go beyond what the data supports.",
+  "summary": "Every automated check passed, and the counts I could recheck agree with their sources. Some published wording goes beyond the data, mainly the weekly report's headline and its money-flow claim, and some startup funding figures do not match the sources cited for them.",
   "findings": [
    {
-    "agent": "Layer 1",
-    "problem": "The field-level keyword count for math.CO 'formalized in lean' shows 20 papers but the recount finds 0, and the same check failed at 19:25 before a later clean check, so the fix did not hold.",
+    "agent": "Weekly report",
+    "problem": "The headline calls memory chips the best-supported signal, but Layer 4 says most of its memory-chip evidence gives no direction and no official numbers back it.",
     "serious": true
    },
    {
     "agent": "Weekly report",
-    "problem": "The headline calls memory chips the 'best-supported signal', yet its own summary says no official numbers back it, and Layer 4 shows 18 of 28 memory-chip evidence items give no direction.",
+    "problem": "The summary says money is flowing to young AI companies, but Funding shows dollars down 6.5% on the week, down 26.7% on the quarter and down 44.6% year on year for the month.",
+    "serious": false
+   },
+   {
+    "agent": "Startups",
+    "problem": "Some highlighted raise amounts differ from the sources cited beside them, for example X-Bow at $190.6M against a cited $70M Series B and US Chemical Technologies at $124.5M against a cited $195M. Only one raise was re-checked against the SEC.",
+    "serious": false
+   },
+   {
+    "agent": "Startups",
+    "problem": "The Transformative American Resources note cites a Dealroom article about a different $27M raise as support for its description.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 1",
+    "problem": "The keyword-by-field count failed on 12-30 and again on 12-31 before a restart; the current run passes, but the failure has recurred.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The latest run says nothing important changed, but its news source was last read on 2026-12-27, so that conclusion does not cover the newest news.",
+    "problem": "The news source was last read on 2026-12-27 and was not refreshed in the 12-31 run, though the run reports all sources as current.",
     "serious": false
    },
    {
     "agent": "Companies",
-    "problem": "The signal check passed, yet it reports Clearfield, Inc. as a signal whose source is no longer in the data, so a published signal may be unsupported.",
+    "problem": "Clearfield, Inc. dropped out of the 218 signals with no entry in the activity log explaining why.",
     "serious": false
    }
   ],
-  "orders": [
-   {
-    "agent": "Layer 1",
-    "why": "Recount field-level keywords; math.CO lean shows 20, finds 0."
-   }
-  ]
+  "orders": []
  },
  "checks": [
   {
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 21 hours ago."
   },
   {
    "agent": "Startups",
@@ -57,7 +65,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Companies",
@@ -69,7 +77,7 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -81,19 +89,19 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 2",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T18:07 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-31T18:15 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Patents",
@@ -105,7 +113,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Hiring",
@@ -117,7 +125,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Funding",
@@ -129,7 +137,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Filings",
@@ -141,19 +149,19 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 1",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-30T19:27 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2026-12-31T17:44 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 65 hours ago."
+   "detail": "Last successful run ended 67 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -165,7 +173,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -177,7 +185,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 45 hours ago."
+   "detail": "Last successful run ended 46 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -189,31 +197,31 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "159 entries compared with GitHub's record."
+   "detail": "161 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
    "check": "The paper count matches arXiv",
    "status": "pass",
-   "detail": "It counted 10,003 papers for the last week. arXiv's search counts 10,030."
+   "detail": "It counted 10,030 papers for the last week. arXiv's search counts 10,030."
   },
   {
    "agent": "Layer 1",
    "check": "The database agrees with the site",
    "status": "pass",
-   "detail": "Database updated 2026-12-30, site 2026-12-30. Papers in the last week: 10,003 stored, 10,003 shown."
+   "detail": "Database updated 2026-12-31, site 2026-12-31. Papers in the last week: 10,030 stored, 10,030 shown."
   },
   {
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2025-04-14, picked at random: 4,945 papers stored, 4,945 at arXiv."
+   "detail": "Week of 2025-02-24, picked at random: 5,625 papers stored, 5,624 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Visual token 202 shown, 202 found; full duplex 57 shown, 57 found; GPT-6.2 65 shown, 65 found; Deterministic polynomial time algorithm 32 shown, 32 found; Camera trajectory 63 shown, 63 found."
+   "detail": "Counted again a second way: token compression 43 shown, 43 found; GPT-6.3 Astra 49 shown, 49 found; Camera trajectory 63 shown, 63 found; Neon 56 shown, 56 found; Gaia 362 shown, 364 found."
   },
   {
    "agent": "Layer 1",
@@ -224,8 +232,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "fail",
-   "detail": "42 fields. math.CO, formalized in lean: 20 shown, 0 found."
+   "status": "pass",
+   "detail": "42 fields. hep-ph, Master integral: 17 shown, 17 found; cs.AI, GPT-6.2: 20 shown, 20 found; hep-th, cross ratio: 14 shown, 14 found; stat, optimality: 34 shown, 34 found; cs.LG, Training trajectory: 18 shown, 18 found; cs.CV, 3D generative model: 19 shown, 19 found."
   },
   {
    "agent": "Cross-check",
@@ -261,7 +269,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-21: 232 in our list, 232 at SEC, 0 could not be read."
+   "detail": "2026-12-22: 230 in our list, 230 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -273,7 +281,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-11: 122 stored, 122 at SEC."
+   "detail": "2026-12-07: 126 stored, 126 at SEC."
   },
   {
    "agent": "Funding",
@@ -291,7 +299,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: IT Infrastructure, Operations & Support, Legal, Social Science, Medical Technician."
+   "detail": "Counted again from Indeed's file: Management, IT Infrastructure, Operations & Support, Retail, Human Resources."
   },
   {
    "agent": "Hiring",
@@ -309,13 +317,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-10-22, picked at random: 9,603 stored, 9,602 in USPTO's search."
+   "detail": "2026-10-01, picked at random: 11,593 stored, 11,593 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Language model 492 shown, 492 found; potassium 63 shown, 63 found; Center cooling system 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Imaging system 132 shown, 132 found."
+   "detail": "Counted again a second way: Language model 492 shown, 492 found; Imaging system 132 shown, 132 found; Voltage regulator 34 shown, 34 found; Alkali metal salt 35 shown, 35 found; Center cooling system 34 shown, 34 found."
   },
   {
    "agent": "Layer 2",
@@ -327,7 +335,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Skydive 226 shown, 229 found; Post-quantum cryptography (PQC) 354 shown, 354 found; Curve25519 53 shown, 53 found."
+   "detail": "Different people in each of four weeks, counted a second way: ML-DSA (Module-Lattice-Based Digital Signature Algorithm) 105 shown, 105 found; Skydive 226 shown, 229 found; X25519MLKEM768 40 shown, 40 found."
   },
   {
    "agent": "Layer 2",
@@ -345,7 +353,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "SemiAnalysis's post was opened again and searched for “Post-quantum cryptography”."
+   "detail": "Nathan Lambert, Interconnects's post was opened again and searched for “Qwen4-35B-A3B”."
   },
   {
    "agent": "Layer 4",
@@ -357,7 +365,7 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Beef cattle feed, supplements, concentrates, and premixes: 27.5% in a year shown, 27.5% at the government's other service."
+   "detail": "Specific-purpose industrial controls: 21.2% in a year shown, 21.2% at the government's other service."
   },
   {
    "agent": "Layer 4",
@@ -393,19 +401,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Talawar Tx Inc.: TLWR shown, TLWR in the SEC's record of Talawar Tx Inc.."
+   "detail": "Fuller H B Co: FUL shown, FUL in the SEC's record of FULLER H B CO."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
+   "detail": "LG Energy Solution, Ltd.: 373220.KR shown, 373220 in the record of LG Energy Solution."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Exin Therapeutics, picked at random: $2,162,300 shown for 2026-02-10, $2,162,300 in the SEC form of Exin Therapeutics, Inc.."
+   "detail": "RMR Ortho, picked at random: $1,130,000 shown for 2026-06-08, $1,130,000 in the SEC form of RMR Ortho, Inc.."
   },
   {
    "agent": "Startups",
@@ -423,7 +431,7 @@
    "agent": "Startups",
    "check": "The proof stands on the pages",
    "status": "pass",
-   "detail": "3 claims picked at random and their pages opened again. Words not there now: none."
+   "detail": "4 claims picked at random and their pages opened again. Words not there now: none."
   },
   {
    "agent": "Memos",
@@ -471,7 +479,7 @@
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "245 MB of 512 MB used (48%)."
+   "detail": "247 MB of 512 MB used (48%)."
   },
   {
    "agent": "Weekly report",
@@ -495,7 +503,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$22.72 recorded, $22.72 shown at the last run, cap $25."
+   "detail": "$22.73 recorded, $22.73 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -504,13 +512,26 @@
    "detail": "$4.78 recorded, $4.78 shown at the last run, cap $20."
   },
   {
-   "agent": "Layer 1",
+   "agent": "Weekly report",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The field-level keyword count for math.CO 'formalized in lean' shows 20 papers but the recount finds 0, and the same check failed at 19:25 before a later clean check, so the fix did not hold."
+   "detail": "The headline calls memory chips the best-supported signal, but Layer 4 says most of its memory-chip evidence gives no direction and no official numbers back it."
   }
  ],
  "history": [
+  {
+   "at": "2026-12-31T18:27:06+00:00",
+   "pass": 77,
+   "fail": 1,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Weekly report: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2026-12-31T17:18:08+00:00",
    "pass": 76,
@@ -1576,29 +1597,17 @@
    ],
    "restarted": [],
    "verdict": "careful"
-  },
-  {
-   "at": "2026-12-26T20:15:14+00:00",
-   "pass": 38,
-   "fail": 1,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [
-    "Cross-check: Claude found a problem"
-   ],
-   "restarted": [],
-   "verdict": "careful"
   }
  ],
  "space": {
-  "used_mb": 245.2,
+  "used_mb": 246.9,
   "limit_mb": 512,
-  "share": 0.479,
+  "share": 0.482,
   "parts_mb": {
    "paper_field_weeks": 61.7,
-   "papers": 52.4,
+   "papers": 54.0,
    "community_weeks": 29.6,
-   "paper_weeks": 27.3,
+   "paper_weeks": 27.4,
    "patents": 28.1,
    "patent_weeks": 18.9,
    "patent_field_weeks": 12.6,
