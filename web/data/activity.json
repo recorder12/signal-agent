@@ -16,6 +16,13 @@
   "detail": "0 are unusual for their industry."
  },
  {
+  "at": "2027-01-01T19:29:30+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked arXiv",
+  "detail": "4,606 papers read. The open week is counted when it ends."
+ },
+ {
   "at": "2027-01-01T19:04:40+00:00",
   "layer": 1,
   "agent": "Funding",
