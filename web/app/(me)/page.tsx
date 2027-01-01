@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CAREER, FROM } from "@/lib/career";
+import { CAREER, FROM, TO } from "@/lib/career";
 import { NAME } from "@/lib/pick";
 import { pickReports } from "@/lib/picks";
 import { reports } from "@/lib/reports";
@@ -9,7 +9,8 @@ import { supervisor } from "@/lib/supervisor";
 const day = (x: string) => new Date(x).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 
 const now = new Date().getFullYear() + (new Date().getMonth() + 1) / 12;
-const at = (y: number) => `${((y - FROM) / (now - FROM)) * 100}%`;
+const at = (y: number) => `${((y - FROM) / (TO - FROM)) * 100}%`;
+const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/New_York" });
 
 export default function Page() {
   const report = reports[0], picks = pickReports[0], followed = profiles.filter((p) => p.followed).length;
@@ -33,10 +34,10 @@ export default function Page() {
         </section>
 
         <section className="career" aria-label="Career by year">
-          <p className="years" aria-hidden="true">{[2006, 2010, 2015, 2020, 2025].map((y) => <span key={y} style={{ left: at(y) }}>{y}</span>)}</p>
+          <p className="years" aria-hidden="true">{[2008, 2012, 2016, 2020, 2024, TO].map((y) => <span key={y} style={y === TO ? { right: 0 } : { left: at(y) }}>{y}</span>)}</p>
           <ul>{CAREER.map((c) => <li key={c.to}><a href={`#${c.to}`}><span><b>{c.name}</b>{c.text}</span>
-            <i>{c.parts.map((x) => <em key={x.from} className={x.to ? undefined : "on"} style={{ left: at(x.from), width: `${(((x.to ?? now) - x.from) / (now - FROM)) * 100}%` }} title={`${Math.floor(x.from)} to ${x.to ? Math.floor(x.to) : "now"}`} />)}</i></a></li>)}</ul>
-          <p className="key"><em className="on" />What I do now</p>
+            <i>{c.parts.map((x) => <em key={x.from} className={x.to ? undefined : "on"} style={{ left: at(x.from), width: `${(((x.to ?? now) - x.from) / (TO - FROM)) * 100}%` }} title={`${Math.floor(x.from)} to ${x.to ? Math.floor(x.to) : "now"}`} />)}</i></a></li>)}</ul>
+          <p className="key"><em className="on" />What I do now, {month}</p>
         </section>
 
         <section id="agents" className="agents"><div className="wrap">

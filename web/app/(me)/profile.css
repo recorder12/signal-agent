@@ -22,3 +22,4 @@ main > .agents { max-width:none; padding:0; background:var(--night); color:#e7f0
 .contact { padding-block:clamp(48px,7vw,88px); } .contact h2 { font-size:clamp(1.8rem,3.4vw,2.8rem); font-weight:700; }
 @media (max-width:900px) { .top-row,.does,.latest,.work article,.asks ul,.also { grid-template-columns:minmax(0,1fr); } .top-row .button { justify-self:start; } .does { gap:24px; } .bar nav { gap:18px; } .career li a { grid-template-columns:minmax(0,1fr); gap:8px; } .career i { height:14px; } .years { margin-left:0; } }
 @media (prefers-reduced-motion:reduce) { :root { scroll-behavior:auto; } }
+@media (max-width:620px) { .years span:nth-child(5) { display:none; } }

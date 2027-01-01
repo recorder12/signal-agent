@@ -1,5 +1,5 @@
 /** What he did and when, in years. `to` is left out for what he still does. */
-export const FROM = 2006;
+export const FROM = 2006, TO = 2028;
 export const CAREER: { to: string; name: string; text: string; parts: { from: number; to?: number }[] }[] = [
   { to: "study", name: "Physics", text: "Degrees, then thin film research", parts: [{ from: 2006.2, to: 2016.95 }] },
   { to: "now", name: "Investing", text: "My own money, and now T3 Global", parts: [{ from: 2012, to: 2026.25 }, { from: 2026.25 }] },
