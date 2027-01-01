@@ -1,5 +1,13 @@
 [
  {
+  "at": "2027-01-01T21:27:52+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "check",
+  "title": "219 companies in the search",
+  "detail": "0 are new."
+ },
+ {
   "at": "2027-01-01T20:13:07+00:00",
   "layer": 1,
   "agent": "Patents",
