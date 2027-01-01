@@ -55,7 +55,9 @@ export default function Page() {
           <article id="code"><p className="when">2021 to 2025</p><div><h3>Software in New York</h3>
             <p><b>Backend developer, Koriny.</b> I joined this New York real estate platform at its founding stage and built the backend from end to end. Rebuilding its architecture improved performance by 200%.</p>
             <ul><li>I built the service that writes its <a href="https://koriny.com/market-report">market reports</a> on Manhattan, Brooklyn and Queens by itself.</li>
-              <li>In the busiest month of the year, marketing needed a list of promoted homes that changes daily. I used a shared spreadsheet as the database and had it live in two hours. The full version came later.</li></ul>
+              <li>I automated LLC formation, cross-border banking and unit management for Korean clients.</li>
+              <li>I integrated the OpenAI API into the platform.</li>
+              <li>I worked with Python, Node.js, Nest.js, GraphQL, PostgreSQL, MySQL and MongoDB.</li></ul>
             <p><b>Founder, militaryrealtor.homes.</b> A rental platform for US military personnel in Pyeongtaek, South Korea, in 2025.</p></div></article>
           <article id="led"><p className="when">2016 to 2019</p><div><h3>LED semiconductors</h3>
             <p><b>Researcher, later senior researcher, Lumens, South Korea.</b> I worked on LED products from the first design and prototype to process development and defect analysis.</p>
