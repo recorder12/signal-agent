@@ -66,7 +66,7 @@ def known(p: dict, f: dict | None) -> list[dict]:
         if f["patents"]:
             add("technology", f"{f['patents']} US patent application{'s' if f['patents'] > 1 else ''} under this name published in the last weeks that this site keeps.", "", SEEN, "", "record")
         for t in f["topics"]:
-            add("why now", f"Its own description names {t['name']}, which this site sees rising in Layer {t['layer']}.", f"https://www.byeonggeon.com{t['page']}", SEEN, "", "signal")
+            add("why now", f"Its own description names {t['name']}, which this site sees rising in Layer {t['layer']}.", f"https://www.byeonggeon.com/agents{t['page']}", SEEN, "", "signal")
     return out
 
 

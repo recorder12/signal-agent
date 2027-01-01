@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import NextLink from "next/link";
+import Link from "@/components/Link";
 import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-semi-condensed";
 import { Account } from "@/components/Account";
@@ -29,7 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
         <main>{children}</main>
         <Arrive />
-        <footer><span>Built by Byeonggeon Kim. Research tool, not investment advice.</span><Link href="/activity">All activity</Link><Link href="/trust">How it checks itself</Link><Link href="/guide">How to read the sources</Link><Link href="/admin" rel="nofollow">Admin</Link></footer>
+        <footer><span>Built by <NextLink href="/">Byeonggeon Kim</NextLink>. Research tool, not investment advice.</span><Link href="/activity">All activity</Link><Link href="/trust">How it checks itself</Link><Link href="/guide">How to read the sources</Link><Link href="/admin" rel="nofollow">Admin</Link></footer>
       </body>
     </html>
   );

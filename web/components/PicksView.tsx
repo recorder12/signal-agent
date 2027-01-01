@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { Hot, Kind } from "@/components/Mark";
 import { NAME, type Analyst, type PickReport, type Reason, type Track } from "@/lib/pick";

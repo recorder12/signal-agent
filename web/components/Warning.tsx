@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { failed } from "@/lib/supervisor";
 
 export function Warning({ agents }: { agents: string[] }) {

@@ -1,12 +1,13 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
+import { inside } from "@/lib/base";
 import { LAYERS } from "@/lib/layers";
 
 const REST = [["/picks", "AI’s Picks"], ["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
 
 export function Tabs() {
-  const path = usePathname();
+  const path = inside(usePathname());
   const on = (href: string) => (path === href || (href === "/memos" && path.startsWith("/memo/")) ? "page" as const : path.startsWith(`${href}/`) ? "true" as const : undefined);
   return (
     <nav className="tabs" aria-label="Main">

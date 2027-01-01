@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Figure, type FigureData } from "@/components/Figure";
 import { Hot } from "@/components/Mark";
 import { Cells } from "@/components/Layers";

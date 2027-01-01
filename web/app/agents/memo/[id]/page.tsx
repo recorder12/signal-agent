@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { MemoView } from "@/components/MemoView";
 import { signedIn } from "@/lib/admin";
 import { canRead, one, open } from "@/lib/memos";

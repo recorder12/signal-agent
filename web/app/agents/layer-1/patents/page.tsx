@@ -1,7 +1,7 @@
 import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Companies } from "@/components/Companies";
 import { Sub } from "@/components/Sub";
 import { Trends } from "@/components/Trends";

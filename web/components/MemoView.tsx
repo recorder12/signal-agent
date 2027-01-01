@@ -31,7 +31,7 @@ export function MemoView({ m, first = "en" }: { m: Memo; first?: "en" | "ko" }) 
   return (
     <article className="memo" lang={lang}>
       <section className="lead">
-        <p className="soft">{w.head}. {w.at} {shortDate(m.written_at.slice(0, 10))}{m.pick && <>. <a href="/picks">AI’s Picks</a>, {m.pick.by}</>}</p>
+        <p className="soft">{w.head}. {w.at} {shortDate(m.written_at.slice(0, 10))}{m.pick && <>. <a href="/agents/picks">AI’s Picks</a>, {m.pick.by}</>}</p>
         <h1>{m.name}</h1>
         <p>{t(m.does)}</p>
         <p className="note">{m.website && <a href={m.website}>{siteOf(m.website)}</a>}{m.stage && <> {w.last}: {m.stage.name}, {shortDate(m.stage.date)}</>}</p>

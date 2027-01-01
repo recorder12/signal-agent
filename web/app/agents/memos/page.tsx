@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Fold } from "@/components/Fold";
 import { Hot, Kind } from "@/components/Mark";
 import { Warning } from "@/components/Warning";

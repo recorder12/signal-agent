@@ -3,7 +3,7 @@ import { tone } from "@/lib/format";
 import { Hot } from "@/components/Mark";
 import { Figure } from "@/components/Figure";
 import { GuideTable } from "@/components/Guide";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Warning } from "@/components/Warning";
 import { notFound } from "next/navigation";
 import { num, pct } from "@/lib/layer3";

@@ -1,11 +1,12 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
+import { inside } from "@/lib/base";
 import { useEffect, useState } from "react";
 
 /** The way to the Admin page and out again, on every page, for the signed-in owner only. */
 export function Account() {
-  const path = usePathname();
+  const path = inside(usePathname());
   const [mine, setMine] = useState(false);
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState(false);

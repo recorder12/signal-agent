@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { reports } from "@/lib/reports";
 
 export const metadata = { title: "Weekly reports" };

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Asked, Listed } from "@/lib/memo";
 import { shortDate } from "@/lib/startup";

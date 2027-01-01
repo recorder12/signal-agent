@@ -2,7 +2,7 @@ import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
 import { When } from "@/components/Guide";
 import { Warning } from "@/components/Warning";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Sub } from "@/components/Sub";
 import { Planned } from "@/components/Planned";
 import { Trends } from "@/components/Trends";

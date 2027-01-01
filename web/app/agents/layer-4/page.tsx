@@ -1,6 +1,6 @@
 import { Meaning } from "@/components/Meaning";
 import { Fold } from "@/components/Fold";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { When } from "@/components/Guide";
 import { Hot } from "@/components/Mark";
 import { Tiles } from "@/components/Tiles";

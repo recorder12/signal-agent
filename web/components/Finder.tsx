@@ -1,5 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
+import { inside, to } from "@/lib/base";
 import { useEffect, useRef, useState } from "react";
 import { Cells } from "@/components/Layers";
 import { asFound, matches, near, without, wordsOf, type Found } from "@/lib/find";
@@ -9,7 +10,7 @@ const SHOWN = 7;
 
 /** The search box in the header of every page. On the company page it filters the list itself. */
 export function Finder({ count }: { count: number }) {
-  const router = useRouter(), here = usePathname() === "/search";
+  const router = useRouter(), here = inside(usePathname()) === "/search";
   const [text, setText] = useState("");
   const [list, setList] = useState<Found[] | null>(null);
   const [open, setOpen] = useState(false);
@@ -36,8 +37,8 @@ export function Finder({ count }: { count: number }) {
   const first = found.slice(0, SHOWN), show = open && !here && words.length > 0 && list != null;
   const put = (q: string) => window.history.replaceState(null, "", q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
   // A researched startup has a page of its own.
-  const pick = (c: Found) => { if (!c.page) return go(c.name); setOpen(false); box.current?.blur(); router.push(c.page); };
-  const go = (q: string) => { setText(q); setOpen(false); box.current?.blur(); if (here) put(q); else router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"); };
+  const pick = (c: Found) => { if (!c.page) return go(c.name); setOpen(false); box.current?.blur(); router.push(to(c.page)); };
+  const go = (q: string) => { setText(q); setOpen(false); box.current?.blur(); if (here) put(q); else router.push(to(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search")); };
 
   return (
     <form role="search" className="finder" onSubmit={(e) => { e.preventDefault(); if (show && at >= 0 && first[at]) pick(first[at]); else go(text); }}

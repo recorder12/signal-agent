@@ -42,5 +42,6 @@
 - Signing out: `Account.tsx` in the header, on every page, only for the signed-in owner. The cookie `signal-owner` is a hint so that visitors cost no request. It never proves anything: only `signedIn()` does.
 - A new prompt needs a row in `web/lib/ai_tasks.json`. The first line of a prompt must stay, because receipts are matched by it. Real questions are kept for tests (`tasks.Examples`), but never for `community_words` and `topics`, which hold words of community members.
 - The model of a task: BK's choice in `models.json` wins, else the agent decides. `analyst`, `debate` and `supervisor` are fixed.
+- Two sites in one app since January 1, 2027: `app/(me)` is BK's profile at `/`, and `app/agents` is Signal Agent at `/agents`. Each has its own layout and styles. Agents still write paths like `/layer-1` into the data: links go through `components/Link.tsx`, which adds `/agents` (`lib/base.ts`), never through `next/link`. Old addresses redirect in `next.config.mjs`. PDFs stay at `/reports/*.pdf`.
 - Site text is English, plain and short. Say "applications", not "startups", for Census data.
 - Secrets go in GitHub Secrets or Vercel settings, never in the repository. This repository is public.

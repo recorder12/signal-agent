@@ -1,5 +1,5 @@
 import { When } from "@/components/Guide";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FieldTrends } from "@/components/Trends";
 import { Warning } from "@/components/Warning";

@@ -2,7 +2,7 @@
 import { num, pct, tone } from "@/lib/format";
 import { anchor } from "@/lib/anchor";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Category, Keyword, Moves, Period } from "@/lib/layer1";
 
 // The same tables show papers and patent applications.

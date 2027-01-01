@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 export function Sub({ here }: { here: "papers" | "filings" | "funding" | "hiring" | "patents" }) {
   return (
