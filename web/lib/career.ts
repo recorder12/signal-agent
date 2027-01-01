@@ -6,5 +6,5 @@ export const CAREER: { to: string; name: string; text: string; parts: { from: nu
   { to: "led", name: "Semiconductors", text: "LEDs at Lumens", parts: [{ from: 2016.95, to: 2019.95 }] },
   { to: "code", name: "Software", text: "Koriny, and now Signal Agent", parts: [{ from: 2021.6, to: 2025.4 }, { from: 2026 }] },
   { to: "education", name: "Computer science", text: "M.S. at Georgia Tech", parts: [{ from: 2023.6 }] },
-  { to: "music", name: "Orchestra", text: "Board of Collegium Musicum New York", parts: [{ from: 2024.6 }] },
+  { to: "nonprofit", name: "Nonprofit leadership", text: "Board Director and CFO, Collegium Musicum NY", parts: [{ from: 2024.6 }] },
 ];

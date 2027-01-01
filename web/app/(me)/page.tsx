@@ -74,7 +74,7 @@ export default function Page() {
 
         <section className="also"><div id="education"><h2>Education</h2><p><b>Georgia Institute of Technology</b><br />M.S. in Computer Science, since 2023, in progress. Focus on machine learning.</p><p><b>Kyungpook National University</b><br />B.S. and M.S. in Physics. Ph.D. coursework completed.</p><p><b>University of California, Santa Cruz, Extension</b><br />Computer programming, 2020 to 2021.</p></div>
           <div><h2>Focus</h2><p>Materials, optics, semiconductors and AI infrastructure.</p><p>Python, TypeScript, SQL and systems of AI agents.</p><p>Korean and English.</p></div>
-          <div id="music"><h2>Music</h2><p>I am a board member of Collegium Musicum New York, a nonprofit orchestra, and built its website for rehearsals.</p></div></section>
+          <div id="nonprofit"><h2>Nonprofit leadership</h2><p><b>Board Director and CFO, Collegium Musicum New York</b><br />I help run this nonprofit orchestra, and I built its website for rehearsal schedules.</p></div></section>
 
         <section id="contact" className="contact"><h2>Building something new, or looking for it?</h2><p className="go"><a className="button" href="mailto:spinkbg@gmail.com">Write to me</a><a href="https://www.linkedin.com/in/byeonggeon/">LinkedIn</a><a href="https://github.com/recorder12">GitHub</a></p></section>
       </main>
