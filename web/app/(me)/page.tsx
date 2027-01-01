@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FILM } from "@/lib/film";
+import { CAREER, FROM } from "@/lib/career";
 import { NAME } from "@/lib/pick";
 import { pickReports } from "@/lib/picks";
 import { reports } from "@/lib/reports";
@@ -7,6 +7,9 @@ import { profiles, startups } from "@/lib/startups";
 import { supervisor } from "@/lib/supervisor";
 
 const day = (x: string) => new Date(x).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+
+const now = new Date().getFullYear() + (new Date().getMonth() + 1) / 12;
+const at = (y: number) => `${((y - FROM) / (now - FROM)) * 100}%`;
 
 export default function Page() {
   const report = reports[0], picks = pickReports[0], followed = profiles.filter((p) => p.followed).length;
@@ -27,8 +30,13 @@ export default function Page() {
             <p className="line">I hunt for what’s next, and get there first.</p>
             <p>I am a physicist who went on to design LEDs, build software and trade stocks. I look for new technologies early, and I ask whether they can really be made. People call me BK. I live in New York.</p>
             <p className="go"><Link className="button" href="/agents">Open Signal Agent</Link><a href="https://www.linkedin.com/in/byeonggeon/">LinkedIn</a><a href="mailto:spinkbg@gmail.com">Email</a></p></div>
-          <figure className="film"><ol>{FILM.map((f) => <li key={f.id} style={{ "--h": `${f.height}px` } as React.CSSProperties}><a href={`#${f.id}`}><i style={{ background: f.color }} /><span><b>{f.name}</b>{f.when}</span></a></li>)}</ol>
-            <figcaption>My work as a thin film, the material I studied. Each year adds 70 nanometres, and the colors are the ones a film of that thickness reflects.</figcaption></figure>
+        </section>
+
+        <section className="career" aria-label="Career by year">
+          <p className="years" aria-hidden="true">{[2006, 2010, 2015, 2020, 2025].map((y) => <span key={y} style={{ left: at(y) }}>{y}</span>)}</p>
+          <ul>{CAREER.map((c) => <li key={c.to}><a href={`#${c.to}`}><span><b>{c.name}</b>{c.text}</span>
+            <i>{c.parts.map((x) => <em key={x.from} className={x.to ? undefined : "on"} style={{ left: at(x.from), width: `${(((x.to ?? now) - x.from) / (now - FROM)) * 100}%` }} title={`${Math.floor(x.from)} to ${x.to ? Math.floor(x.to) : "now"}`} />)}</i></a></li>)}</ul>
+          <p className="key"><em className="on" />What I do now</p>
         </section>
 
         <section id="agents" className="agents"><div className="wrap">
@@ -41,7 +49,7 @@ export default function Page() {
 
         <section id="work" className="work"><h2>Work</h2>
           <article id="now"><p className="when">2026 to now</p><div><h3>Investing and AI agents</h3>
-            <p><b>Proprietary trader, T3 Global.</b> US equities, since April 2026. I passed the FINRA SIE exam.</p>
+            <p><b>Proprietary trader, T3 Global.</b> I trade US stocks with the firm’s capital, since April 2026. I passed the FINRA SIE exam.</p>
             <p>I have invested my own money in US and Korean stocks for 15 years, and I was early in crypto.</p></div></article>
           <article id="code"><p className="when">2021 to 2025</p><div><h3>Software in New York</h3>
             <p><b>Backend developer, Koriny.</b> I joined this New York real estate platform at its founding stage and built the backend from end to end. Rebuilding its architecture improved performance by 200%.</p>
@@ -64,9 +72,9 @@ export default function Page() {
           <li><h3>What does it cost to make?</h3><p>A strong lab result is not yet a product. I look for where yield or reliability could limit it.</p></li>
           <li><h3>What must the customer change?</h3><p>I ask what it would replace, and what people would have to do differently to use it.</p></li></ul></section>
 
-        <section className="also"><div><h2>Education</h2><p><b>Kyungpook National University</b><br />B.S. and M.S. in Physics. Ph.D. coursework completed.</p><p><b>University of California, Santa Cruz, Extension</b><br />Computer programming, 2020 to 2021.</p></div>
+        <section className="also"><div id="education"><h2>Education</h2><p><b>Georgia Institute of Technology</b><br />M.S. in Computer Science, since 2023, in progress. Focus on machine learning.</p><p><b>Kyungpook National University</b><br />B.S. and M.S. in Physics. Ph.D. coursework completed.</p><p><b>University of California, Santa Cruz, Extension</b><br />Computer programming, 2020 to 2021.</p></div>
           <div><h2>Focus</h2><p>Materials, optics, semiconductors and AI infrastructure.</p><p>Python, TypeScript, SQL and systems of AI agents.</p><p>Korean and English.</p></div>
-          <div><h2>Music</h2><p>I am a board member of Collegium Musicum New York, a nonprofit orchestra, and built its website for rehearsals.</p></div></section>
+          <div id="music"><h2>Music</h2><p>I am a board member of Collegium Musicum New York, a nonprofit orchestra, and built its website for rehearsals.</p></div></section>
 
         <section id="contact" className="contact"><h2>Building something new, or looking for it?</h2><p className="go"><a className="button" href="mailto:spinkbg@gmail.com">Write to me</a><a href="https://www.linkedin.com/in/byeonggeon/">LinkedIn</a><a href="https://github.com/recorder12">GitHub</a></p></section>
       </main>
