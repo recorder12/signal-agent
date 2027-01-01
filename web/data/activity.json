@@ -1,5 +1,13 @@
 [
  {
+  "at": "2027-01-01T19:57:00+00:00",
+  "layer": 0,
+  "agent": "Companies",
+  "kind": "check",
+  "title": "219 companies in the search",
+  "detail": "11 are new."
+ },
+ {
   "at": "2027-01-01T19:44:48+00:00",
   "layer": 1,
   "agent": "Hiring",
