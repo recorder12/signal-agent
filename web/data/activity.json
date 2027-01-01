@@ -1,5 +1,13 @@
 [
  {
+  "at": "2027-01-01T19:44:48+00:00",
+  "layer": 1,
+  "agent": "Hiring",
+  "kind": "check",
+  "title": "No new hiring data",
+  "detail": "Both sources were checked."
+ },
+ {
   "at": "2027-01-01T19:33:49+00:00",
   "layer": 1,
   "agent": "Funding",
