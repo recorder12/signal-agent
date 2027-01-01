@@ -1,5 +1,37 @@
 [
  {
+  "at": "2027-01-01T19:04:40+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "change",
+  "title": "Databricks, Inc. raised $4,260.4 million",
+  "detail": "Other Technology, filed 2026-12-31. Enterprise software company whose product helps firms run analytics and AI on their data."
+ },
+ {
+  "at": "2027-01-01T19:04:40+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "change",
+  "title": "All Purpose AI Holdings, PBC raised $182.0 million",
+  "detail": "Other Technology, filed 2026-12-31. AI research and deployment company that configures teams of AI agents for enterprises and public institutions."
+ },
+ {
+  "at": "2027-01-01T19:04:40+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "change",
+  "title": "Zero-Gravity Holdings, Inc. raised $14.6 million",
+  "detail": "Tourism and Travel Services, filed 2026-12-31. Operates zero-gravity flight experiences for the public, including weightlessness flights on its aircraft, marketed as space tourism."
+ },
+ {
+  "at": "2027-01-01T19:04:40+00:00",
+  "layer": 1,
+  "agent": "Funding",
+  "kind": "check",
+  "title": "Read 141 new private raises",
+  "detail": "3 are unusual for their industry."
+ },
+ {
   "at": "2027-01-01T18:53:57+00:00",
   "layer": 1,
   "agent": "Filings",
