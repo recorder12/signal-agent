@@ -1,23 +1,38 @@
 {
- "at": "2027-01-01T17:30:35+00:00",
- "pass": 77,
- "fail": 2,
+ "at": "2027-01-01T18:46:40+00:00",
+ "pass": 76,
+ "fail": 4,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
-  "by": "claude-opus-5-6",
+  "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Most of what is published passed its checks, and every agent ran on time. One check failed: the published reason for Neon says more than its evidence supports. Do not rely on that reason until it is rewritten and checked again.",
+  "summary": "Most checks pass, and the site's core counts, scores, filings and budget figures match their sources. Two published items are wrong or unsupported: one field-level paper count shows 20 where the recount finds 0, and the Neon verdict's reason goes beyond its evidence. Fix those before relying on the affected pages.",
   "findings": [
    {
+    "agent": "Layer 1",
+    "problem": "The keyword-by-field count for math.CO, formalized in lean shows 20 papers where the recount finds 0, and this has failed since the 21:28 check on 12-31.",
+    "serious": true
+   },
+   {
     "agent": "Cross-check",
-    "problem": "The check 'Reasons fit the evidence' failed: the published reason for the Neon verdict goes beyond the evidence.",
+    "problem": "The Neon verdict's reason cites unrelated academic papers and corporate mentions beyond what the evidence supports, though the tag itself checks out.",
     "serious": true
    },
    {
     "agent": "Weekly report",
-    "problem": "The summary of 2026-W52 places job signals in 'Layers 3 and 4', but the activity log lists Hiring under layer 1.",
+    "problem": "The headline calls memory chips the best-supported signal, while the summary says no official numbers back it up and 18 of 28 evidence items give no direction.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The news source was last checked on 2026-12-27, yet the run reports shortages as unchanged, so the news side of the shortage list is about five days stale.",
+    "serious": false
+   },
+   {
+    "agent": "Startups",
+    "problem": "Research stopped on the grounds that the startup budget share is used, though recorded Claude spend is $0.31 against a $25 cap and nothing has been researched.",
     "serious": false
    }
   ],
@@ -28,7 +43,7 @@
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 21 hours ago."
   },
   {
    "agent": "Startups",
@@ -40,7 +55,7 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Companies",
@@ -52,7 +67,7 @@
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -64,19 +79,19 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Layer 2",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2026-12-31T18:15 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2027-01-01T18:35 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "Patents",
@@ -88,7 +103,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 22 hours ago."
+   "detail": "Last successful run ended 23 hours ago."
   },
   {
    "agent": "Hiring",
@@ -100,7 +115,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 20 hours ago."
+   "detail": "Last successful run ended 21 hours ago."
   },
   {
    "agent": "Funding",
@@ -112,7 +127,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Filings",
@@ -124,7 +139,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -136,7 +151,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 90 hours ago."
+   "detail": "Last successful run ended 91 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -148,7 +163,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 45 hours ago."
+   "detail": "Last successful run ended 46 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -160,7 +175,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 21 hours ago."
+   "detail": "Last successful run ended 22 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -172,7 +187,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "177 entries compared with GitHub's record."
+   "detail": "178 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -190,13 +205,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-05-11, picked at random: 7,963 papers stored, 7,963 at arXiv."
+   "detail": "Week of 2025-09-08, picked at random: 5,228 papers stored, 5,228 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: Visual token 202 shown, 202 found; full duplex 57 shown, 57 found; Epoch astrometry 56 shown, 55 found; singular integral 33 shown, 33 found; Neon 56 shown, 56 found."
+   "detail": "Counted again a second way: Neon 56 shown, 56 found; Astrometry 147 shown, 147 found; GPT-6.3 Astra 49 shown, 49 found; token compression 43 shown, 43 found; Deterministic polynomial time algorithm 32 shown, 32 found."
   },
   {
    "agent": "Layer 1",
@@ -207,8 +222,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "pass",
-   "detail": "42 fields. cs.LG, H100: 24 shown, 24 found; math.OC, maximum principle: 12 shown, 12 found; eess.SP, Cell-Free: 16 shown, 16 found; cs, token compression: 43 shown, 43 found; astro-ph.SR, dark companion: 15 shown, 15 found; eess, Cell-Free: 16 shown, 16 found."
+   "status": "fail",
+   "detail": "42 fields. math.CO, formalized in lean: 20 shown, 0 found."
   },
   {
    "agent": "Cross-check",
@@ -250,7 +265,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
+   "detail": "2026-12-29: 154 in our list, 154 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -262,7 +277,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-23: 190 stored, 190 at SEC."
+   "detail": "2026-12-11: 122 stored, 122 at SEC."
   },
   {
    "agent": "Funding",
@@ -280,7 +295,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Data & Analytics, Food Preparation & Service, Architecture, Childcare."
+   "detail": "Counted again from Indeed's file: Driving, Management, Industrial Engineering, Project Management."
   },
   {
    "agent": "Hiring",
@@ -298,13 +313,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2025-03-06, picked at random: 9,560 stored, 9,560 in USPTO's search."
+   "detail": "2025-08-14, picked at random: 6,357 stored, 6,358 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: lignocellulosic 31 shown, 31 found; carboxylic acid 58 shown, 58 found; antenna port 41 shown, 41 found; potassium 64 shown, 64 found; Nanowire 41 shown, 41 found."
+   "detail": "Counted again a second way: Center cooling system 35 shown, 35 found; Alkali metal salt 35 shown, 35 found; carbon chain 30 shown, 30 found; carboxylic acid 58 shown, 58 found; antenna port 41 shown, 41 found."
   },
   {
    "agent": "Layer 2",
@@ -316,7 +331,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Post-quantum cryptography (PQC) 354 shown, 354 found; P-256 211 shown, 212 found; Allstate 51 shown, 51 found."
+   "detail": "Different people in each of four weeks, counted a second way: ML-KEM 114 shown, 115 found; X25519 62 shown, 65 found; P-256 211 shown, 212 found."
   },
   {
    "agent": "Layer 2",
@@ -334,7 +349,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Sebastian Raschka, Ahead of AI's post was opened again and searched for “Gemini Neon”."
+   "detail": "Latent Space's post was opened again and searched for “Gemini Neon”."
   },
   {
    "agent": "Layer 4",
@@ -346,13 +361,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Printed circuit assemblies, loaded boards, modules and consumer external modems: 211.0% in a year shown, 211.0% at the government's other service."
+   "detail": "Lubricating oil base stocks: 124.8% in a year shown, 124.8% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -382,19 +397,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "SoftBank Group Corp.: SFTBF shown, SFTBF, SFBQF in the SEC's record of SOFTBANK GROUP CORP.."
+   "detail": "QUALCOMM Incorporated: QCOM shown, QCOM in the SEC's record of QUALCOMM INC/DE."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
+   "detail": "Antofagasta: ANTO.UK shown, ANTO in the record of Antofagasta plc."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Table Labs, picked at random: $999,999 shown for 2026-12-17, $999,999 in the SEC form of Table Labs Inc.."
+   "detail": "Aerovy Mobility, picked at random: $6,365,990 shown for 2026-09-14, $6,365,990 in the SEC form of Aerovy Mobility, Inc.."
   },
   {
    "agent": "Startups",
@@ -460,7 +475,7 @@
    "agent": "Database",
    "check": "There is room left",
    "status": "pass",
-   "detail": "252 MB of 512 MB used (49%)."
+   "detail": "254 MB of 512 MB used (50%)."
   },
   {
    "agent": "Weekly report",
@@ -484,22 +499,44 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.14 recorded, $0.09 shown at the last run, cap $25."
+   "detail": "$0.31 recorded, $0.31 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
    "check": "Gemini spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.00 recorded, $0.00 shown at the last run, cap $20."
+   "detail": "$0.02 recorded, $0.00 shown at the last run, cap $20."
+  },
+  {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The keyword-by-field count for math.CO, formalized in lean shows 20 papers where the recount finds 0, and this has failed since the 21:28 check on 12-31."
   },
   {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The check 'Reasons fit the evidence' failed: the published reason for the Neon verdict goes beyond the evidence."
+   "detail": "The Neon verdict's reason cites unrelated academic papers and corporate mentions beyond what the evidence supports, though the tag itself checks out."
   }
  ],
  "history": [
+  {
+   "at": "2027-01-01T18:46:40+00:00",
+   "pass": 76,
+   "fail": 4,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 1: Keyword counts by field are right",
+    "Cross-check: Reasons fit the evidence",
+    "Layer 1: Claude found a problem",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2027-01-01T17:30:35+00:00",
    "pass": 77,
@@ -1587,26 +1624,16 @@
    "problems": [],
    "restarted": [],
    "verdict": "trust"
-  },
-  {
-   "at": "2026-12-26T21:42:24+00:00",
-   "pass": 42,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 0,
-   "problems": [],
-   "restarted": [],
-   "verdict": "trust"
   }
  ],
  "audited": "4ebb66397e43df4f",
  "space": {
-  "used_mb": 252.1,
+  "used_mb": 253.9,
   "limit_mb": 512,
-  "share": 0.492,
+  "share": 0.496,
   "parts_mb": {
    "paper_field_weeks": 61.7,
-   "papers": 54.0,
+   "papers": 55.6,
    "community_weeks": 29.6,
    "patents": 32.8,
    "paper_weeks": 27.4,
@@ -1614,14 +1641,14 @@
    "patent_field_weeks": 12.7,
    "raise_weeks": 3.9,
    "community_meta": 2.5,
-   "filings": 1.2,
+   "filings": 1.3,
    "startup_lists": 0.9,
    "keyword_names": 1.1,
    "paper_meta": 0.9,
    "reports": 0.8,
    "shortage": 0.8,
-   "memos": 0.5,
    "calls": 0.6,
+   "memos": 0.5,
    "examples": 0.4,
    "phrase_weeks": 0.3,
    "patent_meta": 0.3,
