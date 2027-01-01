@@ -1,5 +1,13 @@
 [
  {
+  "at": "2027-01-01T20:13:07+00:00",
+  "layer": 1,
+  "agent": "Patents",
+  "kind": "check",
+  "title": "No new patent applications",
+  "detail": "USPTO publishes them on Thursdays."
+ },
+ {
   "at": "2027-01-01T19:57:00+00:00",
   "layer": 0,
   "agent": "Companies",
