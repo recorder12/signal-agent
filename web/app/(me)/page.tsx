@@ -28,7 +28,7 @@ export default function Page() {
         <section className="hero">
           <div className="say"><h1>Byeonggeon Kim</h1>
             <p className="line">I hunt for what’s next, and get there first.</p>
-            <p>I am a physicist who went on to design LEDs, build software and trade stocks. I look for new technologies early, and I ask whether they can really be made. People call me BK. I live in New York.</p>
+            <p>I was a physicist. Then I was a senior researcher in semiconductors, and then a software engineer. Now I am a proprietary trader in New York. My adventure goes on.</p>
             <p className="go"><Link className="button" href="/agents">Open Signal Agent</Link><a href="https://www.linkedin.com/in/byeonggeon/">LinkedIn</a><a href="mailto:spinkbg@gmail.com">Email</a></p></div>
         </section>
 
