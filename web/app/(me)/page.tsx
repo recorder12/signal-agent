@@ -63,7 +63,7 @@ export default function Page() {
             <p><b>Researcher, later senior researcher, Lumens, South Korea.</b> I worked on LED products from the first design and prototype to process development and defect analysis.</p>
             <ul><li>I am an inventor on 20 patents, three of them as first inventor.</li>
               <li>Tracking defects with statistics raised yield to 99% and cut costs by 50%.</li>
-              <li>I taught myself optical simulation. The gap between design and first sample, which could reach 50%, fell to around 10%.</li>
+              <li>I took part in the early design of many products, and my optical simulations greatly reduced the cost of first samples.</li>
               <li>I did joint research with Samsung Electronics on an infrared LED for iris recognition, and with Samsung Display on quantum dot backlights.</li>
               <li>In new business development, I met dozens of startups and smaller companies to judge their technology.</li></ul></div></article>
           <article id="study"><p className="when">2011 to 2016</p><div><h3>Physics of thin films</h3>
