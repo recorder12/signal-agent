@@ -1,18 +1,18 @@
 {
- "run_at": "2026-12-31T18:52:18+00:00",
+ "run_at": "2027-01-01T18:53:57+00:00",
  "sources": {
   "filings": {
    "status": "ok",
-   "checked_at": "2026-12-31T18:52:18+00:00"
+   "checked_at": "2027-01-01T18:53:57+00:00"
   }
  },
  "collected": {
-  "new": 303,
+  "new": 174,
   "unread": 0
  },
  "judged": {
-  "read": 61,
-  "shown": 6,
+  "read": 39,
+  "shown": 7,
   "failed": 0,
   "left": 0
  },
@@ -101,6 +101,13 @@
  ],
  "days": [
   {
+   "date": "2026-12-31",
+   "filings": 174,
+   "unread": 0,
+   "matched": 39,
+   "shown": 7
+  },
+  {
    "date": "2026-12-30",
    "filings": 149,
    "unread": 0,
@@ -165,6 +172,132 @@
   }
  ],
  "highlights": [
+  {
+   "id": "0001213900-26-134224",
+   "company": "Siddhi Acquisition Corp (Cayman Islands)",
+   "form": "8-K",
+   "date": "2026-12-31",
+   "topic": "acquisition",
+   "what": "Siddhi Acquisition Corp entered into a business combination agreement with US Critical Materials Corp. on December 30, 2026.",
+   "importance": "medium",
+   "quote": "On December 30, 2026, Siddhi Acquisition Corp, a Cayman Islands exempted company (“SDHI” or “Acquiror”), entered into a business combination agreement",
+   "second": "Siddhi Acquisition Corp signed a business combination agreement with US Critical Materials Corp., a critical minerals company, with no deal value stated.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2034037/000121390026134224/ea0316924-8k425_siddhi.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement"
+   ]
+  },
+  {
+   "id": "0001213900-26-134192",
+   "company": "SIM Acquisition Corp. I",
+   "form": "8-K",
+   "date": "2026-12-31",
+   "topic": "acquisition",
+   "what": "SIM Acquisition Corp. I entered into an Agreement and Plan of Merger with American Industrial Technologies, Inc. on December 24, 2026.",
+   "importance": "medium",
+   "quote": "On December 24, 2026, SIM Acquisition Corp. I, a Cayman Islands exempted company (together with its successors, including after the Domestication (as defined below), “ SIM ”) entered into an Agreement and Plan of Merger (the “ Merger Agreement ”)",
+   "second": "SIM Acquisition Corp. I signed a merger agreement with American Industrial Technologies, Inc., with no deal value stated.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2014982/000121390026134192/ea0316862-8k425_simacq1.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001753926-26-002559",
+   "company": "ACE GREEN HOLDINGS, INC.",
+   "form": "S-1",
+   "date": "2026-12-31",
+   "topic": "acquisition",
+   "what": "The company consummated a business combination with Athena Technology Acquisition Corp. II and Ace Green Recycling, Inc.",
+   "importance": "medium",
+   "quote": "On December 1, 2026 (the “Closing Date”), we consummated the business combination",
+   "second": "Ace Green consummated a business combination with Athena Technology Acquisition Corp. II, closing on December 1, 2026.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1882198/000175392626002559/g086083_s1.htm",
+   "also": [],
+   "items": []
+  },
+  {
+   "id": "0001493152-26-059136",
+   "company": "Eos SENOLYTIX, Inc.",
+   "form": "8-K",
+   "date": "2026-12-31",
+   "topic": "acquisition",
+   "what": "Eos SENOLYTIX, Inc. completed its previously announced merger with Eos.",
+   "importance": "medium",
+   "quote": "On December 24, 2026 (the “ Closing Date ”), Eos SENOLYTIX, Inc., a Delaware corporation formerly known as Pulmatrix, Inc. (the “ Company ”), completed its previously announced merger with Eos SENOLYTIX, Inc.",
+   "second": "Pulmatrix completed its previously announced merger with Eos SENOLYTIX, Inc., which was renamed Eos SENOLYTIX, Inc.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1574235/000149315226059136/form8-k.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Termination of a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001570562-26-000089",
+   "company": "Evolus, Inc.",
+   "form": "8-K",
+   "date": "2026-12-31",
+   "topic": "new-business",
+   "what": "The U.S. Food and Drug Administration approved Evolus, Inc.'s Evolysse Sculpt.",
+   "importance": "medium",
+   "quote": "today announced that the U.S. Food and Drug Administration (FDA) has approved Evolysse ® Sculpt",
+   "second": "The FDA approved Evolysse Sculpt, a volumizing injectable hyaluronic acid product, as announced December 29, 2026.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1570562/000157056226000089/a8k1226ex991.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement of a Registrant",
+    "Regulation FD Disclosure"
+   ]
+  },
+  {
+   "id": "0001415397-26-000012",
+   "company": "Raphael Pharmaceutical Inc.",
+   "form": "10-Q",
+   "date": "2026-12-31",
+   "topic": "large-contract",
+   "what": "Management reports a signed U.S. distribution purchase order valued at approximately $1.7 million for 10,000 bottles monthly.",
+   "importance": "medium",
+   "quote": "Management reports a signed U.S. distribution purchase order valued at approximately $1.7 million for 10,000 bottles monthly",
+   "second": "Company reports a signed U.S. distribution purchase order valued at about $1.7 million for 10,000 bottles monthly.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1415397/000141539726000012/raphq3-check3-20260930.htm",
+   "also": [],
+   "items": []
+  },
+  {
+   "id": "0001213900-26-134660",
+   "company": "Zoned Properties, Inc.",
+   "form": "8-K",
+   "date": "2026-12-31",
+   "topic": "acquisition",
+   "what": "The merger between the company, Z-R Merger Sub, Inc., and Rellaire Inc. closed on December 31, 2026.",
+   "importance": "medium",
+   "quote": "The Merger (as hereinafter defined) closed on December 31, 2026.",
+   "second": "Zoned Properties completed its merger with Rellaire Inc. through Merger Sub; no dollar amount is given.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1279620/000121390026134660/ea0316331-8k_zoned.htm",
+   "also": [],
+   "items": [
+    "Entry into a Material Definitive Agreement",
+    "Completion of Acquisition or Disposition of Assets",
+    "Unregistered Sales of Equity Securities",
+    "Material Modifications to Rights of Security Holders",
+    "Changes in Control of Registrant",
+    "Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers: Compensatory Arrangements of Certain Officers",
+    "Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year",
+    "Other Events"
+   ]
+  },
   {
    "id": "0001493152-26-058703",
    "company": "SharonAI Holdings Inc.",
