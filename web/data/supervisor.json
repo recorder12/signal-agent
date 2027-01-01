@@ -1,59 +1,59 @@
 {
- "at": "2027-01-01T20:31:22+00:00",
- "pass": 77,
- "fail": 2,
+ "at": "2027-01-01T21:28:15+00:00",
+ "pass": 76,
+ "fail": 4,
  "unknown": 0,
  "waiting": 0,
  "restarted": [],
  "decision": {
   "by": "claude-haiku-5-5",
   "verdict": "careful",
-  "summary": "Most published numbers pass their recounts, and the agents' run times and sources check out. The one failing check is a Cross-check reason that goes beyond its evidence, and it has failed in every supervisor check since 17:30 without a rerun. Several smaller presentation and sourcing problems also need review.",
+  "summary": "Most published numbers check out against their sources, and every agent ran on time. Two problems are live: one Layer 1 keyword-by-field count cannot be reproduced, and the Cross-check reason for Neon goes beyond its evidence. Both have persisted across several runs, so the affected items should not be relied on until they are fixed.",
   "findings": [
    {
-    "agent": "Cross-check",
-    "problem": "The published 'not a signal' verdict for Neon gives a reason the evidence does not support, and the 'Reasons fit the evidence' check fails.",
+    "agent": "Layer 1",
+    "problem": "The published keyword count for math.OC 'necessary and sufficient condition' shows 15, but a recount finds 0; this failure has persisted since the 18:46 check despite a restart.",
     "serious": true
    },
    {
-    "agent": "Weekly report",
-    "problem": "The headline calls memory chips the best-supported signal, but Layer 4 has no official numbers for it and 18 of its 28 pieces of evidence give no direction.",
-    "serious": false
+    "agent": "Cross-check",
+    "problem": "The reason for the Neon verdict goes beyond the evidence, and this failure has appeared in every supervisor check since 17:30 without being fixed.",
+    "serious": true
    },
    {
-    "agent": "Startups",
-    "problem": "The run stopped citing the budget share as used, yet Budget shows only $0.44 of $45 spent, and it looked at 0 companies, so the 'every company looked at' pass is empty.",
-    "serious": false
-   },
-   {
-    "agent": "AI's Picks",
-    "problem": "For 2026-12-29 the receipts show Gemini Neon asked once but answered twice, and the receipt check still passed.",
-    "serious": false
-   },
-   {
-    "agent": "Patents",
-    "problem": "Five of the nine rising patent terms come mostly from one applicant, Mighty Fire Breaker LLC, but are presented as general rises.",
+    "agent": "Layer 1",
+    "problem": "Neon is published as a rising 'material' with 56 papers, yet Cross-check judges those matches to be unrelated papers and entity names, so the label says more than the matched phrase supports.",
     "serious": false
    },
    {
     "agent": "Layer 4",
-    "problem": "The news source was last read on 2026-12-27, while the other sources were read on 2027-01-01, and the run still reports all five sources as read.",
+    "problem": "The memory chips way is 'worse', but only 8 of 28 directional pieces of evidence point that way and no numbers back it; the weekly report's 'best-supported signal' headline overstates this.",
     "serious": false
    },
    {
     "agent": "Funding",
-    "problem": "Some notes cite sources that do not support them, such as a 2015 crowdfunding article for Ramp and a JPMorgan ADV document for Brown Advisory.",
+    "problem": "The Ramp Business Corp highlight cites a 2015 crowdfunding article as a source, which has no bearing on the company.",
+    "serious": false
+   },
+   {
+    "agent": "Layer 4",
+    "problem": "The news source was last checked on 2026-12-27, yet the run is reported as fully current at 17:28 on 2027-01-01.",
     "serious": false
    }
   ],
-  "orders": []
+  "orders": [
+   {
+    "agent": "Layer 1",
+    "why": "Keyword-by-field count failed repeatedly; a fresh run may correct the miscount."
+   }
+  ]
  },
  "checks": [
   {
    "agent": "Startups",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 23 hours ago."
+   "detail": "Last successful run ended 24 hours ago."
   },
   {
    "agent": "Startups",
@@ -65,19 +65,19 @@
    "agent": "Companies",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 0 hours ago."
   },
   {
    "agent": "Companies",
    "check": "The update time is real",
    "status": "pass",
-   "detail": "It says it updated at 2027-01-01T19:57 UTC. GitHub shows a run at that time."
+   "detail": "It says it updated at 2027-01-01T21:27 UTC. GitHub shows a run at that time."
   },
   {
    "agent": "Layer 4",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 3 hours ago."
+   "detail": "Last successful run ended 4 hours ago."
   },
   {
    "agent": "Layer 4",
@@ -89,7 +89,7 @@
    "agent": "Layer 2",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Layer 2",
@@ -101,7 +101,7 @@
    "agent": "Patents",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 0 hours ago."
+   "detail": "Last successful run ended 1 hours ago."
   },
   {
    "agent": "Patents",
@@ -113,7 +113,7 @@
    "agent": "Hiring",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Hiring",
@@ -125,7 +125,7 @@
    "agent": "Funding",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Funding",
@@ -137,7 +137,7 @@
    "agent": "Filings",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 2 hours ago."
+   "detail": "Last successful run ended 3 hours ago."
   },
   {
    "agent": "Filings",
@@ -149,7 +149,7 @@
    "agent": "Layer 1",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 1 hours ago."
+   "detail": "Last successful run ended 2 hours ago."
   },
   {
    "agent": "Layer 1",
@@ -161,7 +161,7 @@
    "agent": "Layer 3",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 93 hours ago."
+   "detail": "Last successful run ended 94 hours ago."
   },
   {
    "agent": "Layer 3",
@@ -173,7 +173,7 @@
    "agent": "Weekly report",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 48 hours ago."
+   "detail": "Last successful run ended 49 hours ago."
   },
   {
    "agent": "Weekly report",
@@ -185,7 +185,7 @@
    "agent": "AI's Picks",
    "check": "Ran on time",
    "status": "pass",
-   "detail": "Last successful run ended 24 hours ago."
+   "detail": "Last successful run ended 25 hours ago."
   },
   {
    "agent": "AI's Picks",
@@ -197,7 +197,7 @@
    "agent": "Activity log",
    "check": "Every entry belongs to a real run",
    "status": "pass",
-   "detail": "189 entries compared with GitHub's record."
+   "detail": "190 entries compared with GitHub's record."
   },
   {
    "agent": "Layer 1",
@@ -215,13 +215,13 @@
    "agent": "Layer 1",
    "check": "Past weeks match arXiv",
    "status": "pass",
-   "detail": "Week of 2026-01-19, picked at random: 5,517 papers stored, 5,517 at arXiv."
+   "detail": "Week of 2025-01-20, picked at random: 4,595 papers stored, 4,595 at arXiv."
   },
   {
    "agent": "Layer 1",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: GPT-6.2 65 shown, 65 found; GPT-6.3 Astra 49 shown, 49 found; Deterministic polynomial time algorithm 32 shown, 32 found; Gaia 362 shown, 364 found; Astrometry 147 shown, 147 found."
+   "detail": "Counted again a second way: Epoch astrometry 56 shown, 55 found; GPT-6.2 65 shown, 65 found; Graviton 107 shown, 107 found; Camera trajectory 63 shown, 63 found; singular integral 33 shown, 33 found."
   },
   {
    "agent": "Layer 1",
@@ -232,8 +232,8 @@
   {
    "agent": "Layer 1",
    "check": "Keyword counts by field are right",
-   "status": "pass",
-   "detail": "42 fields. math, formal proof: 13 shown, 14 found; math, fano manifold: 13 shown, 13 found; astro-ph, dark companion: 20 shown, 20 found; hep-ph, minimal model: 12 shown, 12 found; cs.AI, GPT-6.2: 20 shown, 20 found; math.PR, convex hull: 13 shown, 13 found."
+   "status": "fail",
+   "detail": "42 fields. math.OC, necessary and sufficient condition: 15 shown, 0 found."
   },
   {
    "agent": "Cross-check",
@@ -275,7 +275,7 @@
    "agent": "Filings",
    "check": "Every filing was read",
    "status": "pass",
-   "detail": "2026-12-31: 174 in our list, 174 at SEC, 0 could not be read."
+   "detail": "2026-12-23: 237 in our list, 237 at SEC, 0 could not be read."
   },
   {
    "agent": "Filings",
@@ -287,7 +287,7 @@
    "agent": "Funding",
    "check": "Every raise was read",
    "status": "pass",
-   "detail": "2026-12-18: 193 stored, 193 at SEC."
+   "detail": "2026-12-23: 190 stored, 190 at SEC."
   },
   {
    "agent": "Funding",
@@ -305,7 +305,7 @@
    "agent": "Hiring",
    "check": "Changes are right",
    "status": "pass",
-   "detail": "Counted again from Indeed's file: Project Management, Construction, Software Development, Civil Engineering."
+   "detail": "Counted again from Indeed's file: Loading & Stocking, Dental, Education & Instruction, Nursing."
   },
   {
    "agent": "Hiring",
@@ -323,13 +323,13 @@
    "agent": "Patents",
    "check": "Past weeks match USPTO",
    "status": "pass",
-   "detail": "2026-07-09, picked at random: 7,224 stored, 7,224 in USPTO's search."
+   "detail": "2026-05-07, picked at random: 6,726 stored, 6,726 in USPTO's search."
   },
   {
    "agent": "Patents",
    "check": "Keyword counts are right",
    "status": "pass",
-   "detail": "Counted again a second way: carbon chain 30 shown, 30 found; Language model 485 shown, 485 found; carboxylic acid 58 shown, 58 found; Center cooling system 35 shown, 35 found; potassium 64 shown, 64 found."
+   "detail": "Counted again a second way: Center cooling system 35 shown, 35 found; antenna port 41 shown, 41 found; Nanowire 41 shown, 41 found; Client device 219 shown, 219 found; lignocellulosic 31 shown, 31 found."
   },
   {
    "agent": "Layer 2",
@@ -341,7 +341,7 @@
    "agent": "Layer 2",
    "check": "People are counted right",
    "status": "pass",
-   "detail": "Different people in each of four weeks, counted a second way: Qwen4 312 shown, 316 found; X25519 62 shown, 65 found; NemoChonk 49 shown, 49 found."
+   "detail": "Different people in each of four weeks, counted a second way: endometriosis 39 shown, 39 found; P-384 127 shown, 127 found; Skydive 226 shown, 229 found."
   },
   {
    "agent": "Layer 2",
@@ -359,7 +359,7 @@
    "agent": "Layer 2",
    "check": "Experts really wrote about it",
    "status": "pass",
-   "detail": "Simon Willison's post was opened again and searched for “GPT-6.3 Astra”."
+   "detail": "Derek Lowe, In the Pipeline's post was opened again and searched for “GPT-6.3 Astra”."
   },
   {
    "agent": "Layer 4",
@@ -371,13 +371,13 @@
    "agent": "Layer 4",
    "check": "Prices are right",
    "status": "pass",
-   "detail": "Lubricating oil base stocks: 124.8% in a year shown, 124.8% at the government's other service."
+   "detail": "Printed circuit assemblies, loaded boards, modules and consumer external modems: 211.0% in a year shown, 211.0% at the government's other service."
   },
   {
    "agent": "Layer 4",
    "check": "Unfilled orders are right",
    "status": "pass",
-   "detail": "Electromedical, Measuring, and Control Instrument Manufacturing: 3.76 months of orders shown, 3.76 counted again from the Census file."
+   "detail": "Mining, Oil, and Gas Field Machinery Manufacturing: 4.79 months of orders shown, 4.79 counted again from the Census file."
   },
   {
    "agent": "Layer 4",
@@ -407,19 +407,19 @@
    "agent": "Companies",
    "check": "Tickers are right",
    "status": "pass",
-   "detail": "Alarm.com Holdings, Inc.: ALRM shown, ALRM in the SEC's record of Alarm.com Holdings, Inc.."
+   "detail": "Aptiv PLC: APTV shown, APTV in the SEC's record of Aptiv PLC."
   },
   {
    "agent": "Companies",
    "check": "Listings outside the US are right",
    "status": "pass",
-   "detail": "Yageo: 2327.TW shown, 2327 in the record of YAGEO."
+   "detail": "Hyundai Motor Company: 005380.KR shown, 005380, HYMTF, HYUD in the record of Hyundai Motor Company."
   },
   {
    "agent": "Startups",
    "check": "Raises match the SEC",
    "status": "pass",
-   "detail": "Wildfire Water Solutions, picked at random: $8,000,000 shown for 2026-07-30, $8,000,000 in the SEC form of Wildfire Water Solutions, Inc.."
+   "detail": "Didge NX, picked at random: $9,452,306 shown for 2026-08-14, $9,452,306 in the SEC form of Didge NX Inc.."
   },
   {
    "agent": "Startups",
@@ -437,7 +437,7 @@
    "agent": "Startups",
    "check": "The proof stands on the pages",
    "status": "pass",
-   "detail": "3 claims picked at random and their pages opened again. Words not there now: none."
+   "detail": "4 claims picked at random and their pages opened again. Words not there now: none."
   },
   {
    "agent": "Memos",
@@ -509,7 +509,7 @@
    "agent": "Budget",
    "check": "Claude spending is true and under the cap",
    "status": "pass",
-   "detail": "$0.42 recorded, $0.42 shown at the last run, cap $25."
+   "detail": "$0.43 recorded, $0.43 shown at the last run, cap $25."
   },
   {
    "agent": "Budget",
@@ -518,13 +518,35 @@
    "detail": "$0.02 recorded, $0.02 shown at the last run, cap $20."
   },
   {
+   "agent": "Layer 1",
+   "check": "Claude found a problem",
+   "status": "fail",
+   "detail": "The published keyword count for math.OC 'necessary and sufficient condition' shows 15, but a recount finds 0; this failure has persisted since the 18:46 check despite a restart."
+  },
+  {
    "agent": "Cross-check",
    "check": "Claude found a problem",
    "status": "fail",
-   "detail": "The published 'not a signal' verdict for Neon gives a reason the evidence does not support, and the 'Reasons fit the evidence' check fails."
+   "detail": "The reason for the Neon verdict goes beyond the evidence, and this failure has appeared in every supervisor check since 17:30 without being fixed."
   }
  ],
  "history": [
+  {
+   "at": "2027-01-01T21:28:15+00:00",
+   "pass": 76,
+   "fail": 4,
+   "unknown": 0,
+   "waiting": 0,
+   "problems": [
+    "Layer 1: Keyword counts by field are right",
+    "Cross-check: Reasons fit the evidence",
+    "Layer 1: Claude found a problem",
+    "Cross-check: Claude found a problem"
+   ],
+   "restarted": [],
+   "verdict": "careful",
+   "by": "claude-haiku-5-5"
+  },
   {
    "at": "2027-01-01T20:31:22+00:00",
    "pass": 77,
@@ -1641,16 +1663,6 @@
   {
    "at": "2026-12-27T00:37:18+00:00",
    "pass": 42,
-   "fail": 0,
-   "unknown": 0,
-   "waiting": 2,
-   "problems": [],
-   "restarted": [],
-   "verdict": "trust"
-  },
-  {
-   "at": "2026-12-27T00:33:38+00:00",
-   "pass": 43,
    "fail": 0,
    "unknown": 0,
    "waiting": 2,
