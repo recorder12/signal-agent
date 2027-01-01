@@ -40,6 +40,13 @@
   "detail": "39 had a keyword and were judged. 7 new highlights."
  },
  {
+  "at": "2027-01-01T18:48:57+00:00",
+  "layer": 1,
+  "kind": "check",
+  "title": "Checked arXiv",
+  "detail": "6,647 papers read. The open week is counted when it ends."
+ },
+ {
   "at": "2027-01-01T18:35:24+00:00",
   "layer": 2,
   "agent": "Layer 2",
