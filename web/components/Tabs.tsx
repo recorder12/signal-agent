@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { inside } from "@/lib/base";
 import { LAYERS } from "@/lib/layers";
 
-const REST = [["/picks", "AI’s Picks"], ["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"]] as const;
+const REST = [["/picks", "AI’s Picks"], ["/memos", "Memos"], ["/search", "Companies"], ["/reports", "Reports"], ["/supervisor", "Supervisor"], ["/how-it-works", "How it works"]] as const;
 
 export function Tabs() {
   const path = inside(usePathname());
